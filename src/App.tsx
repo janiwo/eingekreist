@@ -6,7 +6,6 @@ import { loadGame, saveGame } from './game/persistence'
 import { randomSeed } from './game/rng'
 import { createGameReducer, createSetup, defaultPlayerName, playerOnTurn, type GameState } from './game/state'
 import type { Settings } from './game/types'
-import { useI18n } from './i18n/context'
 import { Globe } from './map/Globe'
 import type { Map as MapLibreMap } from './map/maplibre'
 import { EndScreen } from './ui/EndScreen'
@@ -23,7 +22,6 @@ const gameReducer = createGameReducer(defaultPlayerName)
 const initialState = (): GameState => loadGame() ?? createSetup(defaultPlayerName)
 
 export default function App() {
-  const { locale } = useI18n()
   const [state, dispatch] = useReducer(gameReducer, undefined, initialState)
   const [map, setMap] = useState<MapLibreMap | null>(null)
   // Loaded right away, so it is usually ready before the setup is done.
@@ -44,10 +42,10 @@ export default function App() {
   // Counts game starts and ends. Starts from the restored phase, so a reload sends nothing.
   const prevPhase = useRef(state.phase)
   useEffect(() => {
-    const event = gameEvent(prevPhase.current, state, locale)
+    const event = gameEvent(prevPhase.current, state)
     prevPhase.current = state.phase
     if (event) trackEvent(event)
-  }, [state, locale])
+  }, [state])
 
   // Scores the round as soon as the place is there.
   const revealPlace = toReveal && placeId ? placesById.get(placeId) : undefined

@@ -14,46 +14,41 @@ const finished: GameState = { phase: 'finished', players: [], settings: setup.se
 afterEach(() => vi.unstubAllGlobals())
 
 describe('gameEvent', () => {
-  it('reports a game start with the number of players', () => {
+  it('reports a game start', () => {
     expect(playing.phase).toBe('playing')
-    expect(gameEvent('setup', playing, 'de')).toBe('game-started/3-players/de')
-  })
-
-  it('ends in the UI language', () => {
-    expect(gameEvent('setup', playing, 'en')).toBe('game-started/3-players/en')
-    expect(gameEvent('playing', finished, 'en')).toBe('game-finished/12-rounds/en')
+    expect(gameEvent('setup', playing)).toBe('game-started')
   })
 
   it('reports "play again" from the end screen as a start', () => {
-    expect(gameEvent('finished', playing, 'de')).toBe('game-started/3-players/de')
+    expect(gameEvent('finished', playing)).toBe('game-started')
   })
 
-  it('reports a game end with the number of rounds', () => {
-    expect(gameEvent('playing', finished, 'de')).toBe('game-finished/12-rounds/de')
+  it('reports a game end', () => {
+    expect(gameEvent('playing', finished)).toBe('game-finished')
   })
 
   it('ignores everything that is not a start or an end', () => {
     // Same phase, e.g. a restored game after a reload or a new round.
-    expect(gameEvent('playing', playing, 'de')).toBeNull()
-    expect(gameEvent('finished', finished, 'de')).toBeNull()
-    expect(gameEvent('setup', setup, 'de')).toBeNull()
+    expect(gameEvent('playing', playing)).toBeNull()
+    expect(gameEvent('finished', finished)).toBeNull()
+    expect(gameEvent('setup', setup)).toBeNull()
     // Leaving a game for a new one.
-    expect(gameEvent('playing', setup, 'de')).toBeNull()
-    expect(gameEvent('finished', setup, 'de')).toBeNull()
+    expect(gameEvent('playing', setup)).toBeNull()
+    expect(gameEvent('finished', setup)).toBeNull()
   })
 })
 
 describe('trackEvent', () => {
-  it('sends an event when GoatCounter is loaded', () => {
+  it('sends an event that counts every time when GoatCounter is loaded', () => {
     const count = vi.fn()
     vi.stubGlobal('window', { goatcounter: { count } })
-    trackEvent('game-started/2-players')
-    expect(count).toHaveBeenCalledWith({ path: 'game-started/2-players', event: true })
+    trackEvent('game-started')
+    expect(count).toHaveBeenCalledWith({ path: 'game-started', event: true, no_session: true })
   })
 
   it('does nothing when GoatCounter is missing (blocked or not loaded yet)', () => {
     vi.stubGlobal('window', {})
-    expect(() => trackEvent('game-started/2-players')).not.toThrow()
+    expect(() => trackEvent('game-started')).not.toThrow()
   })
 })
 
