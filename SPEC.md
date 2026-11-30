@@ -68,15 +68,16 @@ Last updated: 2026-11-20
 
 | Category | Approx. count | Geometry source |
 |---|---|---|
-| Countries | all ~195 | Natural Earth |
-| Cities | ~150 (capitals and major cities) | OSM administrative boundaries |
+| Countries | ~195: all except Canada, Russia and the United States | Natural Earth |
+| Cities | ~185 (capitals and major cities) | OSM administrative boundaries |
 | Islands | ~50 | Natural Earth |
 | Landscapes (deserts, mountain ranges, plains …) | ~50 | Natural Earth (geography regions) |
 | Waters (seas, lakes, rivers) | ~60 | Natural Earth |
-| Landmarks | ~125 | point + buffer; long structures (Great Wall) as buffered OSM lines |
+| Landmarks | ~140 | point + buffer |
 
 - Provinces and states are **not** part of version 1.
 - Selection principle: a generally educated person should have heard of every place.
+- Left out because they are too easy to find and their outlines are very large: Canada, Russia, the United States and the Great Wall of China.
 - There are **no difficulty levels**.
 
 ### 4.2 Drawing places
