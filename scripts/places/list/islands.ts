@@ -2,7 +2,7 @@ import type { BBox, Entry, LngLat } from '../types.ts'
 
 /**
  * Islands: the Natural Earth land (or minor-island) polygon containing a point on the island,
- * or for island groups every polygon inside a box. Islands that are essentially one country
+ * or for island groups every polygon inside a box (or, for Lofoten, one point per island). Islands that are essentially one country
  * (Iceland, Sri Lanka, Madagascar, Cuba, Jamaica …) are left out; they are asked as countries.
  */
 const island = (id: string, name: string, ...at: LngLat[]): Entry => ({
@@ -40,7 +40,23 @@ export const islands: Entry[] = [
   island('elba', 'Elba', [10.25, 42.78]),
   island('capri', 'Capri', [14.24, 40.55]),
   group('svalbard', 'Svalbard', [10, 74, 34, 81]),
-  group('lofoten', 'Lofoten', [12.8, 67.8, 16.2, 68.6]),
+  // Named one by one: a box also catches Vesterålen and islands off the mainland.
+  island(
+    'lofoten',
+    'Lofoten',
+    [14.507, 68.253], // Austvågøya
+    [14.204, 68.284], // Gimsøya
+    [13.761, 68.216], // Vestvågøya
+    [13.36, 68.125], // Flakstadøya
+    [12.941, 67.899], // Moskenesøya
+    [14.887, 68.269], // Stormolla
+    [14.764, 68.209], // Litlmolla
+    [14.679, 68.161], // Skrova
+    [12.764, 67.747], // Mosken
+    [12.681, 67.689], // Værøya
+    [12.111, 67.521], // Røstlandet
+    [11.942, 67.464], // outer Røst islets
+  ),
   group('faroe-islands', 'Färöer', [-8, 61.3, -6, 62.5]),
   group('azores', 'Azoren', [-32, 36.8, -24.5, 40]),
   // Asia
