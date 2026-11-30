@@ -1,5 +1,4 @@
 import type { GameState } from '../game/state'
-import type { Locale } from '../i18n/locale'
 
 /**
  * Privacy-friendly visitor statistics via GoatCounter (no cookies, no device storage).
@@ -12,7 +11,7 @@ const SCRIPT_URL = 'https://gc.zgo.at/count.js'
 const LIVE_HOST = 'janiwo.github.io'
 
 interface GoatCounter {
-  count(vars: { path: string; title?: string; event?: boolean }): void
+  count(vars: { path: string; title?: string; event?: boolean; no_session?: boolean }): void
 }
 
 declare global {
@@ -31,17 +30,20 @@ export function initAnalytics(isProd = import.meta.env.PROD, host = location.hos
   document.head.append(script)
 }
 
-/** Counts an event. A no-op if the script isn't loaded (other hosts, ad blockers, still loading). */
+/**
+ * Counts an event. A no-op if the script isn't loaded (other hosts, ad blockers, still loading).
+ * `no_session` makes every event count; otherwise GoatCounter counts each path once per visit.
+ */
 export function trackEvent(path: string) {
-  window.goatcounter?.count({ path, event: true })
+  window.goatcounter?.count({ path, event: true, no_session: true })
 }
 
 /**
- * The event for a change of game phase, or `null`, ending in the UI language. Only transitions
- * count, so restoring a saved game on reload sends nothing.
+ * The event for a change of game phase, or `null`. Only transitions count, so restoring a
+ * saved game on reload sends nothing. No details in the name: each name is a dashboard row.
  */
-export function gameEvent(prev: GameState['phase'], next: GameState, locale: Locale): string | null {
-  if (prev !== 'playing' && next.phase === 'playing') return `game-started/${next.players.length}-players/${locale}`
-  if (prev === 'playing' && next.phase === 'finished') return `game-finished/${next.rounds}-rounds/${locale}`
+export function gameEvent(prev: GameState['phase'], next: GameState): string | null {
+  if (prev !== 'playing' && next.phase === 'playing') return 'game-started'
+  if (prev === 'playing' && next.phase === 'finished') return 'game-finished'
   return null
 }
