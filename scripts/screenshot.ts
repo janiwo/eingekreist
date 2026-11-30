@@ -9,7 +9,7 @@
  *   npm run screenshot -- --game / pole 0,80,2 0,85,1500 → also draw a circle at lng,lat with radius km
  *   npm run screenshot -- --reveal / reveal 2,47,300 → play a round (each player draws a circle at lng,lat,
  *                                                     the radius growing per player) and show the reveal
- *   npm run screenshot -- --reveal --seed=135 / russia 170,65,500 → another seed: another first place
+ *   npm run screenshot -- --reveal --seed=1207 / fiji 178,-17,500 → another seed: another first place
  *   npm run screenshot -- --reveal --focus=2 / focus 2,47,300 → then click the 2nd result row (fly to its circle)
  *   npm run screenshot -- --reveal --collapsed / bar 2,47,300 → then collapse the result card into its bar
  *   npm run screenshot -- --end / end         → play a game to target score 1 and show the end screen

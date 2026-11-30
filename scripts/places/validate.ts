@@ -24,11 +24,11 @@ import type { BBox } from './types.ts'
 /** Allowed number of places per category (spec §4.1, "approx."). */
 export const COUNT_RANGES: Record<Category, [number, number]> = {
   country: [190, 200],
-  city: [130, 170],
+  city: [130, 200],
   island: [40, 70],
   landscape: [40, 75],
   water: [50, 75],
-  landmark: [100, 140],
+  landmark: [100, 200],
 }
 
 export const MAX_FILE_BYTES = 3_000_000

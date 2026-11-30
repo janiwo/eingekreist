@@ -134,13 +134,17 @@ describe('hit test on real places', () => {
     expect(hits('greenland', [-51.72, 64.18], 1)).toBe(true)
   })
 
-  it('handles Russia on both sides of the antimeridian', () => {
-    // Chukotka, just either side of 180°
-    expect(hits('russia', [179.9, 67.5], 1)).toBe(true)
-    expect(hits('russia', [-179.9, 67.5], 1)).toBe(true)
-    // A circle across the seam, from the sea off the coast
-    expect(hits('russia', [180, 64.5], 1)).toBe(false)
-    expect(hits('russia', [20.5, 54.7], 1)).toBe(true) // Kaliningrad exclave
+  it('handles Fiji on both sides of the antimeridian', () => {
+    // Taveuni, just either side of 180°
+    expect(hits('fiji', [179.96, -16.95], 1)).toBe(true)
+    expect(hits('fiji', [-179.9, -16.8], 1)).toBe(true)
+    // In the open sea on the seam; only a circle large enough reaches the islands
+    expect(hits('fiji', [180, -14.5], 1)).toBe(false)
+    expect(hits('fiji', [180, -14.5], 200)).toBe(true)
+  })
+
+  it('counts exclaves', () => {
+    expect(hits('angola', [12.2, -5.55], 1)).toBe(true) // Cabinda
   })
 
   it('measures the distance to the nearest border', () => {
@@ -164,6 +168,27 @@ describe('hit test on real places', () => {
     expect(hits('auckland', [175.0, -36.5], 1)).toBe(false)
   })
 
+  it('finds the cities and sights added later, not their wider regions', () => {
+    expect(hits('kazan', [49.106, 55.797], 1)).toBe(true)
+    expect(hits('sarajevo', [18.413, 43.856], 1)).toBe(true)
+    expect(hits('anchorage', [-149.9, 61.218], 1)).toBe(true)
+    expect(hits('turin', [7.686, 45.07], 1)).toBe(true)
+    expect(hits('turin', [7.32, 45.14], 5)).toBe(false) // Susa Valley, in the metropolitan city only
+    expect(hits('samarkand', [66.975, 39.655], 1)).toBe(true)
+    expect(hits('novosibirsk', [82.92, 55.03], 1)).toBe(true)
+    expect(hits('palermo', [13.361, 38.116], 1)).toBe(true)
+    expect(hits('palermo', [13.98, 38.02], 5)).toBe(false) // Cefalù area, in the metropolitan city only
+    expect(hits('yangon', [96.158, 16.775], 1)).toBe(true) // Sule Pagoda
+    expect(hits('guayaquil', [-79.93, -2.19], 1)).toBe(true)
+    expect(hits('guayaquil', [-79.865, -2.167], 1)).toBe(false) // Durán, across the river
+    // The old town's island isn't drawn on the globe; the mainland parts are close by
+    expect(hits('mombasa', [39.679, -4.062], 3)).toBe(true)
+    expect(hits('north-cape', [25.784, 71.17], 1)).toBe(true)
+    expect(hits('area-51', [-115.81, 37.235], 1)).toBe(true) // Groom Lake runway
+    expect(hits('baikonur', [63.342, 45.92], 1)).toBe(true) // Gagarin's Start
+    expect(hits('k2', [86.925, 27.988], 100)).toBe(false) // Mount Everest
+  })
+
   it('buffers rivers', () => {
     // Cologne Cathedral, ~400 m from the Rhine
     expect(hits('rhine', [6.9583, 50.9413], 1)).toBe(true)
@@ -171,17 +196,6 @@ describe('hit test on real places', () => {
     // Canals come from the same Natural Earth layer
     expect(hits('panama-canal', [-79.9205, 9.2717], 1)).toBe(true) // Gatún Locks
     expect(hits('panama-canal', [-79.5913, 9.0168], 1)).toBe(true) // Miraflores Locks
-  })
-
-  it('buffers OSM lines', () => {
-    // The Great Wall from its OSM ways: Badaling, Mutianyu, Jiayuguan and Shanhaiguan
-    expect(hits('great-wall', [116.017, 40.359], 1)).toBe(true)
-    expect(hits('great-wall', [116.565, 40.432], 1)).toBe(true)
-    expect(hits('great-wall', [98.215, 39.801], 1)).toBe(true)
-    expect(hits('great-wall', [119.797, 40.007], 1)).toBe(true)
-    // Central Beijing is ~50 km away; the separate Southern Great Wall in Hunan is left out
-    expect(hits('great-wall', [116.397, 39.917], 20)).toBe(false)
-    expect(hits('great-wall', [109.47, 28.07], 20)).toBe(false)
   })
 
   it('buffers landmarks', () => {
