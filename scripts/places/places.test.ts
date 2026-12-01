@@ -214,6 +214,26 @@ describe('hit test on real places', () => {
     ['guatemala-city', [-90.513, 14.642]],
     ['san-jose', [-84.08, 9.933]],
     ['asuncion', [-57.63, -25.285]],
+    ['podgorica', [19.263, 42.441]],
+    ['pristina', [21.165, 42.663]],
+    ['sanaa', [44.207, 15.354]],
+    ['dushanbe', [68.774, 38.56]],
+    ['ashgabat', [58.38, 37.95]],
+    ['ouagadougou', [-1.52, 12.371]],
+    ['niamey', [2.11, 13.514]],
+    ['conakry', [-13.68, 9.54]],
+    ['yaounde', [11.517, 3.866]],
+    ['ndjamena', [15.05, 12.11]],
+    ['brazzaville', [15.28, -4.27]],
+    ['gaborone', [25.912, -24.655]],
+    ['lusaka', [28.283, -15.416]],
+    ['maputo', [32.573, -25.966]],
+    ['port-of-spain', [-61.51, 10.655]],
+    ['san-salvador', [-89.19, 13.699]],
+    ['tegucigalpa', [-87.206, 14.1]],
+    ['managua', [-86.27, 12.145]],
+    ['georgetown', [-58.16, 6.81]],
+    ['paramaribo', [-55.167, 5.825]],
   ])('finds the capital %s at its center', (id, center) => {
     expect(hits(id, center, 1)).toBe(true)
   })
@@ -225,6 +245,9 @@ describe('hit test on real places', () => {
     expect(hits('vientiane', [102.45, 18.5], 20)).toBe(false) // Vientiane Province
     expect(hits('abuja', [7.08, 8.94], 1)).toBe(false) // Gwagwalada, in the capital territory only
     expect(hits('luanda', [13.37, -8.9], 1)).toBe(false) // Viana, in the province only
+    expect(hits('maputo', [32.94, -26.02], 10)).toBe(false) // Inhaca, an island offshore
+    expect(hits('sanaa', [43.89, 15.17], 5)).toBe(false) // western Sanaa Governorate
+    expect(hits('san-salvador', [-89.1, 13.95], 5)).toBe(false) // northern San Salvador department
   })
 
   it('buffers rivers', () => {
