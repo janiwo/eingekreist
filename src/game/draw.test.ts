@@ -9,6 +9,33 @@ const pool: PlacePool = {
   water: ['water-a'],
 }
 
+/** A pool with the given number of places per category. */
+function sized(sizes: Partial<Record<Category, number>>): PlacePool {
+  return Object.fromEntries(
+    Object.entries(sizes).map(([c, n]) => [c, Array.from({ length: n }, (_, i) => `${c}-${i}`)]),
+  )
+}
+
+const DRAWS = 10_000
+/** `toBeCloseTo` digits: within 0.016, about three standard deviations of a share. */
+const CLOSE = 1.5
+
+/** Share of every category among many independent draws. */
+function shares(
+  pool: PlacePool,
+  categories: readonly Category[],
+  used: readonly string[] = [],
+): Partial<Record<Category, number>> {
+  const result: Partial<Record<Category, number>> = {}
+  let rng = 1
+  for (let i = 0; i < DRAWS; i++) {
+    const d = drawPlace(pool, categories, used, rng)!
+    result[d.category] = (result[d.category] ?? 0) + 1 / DRAWS
+    rng = d.rng
+  }
+  return result
+}
+
 describe('nextRandom', () => {
   it('is deterministic per seed and stays in [0, 1)', () => {
     let a = 42
@@ -36,17 +63,62 @@ describe('drawPlace', () => {
     expect(a).toEqual(b)
   })
 
-  it('draws the category uniformly, not weighted by its size', () => {
-    // 100 countries vs. 2 cities: per-place drawing would almost never pick a city.
-    const counts: Partial<Record<Category, number>> = {}
+  it('repeats a whole game for the same seed', () => {
+    const play = (seed: number) => {
+      const used: string[] = []
+      let rng = seed
+      for (let i = 0; i < 50; i++) {
+        const d = drawPlace(pool, ['country', 'city', 'water'], used, rng)!
+        used.push(d.placeId)
+        rng = d.rng
+      }
+      return used
+    }
+    expect(play(7)).toEqual(play(7))
+    expect(play(7)).not.toEqual(play(8))
+  })
+
+  it('weights the categories by the square root of their size', () => {
+    // 1 : 4 : 9 places give weights of 1 : 2 : 3.
+    const share = shares(sized({ water: 1, city: 4, country: 9 }), ['country', 'city', 'water'])
+    expect(share.water).toBeCloseTo(1 / 6, CLOSE)
+    expect(share.city).toBeCloseTo(2 / 6, CLOSE)
+    expect(share.country).toBeCloseTo(3 / 6, CLOSE)
+  })
+
+  it('weights by the full size of a category, not by its unused places', () => {
+    const p = sized({ city: 4, country: 16 })
+    const used = p.country!.slice(1)
+    const share = shares(p, ['country', 'city'], used)
+    expect(share.country).toBeCloseTo(4 / 6, CLOSE)
+    expect(share.city).toBeCloseTo(2 / 6, CLOSE)
+  })
+
+  it('normalizes the weights among the active categories', () => {
+    const share = shares(sized({ water: 1, city: 4, country: 9 }), ['city', 'water'])
+    expect(share.country).toBeUndefined()
+    expect(share.city).toBeCloseTo(2 / 3, CLOSE)
+    expect(share.water).toBeCloseTo(1 / 3, CLOSE)
+  })
+
+  it('normalizes the weights among the categories with unused places', () => {
+    const p = sized({ water: 1, city: 4, country: 9 })
+    const share = shares(p, ['country', 'city', 'water'], p.country)
+    expect(share.country).toBeUndefined()
+    expect(share.city).toBeCloseTo(2 / 3, CLOSE)
+    expect(share.water).toBeCloseTo(1 / 3, CLOSE)
+  })
+
+  it('draws the places of a category uniformly', () => {
+    const p = sized({ city: 4 })
+    const counts: Record<string, number> = {}
     let rng = 1
-    for (let i = 0; i < 4000; i++) {
-      const d = drawPlace(pool, ['country', 'city'], [], rng)!
-      counts[d.category] = (counts[d.category] ?? 0) + 1
+    for (let i = 0; i < DRAWS; i++) {
+      const d = drawPlace(p, ['city'], [], rng)!
+      counts[d.placeId] = (counts[d.placeId] ?? 0) + 1
       rng = d.rng
     }
-    expect(counts.country! / 4000).toBeCloseTo(0.5, 1)
-    expect(counts.city! / 4000).toBeCloseTo(0.5, 1)
+    for (const id of p.city!) expect(counts[id] / DRAWS).toBeCloseTo(1 / 4, CLOSE)
   })
 
   it('only draws from active categories', () => {
