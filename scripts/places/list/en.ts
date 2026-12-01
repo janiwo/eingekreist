@@ -252,7 +252,6 @@ export const english: Record<string, Translation> = {
   milan: 'Milan',
   turin: 'Turin',
   palermo: 'Palermo',
-  valletta: 'Valletta',
   naples: 'Naples',
   venice: 'Venice',
   florence: 'Florence',

@@ -62,7 +62,6 @@ export const cities: Entry[] = [
   city('milan', 'Mailand', [44915]),
   city('turin', 'Turin', [43992]),
   city('palermo', 'Palermo', [39513]),
-  city('valletta', 'Valletta', [7510580]),
   city('naples', 'Neapel', [40767]),
   city('venice', 'Venedig', [44741]),
   city('florence', 'Florenz', [42602]),

@@ -193,7 +193,6 @@ describe('hit test on real places', () => {
     ['tirana', [19.818, 41.328]],
     ['skopje', [21.431, 41.996]],
     ['chisinau', [28.832, 47.024]],
-    ['valletta', [14.513, 35.898]],
     ['nicosia', [33.361, 35.17]],
     ['amman', [35.934, 31.953]],
     ['abu-dhabi', [54.37, 24.47]],
