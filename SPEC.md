@@ -69,7 +69,7 @@ Last updated: 2026-11-20
 | Category | Approx. count | Geometry source |
 |---|---|---|
 | Countries | ~195: all except Canada, Russia and the United States | Natural Earth |
-| Cities | ~185 (capitals and major cities) | OSM administrative boundaries |
+| Cities | ~230 (capitals and major cities) | OSM administrative boundaries |
 | Islands | ~50 | Natural Earth |
 | Landscapes (deserts, mountain ranges, plains …) | ~50 | Natural Earth (geography regions) |
 | Waters (seas, lakes, rivers) | ~60 | Natural Earth |

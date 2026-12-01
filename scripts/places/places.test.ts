@@ -189,6 +189,67 @@ describe('hit test on real places', () => {
     expect(hits('k2', [86.925, 27.988], 100)).toBe(false) // Mount Everest
   })
 
+  it.each<[string, LngLat]>([
+    ['tirana', [19.818, 41.328]],
+    ['skopje', [21.431, 41.996]],
+    ['chisinau', [28.832, 47.024]],
+    ['nicosia', [33.361, 35.17]],
+    ['amman', [35.934, 31.953]],
+    ['abu-dhabi', [54.37, 24.47]],
+    ['muscat', [58.593, 23.613]],
+    ['astana', [71.43, 51.128]],
+    ['bishkek', [74.604, 42.876]],
+    ['vientiane', [102.612, 17.966]],
+    ['tripoli', [13.18, 32.89]],
+    ['bamako', [-7.99, 12.64]],
+    ['abuja', [7.49, 9.057]],
+    ['kigali', [30.06, -1.944]],
+    ['mogadishu', [45.341, 2.037]],
+    ['luanda', [13.235, -8.82]],
+    ['windhoek', [17.083, -22.57]],
+    ['pretoria', [28.188, -25.746]],
+    ['kingston', [-76.793, 17.975]],
+    ['port-au-prince', [-72.339, 18.543]],
+    ['santo-domingo', [-69.9, 18.475]],
+    ['guatemala-city', [-90.513, 14.642]],
+    ['san-jose', [-84.08, 9.933]],
+    ['asuncion', [-57.63, -25.285]],
+    ['podgorica', [19.263, 42.441]],
+    ['pristina', [21.165, 42.663]],
+    ['sanaa', [44.207, 15.354]],
+    ['dushanbe', [68.774, 38.56]],
+    ['ashgabat', [58.38, 37.95]],
+    ['ouagadougou', [-1.52, 12.371]],
+    ['niamey', [2.11, 13.514]],
+    ['conakry', [-13.68, 9.54]],
+    ['yaounde', [11.517, 3.866]],
+    ['ndjamena', [15.05, 12.11]],
+    ['brazzaville', [15.28, -4.27]],
+    ['gaborone', [25.912, -24.655]],
+    ['lusaka', [28.283, -15.416]],
+    ['maputo', [32.573, -25.966]],
+    ['port-of-spain', [-61.51, 10.655]],
+    ['san-salvador', [-89.19, 13.699]],
+    ['tegucigalpa', [-87.206, 14.1]],
+    ['managua', [-86.27, 12.145]],
+    ['georgetown', [-58.16, 6.81]],
+    ['paramaribo', [-55.167, 5.825]],
+  ])('finds the capital %s at its center', (id, center) => {
+    expect(hits(id, center, 1)).toBe(true)
+  })
+
+  it('keeps capitals apart from their provinces', () => {
+    expect(hits('nicosia', [33.364, 35.2], 1)).toBe(true) // the northern half of the divided city
+    expect(hits('abu-dhabi', [55.76, 24.21], 50)).toBe(false) // Al Ain, in the emirate only
+    expect(hits('muscat', [58.92, 23.26], 5)).toBe(false) // Qurayyat, in the governorate only
+    expect(hits('vientiane', [102.45, 18.5], 20)).toBe(false) // Vientiane Province
+    expect(hits('abuja', [7.08, 8.94], 1)).toBe(false) // Gwagwalada, in the capital territory only
+    expect(hits('luanda', [13.37, -8.9], 1)).toBe(false) // Viana, in the province only
+    expect(hits('maputo', [32.94, -26.02], 10)).toBe(false) // Inhaca, an island offshore
+    expect(hits('sanaa', [43.89, 15.17], 5)).toBe(false) // western Sanaa Governorate
+    expect(hits('san-salvador', [-89.1, 13.95], 5)).toBe(false) // northern San Salvador department
+  })
+
   it('buffers rivers', () => {
     // Cologne Cathedral, ~400 m from the Rhine
     expect(hits('rhine', [6.9583, 50.9413], 1)).toBe(true)
