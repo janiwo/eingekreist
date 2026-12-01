@@ -1,6 +1,6 @@
 # Eingekreist – Specification (version 1)
 
-Last updated: 2026-11-20
+Last updated: 2026-12-01
 
 ## 1. Game concept
 
@@ -82,7 +82,11 @@ Last updated: 2026-11-20
 
 ### 4.2 Drawing places
 
-- Two-stage: first one of the active categories is drawn uniformly, then a place from that category.
+- Two-stage: first one of the active categories is drawn, then a place from that category uniformly.
+- A category's probability is proportional to the **square root of its number of places**. Small categories come up less often than large ones, but more often than their size alone would give.
+  - The weight uses the category's full size in the dataset, not the number of places still unused, so the mix stays stable during a game.
+  - Only active categories that still have unused places take part; their weights are normalized among themselves.
+  - Weights are computed from the place data, not hard-coded.
 - Each place appears at most once per game.
 
 ### 4.3 Geometry rules
