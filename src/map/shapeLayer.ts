@@ -44,11 +44,25 @@ export function addShapeLayer(
     paint: { 'line-color': ['get', 'color'], 'line-width': lineWidth },
   })
 
+  let pulseTimer: ReturnType<typeof setTimeout> | undefined
+  const setLineWidth = (width: number, durationMs: number) => {
+    map.setPaintProperty(line, 'line-width-transition', { duration: durationMs, delay: 0 })
+    map.setPaintProperty(line, 'line-width', width)
+  }
+
   return {
     setFeatures(features: ColoredFeatures) {
       map.getSource<GeoJSONSource>(id)?.setData(features)
     },
+    /** Thickens the lines at once, then lets them ease back to their normal width. */
+    pulseLines(width: number, durationMs: number) {
+      clearTimeout(pulseTimer)
+      setLineWidth(width, 0)
+      // One frame later, so the jump is drawn before the eased return starts.
+      pulseTimer = setTimeout(() => map.style && setLineWidth(lineWidth, durationMs), 16)
+    },
     remove() {
+      clearTimeout(pulseTimer)
       // The map may already be gone if the globe unmounted first.
       if (!map.style) return
       map.removeLayer(line)

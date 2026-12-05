@@ -18,10 +18,12 @@ describe('string tables', () => {
 })
 
 describe('how-to-play text', () => {
-  it('mentions the minimum radius and the submit button by its label', () => {
+  it('mentions both radius limits and the submit button by its label', () => {
     expect(de.howToPlay.tip).toContain('1 km')
+    expect(de.howToPlay.tip).toContain('4.000 km')
     expect(de.howToPlay.round.text.join(' ')).toContain(`„${de.game.submit}“`)
     expect(en.howToPlay.tip).toContain('1 km')
+    expect(en.howToPlay.tip).toContain('4,000 km')
     expect(en.howToPlay.round.text.join(' ')).toContain(`“${en.game.submit}”`)
   })
 })

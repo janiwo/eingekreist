@@ -1,4 +1,4 @@
-import { MIN_RADIUS_KM, type Category } from '../game/types'
+import { MAX_RADIUS_KM, MIN_RADIUS_KM, type Category } from '../game/types'
 
 const kmFormat = new Intl.NumberFormat('de-DE', { maximumFractionDigits: 1 })
 const listFormat = new Intl.ListFormat('de', { type: 'conjunction' })
@@ -113,6 +113,9 @@ export const de = {
     changeRadius: 'Radius ändern',
     /** The button that shrinks the circle to the minimum radius. */
     minRadius: `Kleinster Kreis (${formatKm(MIN_RADIUS_KM)})`,
+    /** Badge next to the radius at the minimum and maximum. */
+    atMin: 'min',
+    atMax: 'max',
     /** Accessible descriptions of the handles' keys. */
     moveCenterKeys: 'Pfeiltasten verschieben den Kreis, mit Umschalt in großen Schritten.',
     changeRadiusKeys: 'Pfeil hoch oder rechts vergrößert, runter oder links verkleinert, mit Umschalt in großen Schritten.',
@@ -148,7 +151,7 @@ export const de = {
         'Es gewinnt der kleinste Kreis, der den Ort überlappt. Sind die kleinsten Treffer gleich groß, bekommen alle einen Punkt.',
       ],
     },
-    tip: `Tipp: Der kleinste Radius ist ${formatKm(MIN_RADIUS_KM)}. Bist du dir sicher, schrumpft das Zielscheiben-Symbol deinen Kreis auf diese Größe.`,
+    tip: `Tipp: Kreise sind zwischen ${formatKm(MIN_RADIUS_KM)} und ${formatKm(MAX_RADIUS_KM)} groß. Bist du dir sicher, schrumpft das Zielscheiben-Symbol deinen Kreis auf die kleinste Größe.`,
     end: {
       title: 'Spielende',
       text: [

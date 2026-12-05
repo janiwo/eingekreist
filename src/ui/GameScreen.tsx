@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useRef, type CSSProperties, type Dispatch, type ReactNode } from 'react'
 import { playerOnTurn, turnDeadline, type GameAction, type PlayingState } from '../game/state'
-import { MIN_RADIUS_KM, type Circle, type Place, type Player } from '../game/types'
+import { MAX_RADIUS_KM, MIN_RADIUS_KM, type Circle, type Place, type Player } from '../game/types'
 import { useI18n } from '../i18n/context'
 import { CATEGORY_THEME } from './categoryTheme'
 import { CircleEditor } from '../map/CircleEditor'
@@ -228,6 +228,7 @@ function Turn({ state, player, map, dispatch }: TurnProps) {
             {circle ? (
               <>
                 {t.circle.radius}: <strong>{t.formatKm(circle.radiusKm)}</strong>
+                <RadiusLimitBadge radiusKm={circle.radiusKm} />
               </>
             ) : (
               t.circle.placeHint
@@ -258,6 +259,21 @@ function Turn({ state, player, map, dispatch }: TurnProps) {
           </button>
         </div>
       </footer>
+    </>
+  )
+}
+
+/** „min“ or „max“ next to the radius when it is at a limit (spec §2). */
+function RadiusLimitBadge({ radiusKm }: { radiusKm: number }) {
+  const { t } = useI18n()
+  const label = radiusKm <= MIN_RADIUS_KM ? t.circle.atMin : radiusKm >= MAX_RADIUS_KM ? t.circle.atMax : null
+  if (!label) return null
+  return (
+    <>
+      {' '}
+      <span className="radius-limit" data-testid="radius-limit">
+        {label}
+      </span>
     </>
   )
 }

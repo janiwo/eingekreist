@@ -147,6 +147,29 @@ test('the target button shrinks the circle to 1 km and zooms in until the handle
   expectNoErrors()
 })
 
+test('the radius stops at 4000 km, and both limits are marked', async ({ page }, testInfo) => {
+  const { expectNoErrors } = await openGlobe(page)
+  await startGame(page)
+  const isMobile = testInfo.project.name === 'mobile'
+  const limit = page.getByTestId('radius-limit')
+
+  await tapGlobeCenter(page, isMobile)
+  await expect(limit).toHaveCount(0)
+  // Far past the globe's edge in the start view: a quarter of the Earth away and more.
+  const drag = isMobile ? touchDrag : mouseDrag
+  const { width } = page.viewportSize()!
+  const r = await handleCenter(page, 'radius')
+  await drag(page, r, width - 4 - r.x, 0)
+  await expect.poll(() => radiusKm(page)).toBe(4000)
+  await expect(limit).toHaveText('max')
+  expect((await stored(page)).round.draft.radiusKm).toBe(4000)
+
+  await minButton(page).click()
+  await expect.poll(() => radiusKm(page)).toBe(1)
+  await expect(limit).toHaveText('min')
+  expectNoErrors()
+})
+
 test('the target button never zooms out', async ({ page }) => {
   const { expectNoErrors } = await openGlobe(page)
   await startGame(page)

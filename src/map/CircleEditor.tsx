@@ -1,5 +1,5 @@
 import { useEffect, useRef } from 'react'
-import type { Circle, LngLat } from '../game/types'
+import { MAX_RADIUS_KM, type Circle, type LngLat } from '../game/types'
 import { initialRadiusKm, roundRadiusKm, stepRadiusKm } from '../geo/circle'
 import { bearingDeg, destination, distanceKm } from '../geo/sphere'
 import { useI18n } from '../i18n/context'
@@ -13,6 +13,11 @@ const DEFAULT_HANDLE_BEARING = 90
 
 /** Screen pixels the center moves per arrow key press (with Shift: the large step). */
 const CENTER_KEY_STEP_PX = { small: 10, large: 50 }
+
+/** The outline's pulse when the radius reaches the maximum: width (px) and how long it eases back (ms). */
+const MAX_PULSE = { width: 7, ms: 420 }
+
+const prefersReducedMotion = () => window.matchMedia('(prefers-reduced-motion: reduce)').matches
 
 /** Arrow keys: compass bearing for the center, and the radius direction (up/right larger). */
 const ARROWS: Record<string, { bearing: number; radius: 1 | -1 }> = {
@@ -74,6 +79,8 @@ export function CircleEditor({ map, circle, onChange, color = '#ff5a36' }: Circl
   const onChangeRef = useRef(onChange)
   const bearingRef = useRef(DEFAULT_HANDLE_BEARING)
   const draggingRadius = useRef(false)
+  /** The radius drawn last, to notice when it reaches the maximum. */
+  const drawnRadiusKm = useRef<number | null>(null)
   const editorRef = useRef<{
     layer: ReturnType<typeof addCircleLayer>
     center: Marker
@@ -213,6 +220,7 @@ export function CircleEditor({ map, circle, onChange, color = '#ff5a36' }: Circl
     const editor = editorRef.current
     if (!editor) return
     if (!circle) {
+      drawnRadiusKm.current = null
       editor.layer.setCircles([])
       editor.center.remove()
       // Removing a marker mid-drag fires no dragend.
@@ -221,6 +229,12 @@ export function CircleEditor({ map, circle, onChange, color = '#ff5a36' }: Circl
       return
     }
     editor.layer.setCircles([{ circle, color }])
+    // Growing into the maximum (by handle or keys) pulses the outline once: the circle won't grow further.
+    const previous = drawnRadiusKm.current
+    drawnRadiusKm.current = circle.radiusKm
+    if (previous !== null && previous < MAX_RADIUS_KM && circle.radiusKm >= MAX_RADIUS_KM && !prefersReducedMotion()) {
+      editor.layer.pulseOutlines(MAX_PULSE.width, MAX_PULSE.ms)
+    }
     // addTo() re-attaches the marker and would cancel a running drag, so only call it once.
     const show = (marker: Marker, at: LngLat) => {
       marker.getElement().style.setProperty('--handle-color', color)
