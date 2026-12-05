@@ -3,8 +3,8 @@ import { booleanPointInPolygon } from '@turf/boolean-point-in-polygon'
 import { point } from '@turf/helpers'
 import type { Position } from 'geojson'
 import { describe, expect, it } from 'vitest'
-import { MIN_RADIUS_KM, type Circle, type LngLat } from '../game/types'
-import { MAX_RADIUS_KM, circleOutline, circlePolygon, initialRadiusKm, roundRadiusKm, stepRadiusKm } from './circle'
+import { MAX_RADIUS_KM, MIN_RADIUS_KM, type Circle, type LngLat } from '../game/types'
+import { circleOutline, circlePolygon, initialRadiusKm, roundRadiusKm, stepRadiusKm } from './circle'
 import { distanceKm, normalizeLng } from './sphere'
 
 /** Point-in-circle check that, like MapLibre, treats longitudes beyond ±180° as wrapped. */
@@ -32,7 +32,7 @@ describe('roundRadiusKm', () => {
     expect(roundRadiusKm(42.6)).toBe(43)
     expect(roundRadiusKm(999.4)).toBe(999)
     expect(roundRadiusKm(1234)).toBe(1230)
-    expect(roundRadiusKm(12_345)).toBe(12_300)
+    expect(roundRadiusKm(3456)).toBe(3460)
   })
 })
 

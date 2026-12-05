@@ -1,5 +1,5 @@
 import type { GameState, PlayingState } from './state'
-import { CATEGORIES } from './types'
+import { CATEGORIES, MAX_RADIUS_KM, type Circle } from './types'
 
 export const STORAGE_KEY = 'eingekreist.game'
 /**
@@ -26,7 +26,7 @@ export function loadGame(storage: Pick<Storage, 'getItem'> | undefined = globalT
     // Categories index the UI's texts; an unknown one would crash every render.
     const categories = state.phase === 'playing' ? [...state.settings.categories, state.round.category] : state.settings.categories
     if (categories.length === 0 || !categories.every((c) => CATEGORIES.includes(c))) return null
-    return state.phase === 'playing' ? withoutPasses(state) : state
+    return state.phase === 'playing' ? withinMaxRadius(withoutPasses(state)) : state
   } catch {
     return null
   }
@@ -39,6 +39,18 @@ export function loadGame(storage: Pick<Storage, 'getItem'> | undefined = globalT
 function withoutPasses(state: PlayingState): PlayingState {
   const turns = state.round.turns.map((t) => ((t.outcome as string) === 'passed' ? { ...t, outcome: 'timedOut' as const } : t))
   return { ...state, round: { ...state.round, turns } }
+}
+
+/**
+ * Circles saved before the maximum radius came in, shrunk to it. A round that is already
+ * scored keeps its circles, so its results still match them.
+ */
+function withinMaxRadius(state: PlayingState): PlayingState {
+  const { round } = state
+  if (round.result) return state
+  const shrink = (c: Circle | null) => (c && c.radiusKm > MAX_RADIUS_KM ? { ...c, radiusKm: MAX_RADIUS_KM } : c)
+  const turns = round.turns.map((t) => ({ ...t, circle: shrink(t.circle) }))
+  return { ...state, round: { ...round, turns, draft: shrink(round.draft) } }
 }
 
 /** Saves the game; failures (private mode, quota) are ignored, the game just won't survive a reload. */

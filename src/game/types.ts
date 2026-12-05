@@ -61,5 +61,7 @@ export const DEFAULT_SETTINGS: Settings = {
 }
 
 export const MIN_RADIUS_KM = 1
+/** Large enough for any guess near the place, small enough that a player has to know roughly where it is. */
+export const MAX_RADIUS_KM = 4000
 export const MIN_PLAYERS = 2
 export const MAX_PLAYERS = 8

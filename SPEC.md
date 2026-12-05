@@ -1,6 +1,6 @@
 # Eingekreist – Specification (version 1)
 
-Last updated: 2026-12-01
+Last updated: 2026-12-05
 
 ## 1. Game concept
 
@@ -10,7 +10,7 @@ Last updated: 2026-12-01
 - The point goes to whoever overlaps the place's outline with the **smallest circle**.
   - **Any overlap counts**, even a minimal touch of the edge.
   - For places made of several parts, overlapping **any part** counts (e.g. France via Réunion). The dataset defines per place which parts belong to it.
-  - Minimum radius: **1 km**.
+  - Minimum radius: **1 km**. Maximum radius: **4000 km**, so a player has to know roughly where the place is.
   - Tie: all tied players get a point.
   - If no circle overlaps the place, nobody gets a point.
 - The game runs to a configurable target score (default: **5**).
@@ -29,6 +29,8 @@ Last updated: 2026-12-01
    - Tapping or clicking sets the center.
    - Center and radius can be adjusted via handles.
    - The current radius is shown live in km.
+   - At 1 km and at 4000 km the radius turns gold, with a small „min“ or „max“ badge next to it. Dragging further keeps the radius at the limit; the handle stays on the circle's edge.
+   - When the radius reaches 4000 km (by handle or keys), the circle's outline pulses once. Not with reduced motion.
    - A button with a target icon next to the radius shrinks the circle to the minimum radius, keeping its center. The globe then zooms in on the center (never out) until the two handles are clearly apart. The button is disabled without a circle and at the minimum radius.
    - "Submit" confirms the circle. There is no "Pass": every player gives their best guess.
 4. **Timer**: default 60 seconds per player and turn, configurable and can be disabled.
@@ -47,7 +49,7 @@ Last updated: 2026-12-01
 
 ### 2.1 Instructions
 
-- A „So wird gespielt“ dialog explains the game, briefly: goal, a round, scoring (with an illustration, and the 1 km minimum radius and its button as a tip), end of the game and sudden death.
+- A „So wird gespielt“ dialog explains the game, briefly: goal, a round, scoring (with an illustration, and the 1 km minimum and 4000 km maximum radius and the minimum's button as a tip), end of the game and sudden death.
 - The text is fixed: it doesn't change with the settings (target score, timer).
 - It opens from the start screen and from the game bar on the handover and reveal screens. It is not available during a turn (the timer runs) or on the end screen.
 - It never opens by itself.

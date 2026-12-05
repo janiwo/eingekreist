@@ -24,7 +24,7 @@ test('plays a game to target score 2, through a tie and sudden death', async ({ 
   await playTurn(page, 'Ben', HIT)
   await expect(reveal(page)).toContainText('Auflösung Runde 1')
   await expect(reveal(page)).toContainText('Anna und Ben holen je einen Punkt')
-  await expect(rows(page)).toHaveText([/Anna20\.000 km✓ Treffer\+1 1/, /Ben20\.000 km✓ Treffer\+1 1/])
+  await expect(rows(page)).toHaveText([/Anna100 km✓ Treffer\+1 1/, /Ben100 km✓ Treffer\+1 1/])
   expect(await revealLayers(page)).toEqual([true, true])
   // The globe flies to the place and settles there.
   await expect(reveal(page)).toHaveAttribute('data-ready', 'true', { timeout: 15_000 })
@@ -41,7 +41,7 @@ test('plays a game to target score 2, through a tie and sudden death', async ({ 
   await playTurn(page, 'Anna', MISS)
   await playTurn(page, 'Ben', HIT)
   await expect(reveal(page)).toContainText('Ben holt den Punkt')
-  await expect(rows(page)).toHaveText([/Ben20\.000 km✓ Treffer\+1 2/, /Anna1 km✗ Daneben\s*1$/])
+  await expect(rows(page)).toHaveText([/Ben100 km✓ Treffer\+1 2/, /Anna1 km✗ Daneben\s*1$/])
   // Ben leads alone at the target: on to the result.
   await page.getByRole('button', { name: 'Zum Ergebnis' }).click()
 
