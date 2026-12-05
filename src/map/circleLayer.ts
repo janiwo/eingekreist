@@ -33,6 +33,7 @@ export function addCircleLayer(map: MapLibreMap, id: string) {
   const layer = addShapeLayer(map, id)
   return {
     setCircles: (circles: ColoredCircle[]) => layer.setFeatures(circleFeatures(circles)),
+    pulseOutlines: layer.pulseLines,
     remove: layer.remove,
   }
 }

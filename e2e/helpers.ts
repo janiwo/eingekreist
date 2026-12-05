@@ -1,7 +1,9 @@
 import { expect, type Page } from '@playwright/test'
+import { readFileSync } from 'node:fs'
+import { decodePlaces, type PlaceFile } from '../src/data/placeCodec'
 import { STORAGE_KEY } from '../src/game/persistence'
 import type { Circle } from '../src/game/types'
-import { MAX_RADIUS_KM } from '../src/geo/circle'
+import { polygonsOf } from '../src/geo/polygons'
 
 export const nameInput = (page: Page, n: number) => page.getByLabel(`Name von Spieler ${n}`)
 /** The radius readout. */
@@ -54,8 +56,22 @@ export async function startTurn(page: Page, playerName?: string) {
   await expect(page.locator('[data-testid="prompt"][data-ready="true"]')).toBeVisible()
 }
 
-/** Hits every place in the dataset (checked by a unit test in hitTest.test.ts). */
-export const HIT: Circle = { center: [0, 0], radiusKm: MAX_RADIUS_KM }
+const places = decodePlaces(JSON.parse(readFileSync('src/data/places.json', 'utf8')) as PlaceFile)
+
+/** Stands for a circle that hits the current round's place (see `hitCircle`). */
+export const HIT = 'hit'
+
+/**
+ * A 100 km circle on the first point of the current place's outline: it hits the place
+ * (a unit test in hitTest.test.ts checks this for every place).
+ */
+export async function hitCircle(page: Page): Promise<Circle> {
+  const { placeId } = (await stored(page)).round
+  const place = places.find((p) => p.id === placeId)
+  if (!place) throw new Error(`unknown place ${placeId}`)
+  const [[[[lng, lat]]]] = polygonsOf(place.geometry)
+  return { center: [lng, lat], radiusKm: 100 }
+}
 
 /** A 1 km circle in the far South Pacific: misses every place. */
 export const MISS: Circle = { center: [-150, -60], radiusKm: 1 }
@@ -77,9 +93,10 @@ export async function setUpGame(page: Page, names: string[], options: { targetSc
   await page.getByRole('button', { name: 'Spiel starten' }).click()
 }
 
-/** Plays one turn: submits `circle` (through the dev hook). */
-export async function playTurn(page: Page, name: string, circle: Circle) {
+/** Plays one turn: submits `circle` (through the dev hook), or a hit for `HIT`. */
+export async function playTurn(page: Page, name: string, circle: Circle | typeof HIT) {
   await startTurn(page, name)
-  await page.evaluate((c) => window.__eingekreist!.setCircle!(c), circle)
+  const c = circle === HIT ? await hitCircle(page) : circle
+  await page.evaluate((c) => window.__eingekreist!.setCircle!(c), c)
   await page.getByRole('button', { name: 'Abgeben' }).click()
 }

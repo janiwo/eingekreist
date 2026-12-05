@@ -18,10 +18,11 @@
  *   npm run screenshot -- --all …           → also landscape phone, tablet and a small phone
  *   npm run screenshot -- --lang=en …       → in English (browser language; default German)
  */
-import { chromium, devices } from '@playwright/test'
+import { chromium, devices, type Page } from '@playwright/test'
 import { mkdirSync } from 'node:fs'
 import { createServer } from 'vite'
 import { webglArgs } from '../playwright.config.ts'
+import type { Circle, LngLat } from '../src/game/types.ts'
 import { LOCALES, type Locale } from '../src/i18n/locale.ts'
 
 const args = process.argv.slice(2)
@@ -52,9 +53,20 @@ mkdirSync(outDir, { recursive: true })
 const server = await createServer({ server: { port: 0 }, logLevel: 'error' })
 await server.listen()
 // Through Vite: the app's modules use extensionless imports, which Node can't resolve.
-const { MAX_RADIUS_KM } = (await server.ssrLoadModule('/src/geo/circle.ts')) as typeof import('../src/geo/circle.ts')
+const { loadPlaces } = (await server.ssrLoadModule('/src/data/places.ts')) as typeof import('../src/data/places.ts')
+const { STORAGE_KEY } = (await server.ssrLoadModule('/src/game/persistence.ts')) as typeof import('../src/game/persistence.ts')
+const { polygonsOf } = (await server.ssrLoadModule('/src/geo/polygons.ts')) as typeof import('../src/geo/polygons.ts')
 const { STRINGS } = (await server.ssrLoadModule('/src/i18n/context.ts')) as typeof import('../src/i18n/context.ts')
 const t = STRINGS[lang]
+
+/** A small circle on the first point of the current place's outline: it hits the place. */
+async function hitCircle(page: Page): Promise<Circle> {
+  const placeId = await page.evaluate((key) => JSON.parse(localStorage.getItem(key) ?? 'null')?.state.round.placeId, STORAGE_KEY)
+  const place = (await loadPlaces()).find((p) => p.id === placeId)
+  if (!place) throw new Error(`unknown place ${placeId}`)
+  const [[[[lng, lat]]]] = polygonsOf(place.geometry)
+  return { center: [lng, lat], radiusKm: 100 }
+}
 const url = new URL(path, server.resolvedUrls!.local[0]).toString()
 
 const browser = await chromium.launch({ args: webglArgs })
@@ -90,13 +102,14 @@ try {
     if (reveal) {
       const [lng, lat, radiusKm] = circle!.split(',').map(Number)
       // Every player has a turn; the radius grows by half per player. At --end the first circle
-      // covers the whole globe, so someone surely hits and the game ends.
+      // sits on the place's outline, so someone surely hits and the game ends.
       await page.getByTestId('handover').waitFor()
       for (let i = 0; await page.getByTestId('handover').isVisible(); i++) {
         await page.getByTestId('handover').click()
         await page.locator('[data-testid="prompt"][data-ready="true"]').waitFor()
-        const r = end && i === 0 ? MAX_RADIUS_KM : radiusKm * (1 + i / 2)
-        await page.evaluate((c) => window.__eingekreist!.setCircle!(c), { center: [lng, lat], radiusKm: r })
+        const circle =
+          end && i === 0 ? await hitCircle(page) : { center: [lng, lat] as LngLat, radiusKm: radiusKm * (1 + i / 2) }
+        await page.evaluate((c) => window.__eingekreist!.setCircle!(c), circle)
         await page.getByRole('button', { name: t.game.submit }).click()
         await page.getByTestId('handover').or(page.getByTestId('reveal')).waitFor()
       }

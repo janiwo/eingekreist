@@ -1,4 +1,4 @@
-import { MIN_RADIUS_KM } from '../game/types'
+import { MAX_RADIUS_KM, MIN_RADIUS_KM } from '../game/types'
 import type { Strings } from './de'
 
 const kmFormat = new Intl.NumberFormat('en', { maximumFractionDigits: 1 })
@@ -106,6 +106,8 @@ export const en: Strings = {
     moveCenter: 'Move the center',
     changeRadius: 'Change the radius',
     minRadius: `Smallest circle (${formatKm(MIN_RADIUS_KM)})`,
+    atMin: 'min',
+    atMax: 'max',
     moveCenterKeys: 'Arrow keys move the circle, with Shift in large steps.',
     changeRadiusKeys: 'Arrow up or right enlarges, down or left shrinks, with Shift in large steps.',
     globeLabel: 'Globe. Arrow keys turn it, plus and minus zoom, Enter places the circle in the center.',
@@ -137,7 +139,7 @@ export const en: Strings = {
         'The smallest circle that overlaps the place wins. If the smallest hits are the same size, each of them gets a point.',
       ],
     },
-    tip: `Tip: The smallest radius is ${formatKm(MIN_RADIUS_KM)}. If you are sure, the target button shrinks your circle to that size.`,
+    tip: `Tip: Circles are between ${formatKm(MIN_RADIUS_KM)} and ${formatKm(MAX_RADIUS_KM)}. If you are sure, the target button shrinks your circle to the smallest size.`,
     end: {
       title: 'End of the game',
       text: [

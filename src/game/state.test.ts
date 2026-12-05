@@ -246,12 +246,12 @@ describe('turns', () => {
     expect(run(s, submit)).toBe(s)
   })
 
-  it('rejects invalid circles and enforces the minimum radius', () => {
+  it('rejects invalid circles and enforces the minimum and maximum radius', () => {
     const s = playing(run(game(), startTurn()))
     expect(run(s, place({ center: [0, 95], radiusKm: 10 }))).toBe(s)
     expect(run(s, place({ center: [Number.NaN, 0], radiusKm: 10 }))).toBe(s)
     expect(playing(run(s, place({ center: [0, 0], radiusKm: 0.2 }))).round.draft?.radiusKm).toBe(1)
-    expect(playing(run(s, place({ center: [0, 0], radiusKm: 1e6 }))).round.draft?.radiusKm).toBe(20_000)
+    expect(playing(run(s, place({ center: [0, 0], radiusKm: 1e6 }))).round.draft?.radiusKm).toBe(4000)
   })
 
   it('ignores turn actions once every player has had a turn', () => {
@@ -449,6 +449,21 @@ describe('persistence', () => {
     const turn = { playerId: 'p1', outcome: 'passed' as never, circle: null }
     saveGame({ ...playing, round: { ...playing.round, turns: [turn] } }, storage)
     expect((loadGame(storage) as PlayingState).round.turns).toEqual([{ ...turn, outcome: 'timedOut' }])
+  })
+
+  it('shrinks circles saved before the maximum radius to it, unless the round is scored', () => {
+    const storage = memory()
+    const playing = run(setup(), { type: 'start', pool, seed: 5 }) as PlayingState
+    const big = { center: [0, 0] as [number, number], radiusKm: 20_000 }
+    const turn = { playerId: 'p1', outcome: 'submitted' as const, circle: big }
+    saveGame({ ...playing, round: { ...playing.round, turns: [turn], draft: big } }, storage)
+    const { round } = loadGame(storage) as PlayingState
+    expect(round.turns[0].circle?.radiusKm).toBe(4000)
+    expect(round.draft?.radiusKm).toBe(4000)
+
+    const result = { hitIds: ['p1'], winnerIds: ['p1'], gameOver: false }
+    saveGame({ ...playing, round: { ...playing.round, turns: [turn], result } }, storage)
+    expect((loadGame(storage) as PlayingState).round.turns[0].circle?.radiusKm).toBe(20_000)
   })
 
   it('drops saved games with unknown categories', () => {

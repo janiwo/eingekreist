@@ -2,7 +2,7 @@ import { expect, test } from '@playwright/test'
 import { readFileSync } from 'node:fs'
 import type { PlaceFile } from '../src/data/placeCodec'
 import { LOCALE_STORAGE_KEY } from '../src/i18n/locale'
-import { HIT, openGlobe, startTurn, stored } from './helpers'
+import { hitCircle, openGlobe, startTurn, stored } from './helpers'
 
 const placeFile = JSON.parse(readFileSync('src/data/places.json', 'utf8')) as PlaceFile
 const englishName = (id: string) => placeFile.places.find((p) => p.id === id)?.name.en
@@ -29,7 +29,7 @@ test.describe('in an English browser', () => {
     await expect(prompt.locator('.prompt__place')).toHaveText(name!)
     await expect(prompt).toContainText('Player 1’s turn')
 
-    await page.evaluate((c) => window.__eingekreist!.setCircle!(c), HIT)
+    await page.evaluate((c) => window.__eingekreist!.setCircle!(c), await hitCircle(page))
     await page.getByRole('button', { name: 'Submit' }).click()
     await expect(handover).toContainText('Hand the device to Player 2')
     app.expectNoErrors()

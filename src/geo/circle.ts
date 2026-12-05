@@ -1,16 +1,13 @@
 import type { LineString, Polygon, Position } from 'geojson'
-import { MIN_RADIUS_KM, type Circle, type LngLat } from '../game/types'
+import { MAX_RADIUS_KM, MIN_RADIUS_KM, type Circle, type LngLat } from '../game/types'
 import { HALF_CIRCUMFERENCE_KM, destination, distanceKm, normalizeLng } from './sphere'
-
-/** Just under half the circumference; a larger circle would cover the whole Earth. */
-export const MAX_RADIUS_KM = 20_000
 
 /**
  * Clamps the radius to [MIN_RADIUS_KM, MAX_RADIUS_KM] and rounds it to about three
  * significant digits, so the stored radius is exactly what the player sees.
  */
 export function roundRadiusKm(km: number): number {
-  const step = km < 1000 ? 1 : km < 10_000 ? 10 : 100
+  const step = km < 1000 ? 1 : 10
   // Below 10 km keep one decimal; multiplying avoids float noise like 3.1000000000000005.
   const rounded = km < 10 ? Math.round(km * 10) / 10 : Math.round(km / step) * step
   return Math.min(MAX_RADIUS_KM, Math.max(MIN_RADIUS_KM, rounded))
