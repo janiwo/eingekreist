@@ -30,16 +30,25 @@ export const PLAYER_COLORS = [
 export const MIN_TARGET_SCORE = 1
 export const MAX_TARGET_SCORE = 99
 
-/** Default name for player number `n` (1-based); supplied by the UI, which owns the texts. */
+/** Default name for the player in row `n` (1-based); supplied by the UI, which owns the texts. */
 export type DefaultName = (n: number) => string
 
-/** Names of new players. The same in every language: "Player" is common in German too. */
+/** Names of players left unnamed. The same in every language: "Player" is common in German too. */
 export const defaultPlayerName: DefaultName = (n) => `Player ${n}`
+
+/**
+ * The name a setup player plays under: the typed name, or the default name for their row
+ * (`index` is 0-based) if they left it empty.
+ */
+export function playerName(player: PlayerDraft, index: number, defaultName: DefaultName): string {
+  return player.name.trim() || defaultName(index + 1)
+}
 
 export type PlayerDraft = Omit<Player, 'score'>
 
 export interface SetupState {
   phase: 'setup'
+  /** Names as typed; an empty name stands for the default name of the player's row. */
   players: PlayerDraft[]
   settings: Settings
 }
@@ -139,36 +148,43 @@ export type GameAction =
   | { type: 'nextRound'; pool: PlacePool }
   /** After the game: a new game with the same players and settings. */
   | { type: 'playAgain'; pool: PlacePool; seed: RngState }
-  /** Abandons whatever is going on and returns to a fresh setup. */
+  /** Abandons whatever is going on and returns to the setup, keeping the players and settings. */
   | { type: 'newGame' }
 
-export function createSetup(defaultName: DefaultName): SetupState {
+export function createSetup(): SetupState {
   let players: PlayerDraft[] = []
-  for (let i = 0; i < MIN_PLAYERS; i++) players = withNewPlayer(players, defaultName)
+  for (let i = 0; i < MIN_PLAYERS; i++) players = withNewPlayer(players)
   return { phase: 'setup', players, settings: { ...DEFAULT_SETTINGS } }
 }
 
-/** Adds a player with the lowest free number (ID `p<n>` and default name both unused) and the first free color. */
-function withNewPlayer(players: PlayerDraft[], defaultName: DefaultName): PlayerDraft[] {
+/** Adds an unnamed player with the lowest free ID `p<n>` and the first free color. */
+function withNewPlayer(players: PlayerDraft[]): PlayerDraft[] {
   const ids = new Set(players.map((p) => p.id))
-  const names = new Set(players.map((p) => p.name.trim().toLowerCase()))
   let n = 1
-  while (ids.has(`p${n}`) || names.has(defaultName(n).toLowerCase())) n++
+  while (ids.has(`p${n}`)) n++
   const taken = new Set(players.map((p) => p.color))
   const color = PLAYER_COLORS.find((c) => !taken.has(c)) ?? PLAYER_COLORS[0]
-  return [...players, { id: `p${n}`, name: defaultName(n), color }]
+  return [...players, { id: `p${n}`, name: '', color }]
 }
 
-export type SetupProblem = 'emptyName' | 'duplicateName'
+/**
+ * A finished or abandoned game's players and settings, as a setup to start the next game from.
+ * Names that are just their row's default name become empty again, so they follow the row.
+ */
+function setupFrom({ players, settings }: PlayingState | FinishedState, defaultName: DefaultName): SetupState {
+  return {
+    phase: 'setup',
+    players: players.map(({ id, name, color }, i) => ({ id, name: name === defaultName(i + 1) ? '' : name, color })),
+    settings,
+  }
+}
+
+export type SetupProblem = 'duplicateName'
 
 /** What keeps the setup from being started; empty when it can start. */
-export function setupProblems(setup: SetupState): SetupProblem[] {
-  const names = setup.players.map((p) => p.name.trim().toLowerCase())
-  const filled = names.filter(Boolean)
-  const problems: SetupProblem[] = []
-  if (filled.length < names.length) problems.push('emptyName')
-  if (new Set(filled).size < filled.length) problems.push('duplicateName')
-  return problems
+export function setupProblems(setup: SetupState, defaultName: DefaultName): SetupProblem[] {
+  const names = setup.players.map((p, i) => playerName(p, i, defaultName).toLowerCase())
+  return new Set(names).size < names.length ? ['duplicateName'] : []
 }
 
 const clamp = (v: number, lo: number, hi: number) => Math.min(hi, Math.max(lo, v))
@@ -177,7 +193,7 @@ function reduceSetup(state: SetupState, action: GameAction, defaultName: Default
   switch (action.type) {
     case 'addPlayer':
       if (state.players.length >= MAX_PLAYERS) return state
-      return { ...state, players: withNewPlayer(state.players, defaultName) }
+      return { ...state, players: withNewPlayer(state.players) }
 
     case 'removePlayer':
       if (state.players.length <= MIN_PLAYERS) return state
@@ -222,12 +238,12 @@ function reduceSetup(state: SetupState, action: GameAction, defaultName: Default
     }
 
     case 'start': {
-      if (setupProblems(state).length > 0) return state
+      if (setupProblems(state, defaultName).length > 0) return state
       const draw = drawPlace(action.pool, state.settings.categories, [], action.seed)
       if (!draw) return state
       return {
         phase: 'playing',
-        players: state.players.map((p) => ({ ...p, name: p.name.trim(), score: 0 })),
+        players: state.players.map((p, i) => ({ ...p, name: playerName(p, i, defaultName), score: 0 })),
         settings: state.settings,
         rng: draw.rng,
         usedPlaceIds: [draw.placeId],
@@ -355,25 +371,20 @@ function reducePlaying(state: PlayingState, action: GameAction): GameState {
   }
 }
 
-/** The finished game's players and settings, as a setup to start again from. */
-function setupOf({ players, settings }: FinishedState): SetupState {
-  return { phase: 'setup', players: players.map(({ id, name, color }) => ({ id, name, color })), settings }
-}
-
 /**
  * The game's state machine. `defaultName` names new players; it comes from the UI, which owns
  * the texts, and is bound here so that actions stay plain data.
  */
 export function createGameReducer(defaultName: DefaultName) {
   return function gameReducer(state: GameState, action: GameAction): GameState {
-    if (action.type === 'newGame') return createSetup(defaultName)
+    if (action.type === 'newGame') return state.phase === 'setup' ? state : setupFrom(state, defaultName)
     switch (state.phase) {
       case 'setup':
         return reduceSetup(state, action, defaultName)
       case 'playing':
         return reducePlaying(state, action)
       case 'finished':
-        return action.type === 'playAgain' ? reduceSetup(setupOf(state), { ...action, type: 'start' }, defaultName) : state
+        return action.type === 'playAgain' ? reduceSetup(setupFrom(state, defaultName), { ...action, type: 'start' }, defaultName) : state
     }
   }
 }

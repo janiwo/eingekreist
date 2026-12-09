@@ -36,7 +36,6 @@ export const de = {
     loading: 'Orte werden geladen …',
     loadError: 'Die Orte konnten nicht geladen werden. Bitte versuche es noch einmal.',
     problems: {
-      emptyName: 'Jeder Spieler braucht einen Namen.',
       duplicateName: 'Die Namen müssen verschieden sein.',
     },
   },

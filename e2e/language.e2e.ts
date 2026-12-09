@@ -14,7 +14,7 @@ test.describe('in an English browser', () => {
     const app = await openGlobe(page)
     await expect(page.locator('html')).toHaveAttribute('lang', 'en')
     await expect(page.getByRole('button', { name: 'English' })).toHaveAttribute('aria-pressed', 'true')
-    await expect(page.getByLabel('Name of player 1')).toHaveValue('Player 1')
+    await expect(page.getByLabel('Name of player 1')).toHaveAttribute('placeholder', 'Player 1')
     await expect(page.locator('.credits')).toContainText('© OpenStreetMap contributors')
 
     await page.getByRole('button', { name: 'Start game' }).click()

@@ -19,7 +19,7 @@ const PlaceDebug =
     : null
 
 const gameReducer = createGameReducer(defaultPlayerName)
-const initialState = (): GameState => loadGame() ?? createSetup(defaultPlayerName)
+const initialState = (): GameState => loadGame() ?? createSetup()
 
 export default function App() {
   const [state, dispatch] = useReducer(gameReducer, undefined, initialState)

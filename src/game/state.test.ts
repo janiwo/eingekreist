@@ -6,6 +6,7 @@ import {
   createGameReducer,
   createSetup,
   MAX_TARGET_SCORE,
+  playerName,
   PLAYER_COLORS,
   playerOnTurn,
   setupProblems,
@@ -22,7 +23,7 @@ const gameReducer = createGameReducer(defaultName)
 const pool: PlacePool = { country: ['france', 'japan'], city: ['paris'], water: ['nile'] }
 
 const run = (state: GameState, ...actions: GameAction[]) => actions.reduce(gameReducer, state)
-const setup = () => createSetup(defaultName)
+const setup = () => createSetup()
 const asSetup = (s: GameState) => {
   expect(s.phase).toBe('setup')
   return s as SetupState
@@ -38,11 +39,11 @@ const memory = () => {
 }
 
 describe('setup', () => {
-  it('starts with two players, distinct colors and the default settings', () => {
+  it('starts with two unnamed players, distinct colors and the default settings', () => {
     const s = setup()
     expect(s.players).toEqual([
-      { id: 'p1', name: 'Player 1', color: PLAYER_COLORS[0] },
-      { id: 'p2', name: 'Player 2', color: PLAYER_COLORS[1] },
+      { id: 'p1', name: '', color: PLAYER_COLORS[0] },
+      { id: 'p2', name: '', color: PLAYER_COLORS[1] },
     ])
     expect(s.settings).toEqual({ targetScore: 5, turnSeconds: 60, showBorders: true, categories: [...CATEGORIES] })
   })
@@ -58,16 +59,20 @@ describe('setup', () => {
 
   it('reuses the lowest free number and color for a new player', () => {
     const s = asSetup(run(setup(), add, { type: 'removePlayer', id: 'p1' }, add))
-    expect(s.players.map((p) => [p.id, p.name, p.color])).toEqual([
-      ['p2', 'Player 2', PLAYER_COLORS[1]],
-      ['p3', 'Player 3', PLAYER_COLORS[2]],
-      ['p1', 'Player 1', PLAYER_COLORS[0]],
+    expect(s.players.map((p) => [p.id, p.color])).toEqual([
+      ['p2', PLAYER_COLORS[1]],
+      ['p3', PLAYER_COLORS[2]],
+      ['p1', PLAYER_COLORS[0]],
     ])
   })
 
-  it('never gives a new player a name that is taken', () => {
-    const s = asSetup(run(setup(), { type: 'renamePlayer', id: 'p2', name: 'player 3' }, add))
-    expect(s.players[2]).toMatchObject({ id: 'p4', name: 'Player 4' })
+  it('names unnamed players after their row', () => {
+    const s = asSetup(
+      run(setup(), add, { type: 'renamePlayer', id: 'p1', name: 'Alex' }, { type: 'renamePlayer', id: 'p2', name: ' Ben ' }),
+    )
+    expect(s.players.map((p, i) => playerName(p, i, defaultName))).toEqual(['Alex', 'Ben', 'Player 3'])
+    const removed = asSetup(run(s, { type: 'removePlayer', id: 'p2' }, { type: 'renamePlayer', id: 'p1', name: '  ' }))
+    expect(removed.players.map((p, i) => playerName(p, i, defaultName))).toEqual(['Player 1', 'Player 2'])
   })
 
   it('renames a player', () => {
@@ -85,14 +90,14 @@ describe('setup', () => {
     expect(run(s, { type: 'setPlayerColor', id: 'p1', color: '#123456' })).toBe(s)
   })
 
-  it('reports empty and duplicate names', () => {
-    expect(setupProblems(setup())).toEqual([])
-    expect(setupProblems(asSetup(run(setup(), { type: 'renamePlayer', id: 'p1', name: '  ' })))).toEqual([
-      'emptyName',
-    ])
-    expect(setupProblems(asSetup(run(setup(), { type: 'renamePlayer', id: 'p1', name: 'player 2 ' })))).toEqual([
-      'duplicateName',
-    ])
+  it('reports duplicate names, counting default names', () => {
+    const problems = (...actions: GameAction[]) => setupProblems(asSetup(run(setup(), ...actions)), defaultName)
+    expect(problems()).toEqual([])
+    expect(problems({ type: 'renamePlayer', id: 'p1', name: '  ' })).toEqual([])
+    expect(problems({ type: 'renamePlayer', id: 'p1', name: 'player 2 ' })).toEqual(['duplicateName'])
+    expect(
+      problems({ type: 'renamePlayer', id: 'p1', name: 'Anna' }, { type: 'renamePlayer', id: 'p2', name: 'anna' }),
+    ).toEqual(['duplicateName'])
   })
 
   it('clamps the target score and validates the timer', () => {
@@ -146,7 +151,7 @@ describe('start', () => {
   })
 
   it('does not start while the setup has problems or no place can be drawn', () => {
-    const bad = run(setup(), { type: 'renamePlayer', id: 'p1', name: '' })
+    const bad = run(setup(), { type: 'renamePlayer', id: 'p1', name: 'Player 2' })
     expect(run(bad, start)).toBe(bad)
     const s = setup()
     expect(run(s, { type: 'start', pool: {}, seed: 1 })).toBe(s)
@@ -157,8 +162,35 @@ describe('start', () => {
     expect(run(playing, add, { type: 'toggleCategory', category: 'city' }, start)).toBe(playing)
   })
 
-  it('"new game" returns to a fresh setup', () => {
-    expect(run(setup(), add, start, { type: 'newGame' })).toEqual(setup())
+  it('"new game" returns to the setup with the same players and settings', () => {
+    const s = asSetup(
+      run(
+        setup(),
+        add,
+        add,
+        { type: 'renamePlayer', id: 'p1', name: 'Alex' },
+        { type: 'renamePlayer', id: 'p3', name: 'Player 3' },
+        { type: 'setPlayerColor', id: 'p2', color: PLAYER_COLORS[5] },
+        { type: 'updateSettings', settings: { targetScore: 9, turnSeconds: null } },
+        { type: 'toggleCategory', category: 'city' },
+        start,
+        { type: 'newGame' },
+      ),
+    )
+    // Default names come back empty, so they follow the row again.
+    expect(s.players).toEqual([
+      { id: 'p1', name: 'Alex', color: PLAYER_COLORS[0] },
+      { id: 'p2', name: '', color: PLAYER_COLORS[5] },
+      { id: 'p3', name: '', color: PLAYER_COLORS[2] },
+      { id: 'p4', name: '', color: PLAYER_COLORS[3] },
+    ])
+    expect(s.settings).toMatchObject({ targetScore: 9, turnSeconds: null })
+    expect(s.settings.categories).not.toContain('city')
+  })
+
+  it('"new game" leaves a setup as it is', () => {
+    const s = setup()
+    expect(run(s, { type: 'newGame' })).toBe(s)
   })
 })
 
