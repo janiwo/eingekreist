@@ -23,9 +23,9 @@ test('creates a game that survives a reload', async ({ page }) => {
   }
   await expect(page.getByRole('button', { name: 'Gewässer' })).toHaveAttribute('aria-pressed', 'true')
 
-  // Empty names block the start.
-  await nameInput(page, 2).fill('')
-  await expect(page.getByRole('alert')).toContainText('Jeder Spieler braucht einen Namen')
+  // Duplicate names block the start.
+  await nameInput(page, 2).fill('anna')
+  await expect(page.getByRole('alert')).toContainText('Die Namen müssen verschieden sein')
   await expect(page.getByRole('button', { name: 'Spiel starten' })).toBeDisabled()
   await nameInput(page, 2).fill('Ben')
 
@@ -47,16 +47,37 @@ test('creates a game that survives a reload', async ({ page }) => {
   await expect(prompt(page)).toHaveText(promptText!)
   expect(await stored(page)).toEqual(before)
 
-  // "New game" (after confirming) returns to a fresh setup.
+  // "New game" (after confirming) returns to the setup with the same players and settings.
   await page.getByRole('button', { name: 'Neues Spiel' }).click()
   await page.getByRole('button', { name: 'Weiterspielen' }).click()
   await expect(prompt(page)).toBeVisible()
   await page.getByRole('button', { name: 'Neues Spiel' }).click()
   await page.getByRole('button', { name: 'Neues Spiel starten' }).click()
-  await expect(nameInput(page, 1)).toHaveValue('Player 1')
-  await expect(nameInput(page, 3)).toHaveCount(0)
+  await expect(nameInput(page, 1)).toHaveValue('Anna')
+  await expect(nameInput(page, 3)).toHaveValue('Cem')
+  await expect(page.getByTestId('target-score')).toHaveText('4')
   expect((await stored(page)).phase).toBe('setup')
 
+  expectNoErrors()
+})
+
+test('unnamed players play under their row\'s default name', async ({ page }) => {
+  const { expectNoErrors } = await openGlobe(page)
+  // The default name is only a placeholder: typing doesn't need to clear it first.
+  await expect(nameInput(page, 1)).toHaveValue('')
+  await expect(nameInput(page, 1)).toHaveAttribute('placeholder', 'Player 1')
+  await nameInput(page, 1).pressSequentially('Dora')
+  await expect(nameInput(page, 1)).toHaveValue('Dora')
+  await expect(nameInput(page, 2)).toHaveAttribute('placeholder', 'Player 2')
+
+  await startGame(page)
+  expect((await stored(page)).players.map((p: { name: string }) => p.name)).toEqual(['Dora', 'Player 2'])
+
+  // Back in the setup, the default name is a placeholder again.
+  await page.getByRole('button', { name: 'Neues Spiel' }).click()
+  await page.getByRole('button', { name: 'Neues Spiel starten' }).click()
+  await expect(nameInput(page, 1)).toHaveValue('Dora')
+  await expect(nameInput(page, 2)).toHaveValue('')
   expectNoErrors()
 })
 

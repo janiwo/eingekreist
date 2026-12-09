@@ -37,7 +37,6 @@ export const en: Strings = {
     loading: 'Loading places …',
     loadError: 'The places could not be loaded. Please try again.',
     problems: {
-      emptyName: 'Every player needs a name.',
       duplicateName: 'The names must be different.',
     },
   },

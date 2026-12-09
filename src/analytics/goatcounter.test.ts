@@ -3,7 +3,7 @@ import { createGameReducer, createSetup, type GameState } from '../game/state'
 import { gameEvent, initAnalytics, trackEvent } from './goatcounter'
 
 const gameReducer = createGameReducer((n) => `Spieler ${n}`)
-const setup = createSetup((n) => `Spieler ${n}`)
+const setup = createSetup()
 const playing = gameReducer(gameReducer(setup, { type: 'addPlayer' }), {
   type: 'start',
   pool: { country: ['france'], city: [], water: [] },

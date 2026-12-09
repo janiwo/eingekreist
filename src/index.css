@@ -285,6 +285,11 @@ button:not(:disabled) {
   min-width: 0;
 }
 
+.text-input::placeholder {
+  color: var(--muted);
+  opacity: 1;
+}
+
 .color-dot {
   width: 44px;
   height: 44px;

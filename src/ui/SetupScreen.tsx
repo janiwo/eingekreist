@@ -3,6 +3,8 @@ import {
   MAX_TARGET_SCORE,
   MIN_TARGET_SCORE,
   PLAYER_COLORS,
+  defaultPlayerName,
+  playerName,
   setupProblems,
   type GameAction,
   type SetupState,
@@ -29,7 +31,7 @@ export function SetupScreen({ state, dispatch, onStart }: SetupScreenProps) {
   const [colorPickerFor, setColorPickerFor] = useState<string | null>(null)
   const [starting, setStarting] = useState(false)
   const [loadFailed, setLoadFailed] = useState(false)
-  const problems = setupProblems(state)
+  const problems = setupProblems(state, defaultPlayerName)
   const stepTarget = (delta: number) =>
     dispatch({ type: 'updateSettings', settings: { targetScore: settings.targetScore + delta } })
 
@@ -64,54 +66,58 @@ export function SetupScreen({ state, dispatch, onStart }: SetupScreenProps) {
         <section aria-labelledby="setup-players">
           <h2 id="setup-players">{t.setup.players}</h2>
           <ol className="player-list">
-            {players.map((p, i) => (
-              <li key={p.id} className="player-row">
-                <button
-                  type="button"
-                  className="color-dot"
-                  style={{ background: p.color }}
-                  aria-label={t.setup.chooseColor(p.name)}
-                  aria-expanded={colorPickerFor === p.id}
-                  onClick={() => setColorPickerFor(colorPickerFor === p.id ? null : p.id)}
-                />
-                <input
-                  className="text-input"
-                  aria-label={t.setup.playerName(i + 1)}
-                  value={p.name}
-                  maxLength={20}
-                  autoComplete="off"
-                  onChange={(e) => dispatch({ type: 'renamePlayer', id: p.id, name: e.target.value })}
-                />
-                <button
-                  type="button"
-                  className="icon-button"
-                  aria-label={t.setup.removePlayer(p.name)}
-                  disabled={players.length <= MIN_PLAYERS}
-                  onClick={() => dispatch({ type: 'removePlayer', id: p.id })}
-                >
-                  {t.setup.removeSymbol}
-                </button>
-                {colorPickerFor === p.id && (
-                  <div className="swatches" role="radiogroup" aria-label={t.setup.chooseColor(p.name)}>
-                    {PLAYER_COLORS.map((color, ci) => (
-                      <button
-                        key={color}
-                        type="button"
-                        role="radio"
-                        aria-checked={p.color === color}
-                        aria-label={t.setup.colorNames[ci]}
-                        className="swatch"
-                        style={{ background: color }}
-                        onClick={() => {
-                          dispatch({ type: 'setPlayerColor', id: p.id, color })
-                          setColorPickerFor(null)
-                        }}
-                      />
-                    ))}
-                  </div>
-                )}
-              </li>
-            ))}
+            {players.map((p, i) => {
+              const name = playerName(p, i, defaultPlayerName)
+              return (
+                <li key={p.id} className="player-row">
+                  <button
+                    type="button"
+                    className="color-dot"
+                    style={{ background: p.color }}
+                    aria-label={t.setup.chooseColor(name)}
+                    aria-expanded={colorPickerFor === p.id}
+                    onClick={() => setColorPickerFor(colorPickerFor === p.id ? null : p.id)}
+                  />
+                  <input
+                    className="text-input"
+                    aria-label={t.setup.playerName(i + 1)}
+                    value={p.name}
+                    placeholder={defaultPlayerName(i + 1)}
+                    maxLength={20}
+                    autoComplete="off"
+                    onChange={(e) => dispatch({ type: 'renamePlayer', id: p.id, name: e.target.value })}
+                  />
+                  <button
+                    type="button"
+                    className="icon-button"
+                    aria-label={t.setup.removePlayer(name)}
+                    disabled={players.length <= MIN_PLAYERS}
+                    onClick={() => dispatch({ type: 'removePlayer', id: p.id })}
+                  >
+                    {t.setup.removeSymbol}
+                  </button>
+                  {colorPickerFor === p.id && (
+                    <div className="swatches" role="radiogroup" aria-label={t.setup.chooseColor(name)}>
+                      {PLAYER_COLORS.map((color, ci) => (
+                        <button
+                          key={color}
+                          type="button"
+                          role="radio"
+                          aria-checked={p.color === color}
+                          aria-label={t.setup.colorNames[ci]}
+                          className="swatch"
+                          style={{ background: color }}
+                          onClick={() => {
+                            dispatch({ type: 'setPlayerColor', id: p.id, color })
+                            setColorPickerFor(null)
+                          }}
+                        />
+                      ))}
+                    </div>
+                  )}
+                </li>
+              )
+            })}
           </ol>
           {players.length < MAX_PLAYERS && (
             <button
