@@ -145,16 +145,21 @@ export const landmarks: Entry[] = [
   at('teotihuacan', 'Teotihuacán', [-98.8438, 19.6925], 2),
   at('popocatepetl', 'Popocatépetl', [-98.6234, 19.0234], 3),
   at('tikal', 'Tikal', [-89.6236, 17.222], 2),
+  // Habana Vieja municipality: the old town and the harbour front
+  { id: 'old-havana', name: 'Altstadt von Havanna', source: { kind: 'osm', relations: [5489824] } },
   // South America
   at('machu-picchu', 'Machu Picchu', [-72.545, -13.1631]),
   at('nazca-lines', 'Nazca-Linien', [-75.12, -14.71], 5), // covers the main figures on the plateau
   at('christ-the-redeemer', 'Cristo Redentor', [-43.2105, -22.9519]),
   at('sugarloaf-mountain', 'Zuckerhut', [-43.1566, -22.9486]),
+  // The neighbourhood: the crescent between the beach and the hills
+  { id: 'copacabana', name: 'Copacabana', source: { kind: 'osm', relations: [5514744] } },
   at('iguazu-falls', 'Iguazú-Wasserfälle', [-54.4367, -25.6953], 2),
   at('angel-falls', 'Salto Ángel', [-62.5355, 5.9675], 2),
   at('salar-de-uyuni', 'Salar de Uyuni', [-67.4891, -20.1338], 40),
   at('aconcagua', 'Aconcagua', [-70.0109, -32.6532], 3),
   at('perito-moreno', 'Perito-Moreno-Gletscher', [-73.0486, -50.4967], 3),
+  at('vinicunca', 'Vinicunca', [-71.3033, -13.8697], 2),
   // Oceania
   at('sydney-opera-house', 'Sydney Opera House', [151.2153, -33.8568]),
   at('sydney-harbour-bridge', 'Sydney Harbour Bridge', [151.2108, -33.8523]),

@@ -71,7 +71,7 @@ Last updated: 2026-12-05
 | Category | Approx. count | Geometry source |
 |---|---|---|
 | Countries | ~195: all except Canada, Russia and the United States | Natural Earth |
-| Cities | ~230 (capitals and major cities) | OSM administrative boundaries |
+| Cities | ~250 (capitals and major cities) | OSM administrative boundaries |
 | Islands | ~50 | Natural Earth |
 | Landscapes (deserts, mountain ranges, plains …) | ~50 | Natural Earth (geography regions) |
 | Waters (seas, lakes, rivers) | ~60 | Natural Earth |
@@ -94,6 +94,7 @@ Last updated: 2026-12-05
 ### 4.3 Geometry rules
 
 - **Cities**: OSM administrative boundary. Outliers with absurd extent (e.g. Chongqing) are excluded.
+- **Coasts**: places from OSM boundaries follow the coast drawn on the globe. They are cut to the drawn land, and coastal edges that stop short of the drawn coast (OSM's coastline is more exact than Natural Earth's) are extended to it, by up to 2 km. Land borders and places that don't touch the sea are not extended.
 - **Points and lines** (landmarks, rivers): get a **buffer zone** whose size is set per place in the dataset.
 - **Fuzzy places** (Sahara, Alps, Mediterranean …): the Natural Earth outline counts as the truth. It is shown during the reveal.
 - **Disputed territories**: Natural Earth's de facto view.
