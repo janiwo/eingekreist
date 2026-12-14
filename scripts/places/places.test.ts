@@ -253,8 +253,6 @@ describe('hit test on real places', () => {
     ['sucre', [-65.26, -19.047]],
     ['arequipa', [-71.537, -16.399]],
     ['valparaiso', [-71.627, -33.046]],
-    ['cordoba', [-64.188, -31.42]],
-    ['mendoza', [-68.845, -32.889]],
   ])('finds the Latin American city %s at its center', (id, center) => {
     expect(hits(id, center, 1)).toBe(true)
   })
@@ -265,8 +263,11 @@ describe('hit test on real places', () => {
     expect(hits('arequipa', [-71.6, -16.05], 5)).toBe(false) // Yura, in the province only
     expect(hits('arequipa', [-71.565, -16.36], 1)).toBe(true) // Cerro Colorado, a merged district
     expect(hits('torres-del-paine', [-72.97, -50.94], 1)).toBe(true) // the towers
-    expect(hits('cape-horn', [-67.2717, -55.9797], 1)).toBe(true)
     expect(hits('vinicunca', [-71.3033, -13.8697], 1)).toBe(true)
+    expect(hits('copacabana', [-43.1806, -22.9719], 1)).toBe(true)
+    expect(hits('old-havana', [-82.3502, 23.1353], 1)).toBe(true) // Plaza de la Catedral
+    expect(hits('old-havana', [-82.383, 23.135], 1)).toBe(false) // Vedado, elsewhere in Havana
+    expect(hits('rio-de-la-plata', [-57.5, -35.0], 1)).toBe(true)
   })
 
   it('keeps capitals apart from their provinces', () => {

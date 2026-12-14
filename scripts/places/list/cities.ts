@@ -239,8 +239,6 @@ export const cities: Entry[] = [
   city('santiago', 'Santiago de Chile', [1674530]),
   city('valparaiso', 'Valparaíso', [110808], [[-81, -27, -79, -26]]), // without San Félix and San Ambrosio
   city('buenos-aires', 'Buenos Aires', [3082668]),
-  city('cordoba', 'Córdoba', [5167559]),
-  city('mendoza', 'Mendoza', [4206710]),
   city('rio-de-janeiro', 'Rio de Janeiro', [22076541]),
   city('sao-paulo', 'São Paulo', [298285]),
   city('brasilia', 'Brasília', [421151]),
