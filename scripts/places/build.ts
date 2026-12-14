@@ -6,6 +6,7 @@
  */
 import { writeFileSync } from 'node:fs'
 import type { Feature, Geometry, MultiPolygon, Polygon, Position } from 'geojson'
+import { area } from '@turf/area'
 import { bbox } from '@turf/bbox'
 import { bboxClip } from '@turf/bbox-clip'
 import { booleanPointInPolygon } from '@turf/boolean-point-in-polygon'
@@ -13,6 +14,8 @@ import type { Place } from '../../src/game/types.ts'
 import {
   bufferLines,
   bufferPoint,
+  bufferPolys,
+  difference,
   excludeParts,
   finalize,
   inBBox,
@@ -28,10 +31,10 @@ import { placeSources } from './list/index.ts'
 import { PLACES_FILE, serializePlaces } from './output.ts'
 import { CACHE_DIR, naturalEarth, osmBoundaries, osmRelationWays, type NeLayer } from './sources.ts'
 import type { BBox, PlaceSource, Source } from './types.ts'
-import { formatReport, loadGlobe, validatePlaces } from './validate.ts'
+import { formatReport, loadGlobe, validatePlaces, type Globe } from './validate.ts'
 
 type OsmAreas = Map<number, Polygon | MultiPolygon>
-type AreaSource = Exclude<Source, { kind: 'point' | 'river' | 'osmLines' }>
+type AreaSource = Exclude<Source, { kind: 'point' | 'river' | 'osmLines' | 'osm' }>
 
 const layers = new Map<NeLayer, Feature<Geometry>[]>()
 async function layer(name: NeLayer) {
@@ -68,19 +71,6 @@ async function landPolygons() {
   return landIndex
 }
 
-/** Natural Earth land, cut to the box (cheap), for clipping areas to land. */
-async function landWithin(box: BBox): Promise<Polys> {
-  const [w, s, e, n] = box
-  return (await landPolygons())
-    .filter(({ bbox: b }) => b[0] <= e && b[2] >= w && b[1] <= n && b[3] >= s)
-    .flatMap(({ poly, bbox: b }) =>
-      b[0] >= w && b[2] <= e && b[1] >= s && b[3] <= n
-        ? [poly]
-        : polygonsOf(bboxClip({ type: 'Polygon', coordinates: poly }, box).geometry as Polygon | MultiPolygon),
-    )
-    .filter((p) => p[0]?.length >= 4)
-}
-
 async function riverLines({ names, bbox }: Extract<Source, { kind: 'river' }>): Promise<Position[][]> {
   const inBox = (f: Feature) => {
     const v = linesOf(f.geometry)[0]?.[0]
@@ -94,7 +84,7 @@ async function osmLines({ relation, drop = [] }: Extract<Source, { kind: 'osmLin
   return (await osmRelationWays(relation)).filter((w) => !drop.some((b) => inBBox(w[0], b)))
 }
 
-async function areaPolys(source: AreaSource, osm: OsmAreas): Promise<Polys> {
+async function areaPolys(source: AreaSource): Promise<Polys> {
   switch (source.kind) {
     case 'country':
       return areaParts(await byName('admin_0_countries', 'ADM0_A3', source.codes))
@@ -124,22 +114,135 @@ async function areaPolys(source: AreaSource, osm: OsmAreas): Promise<Polys> {
       if (polys.length === 0) throw new Error(`no land polygons inside ${source.bbox.join(',')}`)
       return polys
     }
-    case 'osm': {
-      const polys = source.relations.flatMap((id) => {
-        const g = osm.get(id)
-        if (!g) throw new Error(`OSM relation ${id} missing`)
-        return polygonsOf(g)
-      })
-      // Administrative boundaries often reach far into the sea (Jakarta, Auckland, Hong Kong);
-      // only the land counts.
-      return intersect(union(polys), await landWithin(bbox(toGeometry(polys)) as BBox))
+  }
+}
+
+/** How far an OSM area may grow to reach the coast drawn on the globe (spec §4.3). */
+export const COAST_SNAP_KM = 2
+/** Drawn land closer than this to an area counts as touching it on land. */
+const TOUCH_KM = 0.3
+/** Smaller holes in an OSM boundary are slivers between merged districts, not enclaves. */
+const ENCLAVE_MIN_M2 = 100_000
+
+let globe: Globe | undefined
+
+/** Rounds to 6 decimals (~0.1 m): long floats from buffers and cuts trip polyclip's precision. */
+const fine = (polys: Polys): Polys =>
+  polys.map((p) => p.map((r) => r.map(([lng, lat]) => [Math.round(lng * 1e6) / 1e6, Math.round(lat * 1e6) / 1e6])))
+
+/** The globe's land (src/data/basemap/), merged and cut to the box. */
+function drawnLandWithin(box: BBox): Polys {
+  globe ??= loadGlobe()
+  const [w, s, e, n] = box
+  const parts = globe.land
+    .filter(({ bbox: b }) => b[0] <= e && b[2] >= w && b[1] <= n && b[3] >= s)
+    .flatMap(({ poly, bbox: b }) =>
+      b[0] >= w && b[2] <= e && b[1] >= s && b[3] <= n
+        ? [poly]
+        : polygonsOf(bboxClip({ type: 'Polygon', coordinates: poly }, box).geometry as Polygon | MultiPolygon),
+    )
+    .filter((p) => p[0]?.length >= 4)
+  return union(parts)
+}
+
+/**
+ * Strips of land between an area's coastal edges and the drawn coast. Each outer-ring edge whose
+ * nearest drawn coast lies within `km` and roughly ahead of it (within 60° of its outward normal)
+ * is pushed out by `km`; edges along a land border meet the coast sideways and stay put, so
+ * neighbours along the shore aren't swallowed. Works in a local km grid around the area.
+ */
+function seawardStrips(area: Polys, coast: Position[][], km: number): Polys {
+  const [w, s, e, n] = bbox(toGeometry(area))
+  const [lng0, lat0] = [(w + e) / 2, (s + n) / 2]
+  const kx = 111.32 * Math.cos((lat0 * Math.PI) / 180)
+  const ky = 110.57
+  const toKm = ([lng, lat]: Position) => [(lng - lng0) * kx, (lat - lat0) * ky]
+  const toDeg = ([x, y]: number[]): Position => [x / kx + lng0, y / ky + lat0]
+  const segments = coast.flatMap((ring) => ring.slice(1).map((v, i) => [toKm(ring[i]), toKm(v)]))
+  const nearestCoast = ([px, py]: number[]) => {
+    let best = { d: Infinity, x: 0, y: 0 }
+    for (const [[ax, ay], [bx, by]] of segments) {
+      const [dx, dy] = [bx - ax, by - ay]
+      const t = Math.max(0, Math.min(1, ((px - ax) * dx + (py - ay) * dy) / (dx * dx + dy * dy || 1)))
+      const [x, y] = [ax + t * dx, ay + t * dy]
+      const d = Math.hypot(x - px, y - py)
+      if (d < best.d) best = { d, x, y }
+    }
+    return best
+  }
+  const strips: Polys = []
+  for (const [outer] of area) {
+    const ring = outer.map(toKm)
+    let twiceArea = 0
+    for (let i = 1; i < ring.length; i++) twiceArea += ring[i - 1][0] * ring[i][1] - ring[i][0] * ring[i - 1][1]
+    const side = twiceArea > 0 ? 1 : -1 // counter-clockwise: the outside is to the right
+    const normals: (number[] | undefined)[] = []
+    for (let i = 1; i < ring.length; i++) {
+      const [a, b] = [ring[i - 1], ring[i]]
+      const len = Math.hypot(b[0] - a[0], b[1] - a[1])
+      const normal = len > 0 ? [(side * (b[1] - a[1])) / len, (-side * (b[0] - a[0])) / len] : undefined
+      const mid = [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2]
+      const c = nearestCoast(mid)
+      const facing = normal && c.d > 0.05 && c.d <= km && ((c.x - mid[0]) * normal[0] + (c.y - mid[1]) * normal[1]) / c.d >= 0.5
+      normals.push(facing ? normal : undefined)
+      if (!facing) continue
+      const out = (p: number[]) => [p[0] + normal[0] * km, p[1] + normal[1] * km]
+      strips.push([[a, b, out(b), out(a), a].map(toDeg)])
+    }
+    // Fill the wedge at each convex corner between two pushed-out edges.
+    for (let i = 0; i < normals.length; i++) {
+      const [n1, n2] = [normals[i], normals[(i + 1) % normals.length]]
+      if (!n1 || !n2) continue
+      const p = ring[i + 1]
+      strips.push([[p, [p[0] + n1[0] * km, p[1] + n1[1] * km], [p[0] + n2[0] * km, p[1] + n2[1] * km], p].map(toDeg)])
     }
   }
+  return union(strips)
+}
+
+/**
+ * An OSM boundary, fitted to the coast drawn on the globe. Boundaries often reach far into the
+ * sea (Jakarta, Auckland, Hong Kong), so the area is cut to the drawn land; cutting after
+ * simplifying keeps the drawn coast's own vertices. Where a boundary follows OSM's exact
+ * coastline and the globe's coarser one runs further out (Valparaíso), a strip of drawn land
+ * would stay outside: the coastal edges are pushed out to the drawn coast (seawardStrips), and
+ * what that adds counts if it touches the area on land (not across a river or a bay).
+ */
+function osmArea(source: Extract<Source, { kind: 'osm' }>, exclude: BBox[] | undefined, osm: OsmAreas): Polys {
+  const polys = source.relations.flatMap((id) => {
+    const g = osm.get(id)
+    if (!g) throw new Error(`OSM relation ${id} missing`)
+    return polygonsOf(g)
+  })
+  const raw = union(excludeParts(union(polys), exclude))
+  const outline = fine(simplifyPolys(raw))
+  const [w, s, e, n] = bbox(toGeometry(outline))
+  const marginLat = (3 * COAST_SNAP_KM) / 111
+  const marginLng = marginLat / Math.cos((Math.max(Math.abs(s), Math.abs(n)) * Math.PI) / 180)
+  // The margin keeps the box's cut edges, which aren't coast, out of reach of the area.
+  const land = drawnLandWithin([w - marginLng, s - marginLat, e + marginLng, n + marginLat])
+  const onLand = fine(intersect(outline, land))
+  if (onLand.length === 0) return []
+  const strips = fine(seawardStrips(onLand, land.flat(), COAST_SNAP_KM))
+  const touching = fine(bufferPolys(onLand, TOUCH_KM))
+  const added = intersect(fine(difference(strips, onLand)), land).filter((p) => intersect([p], touching).length > 0)
+  // Strips can enclose pockets of drawn land (behind a short edge that doesn't face the coast),
+  // and simplifying and rounding can pinch off tiny holes. Fill them, but keep the boundary's
+  // own holes (enclaves; not the slivers between merged districts) and lakes the globe draws.
+  const enclaves = raw.flatMap(([, ...holes]) => holes.map((h) => [h])).filter((h) => area(toGeometry([h])) > ENCLAVE_MIN_M2)
+  const fillPockets = (polys: Polys) =>
+    polys.map(([outer, ...holes]) => [
+      outer,
+      ...holes.filter((h) => intersect([[h]], enclaves).length > 0 || difference([[h]], land).length > 0),
+    ])
+  return fillPockets(finalize(fillPockets(excludeParts(union([...onLand, ...added]), exclude))))
 }
 
 async function placePolys(src: PlaceSource, osm: OsmAreas): Promise<Polys> {
   const { source } = src
   switch (source.kind) {
+    case 'osm':
+      return osmArea(source, src.exclude, osm)
     case 'point':
       return bufferPoint(source.at, source.bufferKm)
     case 'river':
@@ -149,7 +252,7 @@ async function placePolys(src: PlaceSource, osm: OsmAreas): Promise<Polys> {
     default:
       // Merge before simplifying, so edges shared by neighbouring source features
       // (e.g. the seas that make up the Mediterranean) stay together.
-      return simplifyPolys(union(excludeParts(await areaPolys(source, osm), src.exclude)))
+      return simplifyPolys(union(excludeParts(await areaPolys(source), src.exclude)))
   }
 }
 

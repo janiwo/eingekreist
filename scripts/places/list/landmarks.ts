@@ -152,7 +152,8 @@ export const landmarks: Entry[] = [
   at('nazca-lines', 'Nazca-Linien', [-75.12, -14.71], 5), // covers the main figures on the plateau
   at('christ-the-redeemer', 'Cristo Redentor', [-43.2105, -22.9519]),
   at('sugarloaf-mountain', 'Zuckerhut', [-43.1566, -22.9486]),
-  at('copacabana', 'Copacabana', [-43.1806, -22.9719], 2), // the beach, Leme to Posto 6
+  // The neighbourhood: the crescent between the beach and the hills
+  { id: 'copacabana', name: 'Copacabana', source: { kind: 'osm', relations: [5514744] } },
   at('iguazu-falls', 'Iguazú-Wasserfälle', [-54.4367, -25.6953], 2),
   at('angel-falls', 'Salto Ángel', [-62.5355, 5.9675], 2),
   at('salar-de-uyuni', 'Salar de Uyuni', [-67.4891, -20.1338], 40),
