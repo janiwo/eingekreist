@@ -155,6 +155,8 @@ export const landmarks: Entry[] = [
   at('salar-de-uyuni', 'Salar de Uyuni', [-67.4891, -20.1338], 40),
   at('aconcagua', 'Aconcagua', [-70.0109, -32.6532], 3),
   at('perito-moreno', 'Perito-Moreno-Gletscher', [-73.0486, -50.4967], 3),
+  at('vinicunca', 'Vinicunca', [-71.3033, -13.8697], 2),
+  at('cape-horn', 'Kap Hoorn', [-67.2717, -55.9797], 10), // Hornos Island isn't on the globe; reaches the islands north of it
   // Oceania
   at('sydney-opera-house', 'Sydney Opera House', [151.2153, -33.8568]),
   at('sydney-harbour-bridge', 'Sydney Harbour Bridge', [151.2108, -33.8523]),

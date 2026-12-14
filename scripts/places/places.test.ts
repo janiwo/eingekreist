@@ -238,6 +238,37 @@ describe('hit test on real places', () => {
     expect(hits(id, center, 1)).toBe(true)
   })
 
+  it.each<[string, LngLat]>([
+    ['guadalajara', [-103.349, 20.676]],
+    ['monterrey', [-100.31, 25.67]],
+    ['cancun', [-86.85, 21.16]],
+    ['oaxaca', [-96.725, 17.061]],
+    ['antigua-guatemala', [-90.734, 14.557]],
+    ['san-juan', [-66.105, 18.466]],
+    ['cartagena', [-75.548, 10.423]],
+    ['cali', [-76.532, 3.451]],
+    ['recife', [-34.877, -8.063]],
+    ['manaus', [-60.025, -3.119]],
+    ['porto-alegre', [-51.23, -30.033]],
+    ['sucre', [-65.26, -19.047]],
+    ['arequipa', [-71.537, -16.399]],
+    ['valparaiso', [-71.627, -33.046]],
+    ['cordoba', [-64.188, -31.42]],
+    ['mendoza', [-68.845, -32.889]],
+  ])('finds the Latin American city %s at its center', (id, center) => {
+    expect(hits(id, center, 1)).toBe(true)
+  })
+
+  it('keeps the new Latin American places to their outlines', () => {
+    expect(hits('cartagena', [-75.75, 10.18], 3)).toBe(false) // Islas del Rosario
+    expect(hits('valparaiso', [-80.08, -26.29], 20)).toBe(false) // San Félix, far offshore
+    expect(hits('arequipa', [-71.6, -16.05], 5)).toBe(false) // Yura, in the province only
+    expect(hits('arequipa', [-71.565, -16.36], 1)).toBe(true) // Cerro Colorado, a merged district
+    expect(hits('torres-del-paine', [-72.97, -50.94], 1)).toBe(true) // the towers
+    expect(hits('cape-horn', [-67.2717, -55.9797], 1)).toBe(true)
+    expect(hits('vinicunca', [-71.3033, -13.8697], 1)).toBe(true)
+  })
+
   it('keeps capitals apart from their provinces', () => {
     expect(hits('nicosia', [33.364, 35.2], 1)).toBe(true) // the northern half of the divided city
     expect(hits('abu-dhabi', [55.76, 24.21], 50)).toBe(false) // Al Ain, in the emirate only

@@ -58,6 +58,8 @@ export const landscapes: Entry[] = [
   region('pampas', 'Pampa', 'PAMPAS'),
   region('gran-chaco', 'Gran Chaco', 'GRAN CHACO'),
   region('pantanal', 'Pantanal', 'PANTANAL'),
+  // Natural Earth has no outline for it; the national park's OSM boundary
+  { id: 'torres-del-paine', name: 'Torres del Paine', source: { kind: 'osm', relations: [2622290] } },
   region('sahel', 'Sahel', 'SAHEL'),
   region('serengeti', 'Serengeti', 'Serengeti Plains'),
   region('great-rift-valley', 'Großer Afrikanischer Grabenbruch', 'GREAT RIFT VALLEY'),
