@@ -1,11 +1,11 @@
 /**
  * Downloads and caches the raw source data (gitignored in .cache/places/).
- * Natural Earth comes from GitHub; OSM boundaries from Nominatim and OSM lines from Overpass,
- * respecting their usage policies: few requests, a generic User-Agent, every response cached.
+ * Natural Earth comes from GitHub; OSM boundaries from Nominatim, OSM lines from Overpass and
+ * OSM's land polygons from osmdata.openstreetmap.de, respecting their usage policies: few requests, a generic User-Agent, every response cached.
  */
+import { execFileSync } from 'node:child_process'
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs'
 import type { Feature, FeatureCollection, Geometry, MultiPolygon, Polygon, Position } from 'geojson'
-import type { BBox } from './types.ts'
 
 export const CACHE_DIR = '.cache/places'
 const NE_BASE = 'https://raw.githubusercontent.com/nvkelso/natural-earth-vector/v5.1.2/geojson'
@@ -49,15 +49,8 @@ export async function naturalEarth(layer: NeLayer): Promise<FeatureCollection> {
 
 const osmFile = (id: number) => `${CACHE_DIR}/osm/R${id}.geojson`
 
-/**
- * OSM relation boundaries by ID. Missing ones are fetched from Nominatim in batches. With
- * `optional`, relations Nominatim doesn't return (or that aren't areas) are left out instead of
- * failing the build; that is remembered, so they aren't asked for again.
- */
-export async function osmBoundaries(
-  ids: number[],
-  { optional = false } = {},
-): Promise<Map<number, Polygon | MultiPolygon>> {
+/** OSM relation boundaries by ID. Missing ones are fetched from Nominatim in batches. */
+export async function osmBoundaries(ids: number[]): Promise<Map<number, Polygon | MultiPolygon>> {
   mkdirSync(`${CACHE_DIR}/osm`, { recursive: true })
   const missing = ids.filter((id) => !existsSync(osmFile(id)))
   for (let i = 0; i < missing.length; i += NOMINATIM_BATCH) {
@@ -77,16 +70,16 @@ export async function osmBoundaries(
       writeFileSync(osmFile(id), JSON.stringify(f))
     }
     for (const id of batch) {
-      if (existsSync(osmFile(id))) continue
-      if (!optional) throw new Error(`OSM relation ${id} not returned by Nominatim`)
-      writeFileSync(osmFile(id), JSON.stringify({ type: 'Feature', properties: {}, geometry: null }))
+      if (!existsSync(osmFile(id))) throw new Error(`OSM relation ${id} not returned by Nominatim`)
     }
   }
   const out = new Map<number, Polygon | MultiPolygon>()
   for (const id of ids) {
-    const f = JSON.parse(readFileSync(osmFile(id), 'utf8')) as Feature<Geometry | null>
-    if (f.geometry?.type === 'Polygon' || f.geometry?.type === 'MultiPolygon') out.set(id, f.geometry)
-    else if (!optional) throw new Error(`OSM relation ${id}: expected an area, got ${f.geometry?.type}`)
+    const f = JSON.parse(readFileSync(osmFile(id), 'utf8')) as Feature<Geometry>
+    if (f.geometry.type !== 'Polygon' && f.geometry.type !== 'MultiPolygon') {
+      throw new Error(`OSM relation ${id}: expected an area, got ${f.geometry.type}`)
+    }
+    out.set(id, f.geometry)
   }
   return out
 }
@@ -111,73 +104,50 @@ export async function osmRelationWays(id: number): Promise<Position[][]> {
   return lines
 }
 
-export interface AdminArea {
-  id: number
-  /** `admin_level`, if the relation has one. */
-  level?: number
-  name?: string
-}
-
-/** What `adminAreasIn` found for a place: the place's own relations and the areas around it. */
-export interface AdminAreas {
-  own: AdminArea[]
-  nearby: AdminArea[]
-}
-
-const adminFile = (key: string) => `${CACHE_DIR}/osm/admin/${key}.json`
-const ADMIN_BATCH = 10
+const OSM_LAND_ZIP = 'simplified-land-polygons-complete-3857.zip'
+const OSM_LAND_SHP = `${CACHE_DIR}/osmdata/simplified-land-polygons-complete-3857/simplified_land_polygons.shp`
+const EARTH_RADIUS_M = 6378137
 
 /**
- * The OSM administrative areas (boundary relations, tags only) with a part inside each box, plus
- * the tags of the place's own relations. Fetched from Overpass in batches; each place's answer
- * is followed by a marker element that names it, and cached per place.
+ * OSM's land, from the coastline: the simplified land polygons of osmdata.openstreetmap.de
+ * (ODbL). They lie within ~50 m of OSM's exact coast in the median and ~100–400 m at the 90th
+ * percentile; the globe's coast is simplified at ~500 m, so finer data would add nothing visible.
+ * Downloaded once (24 MB) and read from the shapefile (web Mercator) as polygons with holes.
  */
-export async function adminAreasIn(
-  queries: { key: string; relations: number[]; box: BBox }[],
-): Promise<Map<string, AdminAreas>> {
-  mkdirSync(`${CACHE_DIR}/osm/admin`, { recursive: true })
-  const missing = queries.filter(({ key }) => !existsSync(adminFile(key)))
-  for (let i = 0; i < missing.length; i += ADMIN_BATCH) {
-    const batch = missing.slice(i, i + ADMIN_BATCH)
-    const query = batch
-      .map(({ key, relations, box: [w, s, e, n] }) => {
-        const bbox = [s, w, n, e].map((v) => v.toFixed(4)).join(',')
-        return `(rel(id:${relations.join(',')});rel[boundary=administrative](${bbox}););out tags;make marker key="${key}";out;`
-      })
-      .join('')
-    console.log(`↓ Overpass: administrative areas around ${batch.length} places (${i + batch.length}/${missing.length})`)
-    const body = new URLSearchParams({ data: `[out:json][timeout:600];${query}` })
-    type Element = { type: string; id: number; tags?: Record<string, string> }
-    let elements: Element[] | undefined
-    // A busy Overpass answers with an HTTP error (429, 502, 504) or an error page; back off and retry.
-    for (let attempt = 1; !elements; attempt++) {
-      try {
-        elements = (JSON.parse(await download(OVERPASS, { method: 'POST', body })) as { elements: Element[] }).elements
-      } catch (e) {
-        if (attempt === 8) throw e
-        const wait = 15_000 * 2 ** Math.min(attempt - 1, 4)
-        console.log(`  Overpass busy (${(e as Error).message.slice(0, 80)}); retrying in ${wait / 1000} s`)
-        await sleep(wait)
-      }
-    }
-    let found: AdminArea[] = []
-    for (const { type, id, tags } of elements) {
-      if (type === 'relation') {
-        const level = Number(tags?.admin_level)
-        found.push({ id, name: tags?.name, ...(Number.isFinite(level) && { level }) })
-      } else if (type === 'marker' && tags?.key) {
-        const q = batch.find((b) => b.key === tags.key)!
-        const areas: AdminAreas = {
-          own: found.filter((a) => q.relations.includes(a.id)),
-          nearby: found.filter((a) => !q.relations.includes(a.id)),
-        }
-        writeFileSync(adminFile(tags.key), JSON.stringify(areas))
-        found = []
-      }
-    }
-    for (const { key } of batch) {
-      if (!existsSync(adminFile(key))) throw new Error(`Overpass: no answer for ${key}`)
+export async function osmLandPolygons(): Promise<Position[][][]> {
+  if (!existsSync(OSM_LAND_SHP)) {
+    mkdirSync(`${CACHE_DIR}/osmdata`, { recursive: true })
+    console.log(`↓ osmdata: ${OSM_LAND_ZIP}`)
+    const res = await fetch(`https://osmdata.openstreetmap.de/download/${OSM_LAND_ZIP}`, { headers: { 'User-Agent': USER_AGENT } })
+    if (!res.ok) throw new Error(`osmdata: HTTP ${res.status}`)
+    writeFileSync(`${CACHE_DIR}/osmdata/${OSM_LAND_ZIP}`, Buffer.from(await res.arrayBuffer()))
+    execFileSync('unzip', ['-oq', OSM_LAND_ZIP], { cwd: `${CACHE_DIR}/osmdata` })
+  }
+  const buf = readFileSync(OSM_LAND_SHP)
+  const toLngLat = (x: number, y: number): Position => [
+    (x / EARTH_RADIUS_M) * (180 / Math.PI),
+    (2 * Math.atan(Math.exp(y / EARTH_RADIUS_M)) - Math.PI / 2) * (180 / Math.PI),
+  ]
+  // Twice the signed area; in a shapefile outer rings run clockwise (negative), holes counter-clockwise.
+  const signedArea = (r: Position[]) => r.slice(1).reduce((s, v, i) => s + r[i][0] * v[1] - v[0] * r[i][1], 0)
+  const polys: Position[][][] = []
+  // Polygon shapefile: a 100-byte header, then records with an 8-byte big-endian header.
+  for (let off = 100; off < buf.length; ) {
+    const len = buf.readInt32BE(off + 4) * 2
+    const c = off + 8
+    off = c + len
+    if (buf.readInt32LE(c) !== 5) continue
+    const numParts = buf.readInt32LE(c + 36)
+    const numPoints = buf.readInt32LE(c + 40)
+    const pts = c + 44 + numParts * 4
+    for (let p = 0; p < numParts; p++) {
+      const start = buf.readInt32LE(c + 44 + p * 4)
+      const end = p + 1 < numParts ? buf.readInt32LE(c + 48 + p * 4) : numPoints
+      const ring: Position[] = []
+      for (let i = start; i < end; i++) ring.push(toLngLat(buf.readDoubleLE(pts + i * 16), buf.readDoubleLE(pts + i * 16 + 8)))
+      if (signedArea(ring) < 0 || polys.length === 0) polys.push([ring.reverse()])
+      else polys[polys.length - 1].push(ring.reverse())
     }
   }
-  return new Map(queries.map(({ key }) => [key, JSON.parse(readFileSync(adminFile(key), 'utf8')) as AdminAreas]))
+  return polys
 }

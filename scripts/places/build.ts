@@ -6,7 +6,6 @@
  */
 import { writeFileSync } from 'node:fs'
 import type { Feature, Geometry, MultiPolygon, Polygon, Position } from 'geojson'
-import { area } from '@turf/area'
 import { bbox } from '@turf/bbox'
 import { bboxClip } from '@turf/bbox-clip'
 import { booleanPointInPolygon } from '@turf/boolean-point-in-polygon'
@@ -19,7 +18,6 @@ import {
   excludeParts,
   finalize,
   inBBox,
-  interiorPoint,
   intersect,
   polygonsOf,
   simplifyLines,
@@ -30,8 +28,8 @@ import {
 } from './geometry.ts'
 import { placeSources } from './list/index.ts'
 import { PLACES_FILE, serializePlaces } from './output.ts'
-import { fine, fitToCoast, REACH_KM } from './coast.ts'
-import { adminAreasIn, CACHE_DIR, naturalEarth, osmBoundaries, osmRelationWays, type NeLayer } from './sources.ts'
+import { dropPinholes, fine, fitToCoast, REACH_KM } from './coast.ts'
+import { CACHE_DIR, naturalEarth, osmBoundaries, osmLandPolygons, osmRelationWays, type NeLayer } from './sources.ts'
 import type { BBox, PlaceSource, Source } from './types.ts'
 import { formatReport, loadGlobe, validatePlaces, type Globe } from './validate.ts'
 
@@ -142,97 +140,34 @@ function clipTo([w, s, e, n]: BBox, parts: { poly: Position[][]; bbox: BBox }[])
 }
 
 const withBBox = (polys: Polys) => polys.map((poly) => ({ poly, bbox: bbox({ type: 'Polygon', coordinates: poly }) as BBox }))
-const areaM2 = (polys: Polys) => (polys.length === 0 ? 0 : area(toGeometry(polys)))
 
-/** Neighbours finer than a state; countries and states are huge, and the towns in them cover the same land. */
-const MIN_NEIGHBOUR_LEVEL = 5
-/** Finest neighbour level for places that aren't administrative areas themselves (a national park). */
-const MAX_NEIGHBOUR_LEVEL = 11
-
-interface OsmPlace {
-  /** The boundary, unsimplified, with excluded parts dropped. */
-  raw: Polys
-  outline: Polys
-  /** The box searched for neighbours; reaches past the place by more than REACH_KM. */
-  box: BBox
-  land: Polys
-  /** Whether the drawn sea lies within reach, so the coast fit applies. */
-  coastal: boolean
-}
-
-const osmPlaces = new Map<string, OsmPlace>()
-
-function osmPlace(src: PlaceSource, osm: OsmAreas): OsmPlace {
+/**
+ * An OSM boundary, fitted to the coast drawn on the globe. Simplified first, then cut to the drawn
+ * land, so coast edges reuse the drawn coast's vertices; places within reach of the sea then get
+ * the coast fit.
+ */
+function osmArea(src: PlaceSource, osm: OsmAreas): Polys {
   if (src.source.kind !== 'osm') throw new Error('not an OSM place')
-  const cached = osmPlaces.get(src.id)
-  if (cached) return cached
   const polys = src.source.relations.flatMap((id) => {
     const g = osm.get(id)
     if (!g) throw new Error(`OSM relation ${id} missing`)
     return polygonsOf(g)
   })
   const raw = fine(union(excludeParts(union(polys), src.exclude)))
-  // Simplify, then cut to the drawn land: coast edges then reuse the drawn coast's vertices.
   const outline = fine(simplifyPolys(raw))
+  // The area worked in reaches past the place by more than REACH_KM, so its cut edges (which
+  // aren't coast) stay out of reach.
   const [w, s, e, n] = bbox(toGeometry(outline))
   const marginLat = (REACH_KM + 2) / 111
   const marginLng = marginLat / Math.cos((Math.max(Math.abs(s), Math.abs(n)) * Math.PI) / 180)
   const box: BBox = [w - marginLng, s - marginLat, e + marginLng, n + marginLat]
   const land = drawnLandWithin(box)
-  const sea = difference([[[[box[0], box[1]], [box[2], box[1]], [box[2], box[3]], [box[0], box[3]], [box[0], box[1]]]]], land)
   const onLand = intersect(outline, land)
-  const coastal = sea.length > 0 && intersect(fine(bufferPolys(onLand, REACH_KM)), sea).length > 0
-  const p = { raw, outline, box, land, coastal }
-  osmPlaces.set(src.id, p)
-  return p
-}
-
-const adminKey = (src: PlaceSource) => `${src.id}-${REACH_KM}km`
-
-/** Neighbours of each coastal OSM place: OSM administrative areas that neither contain it nor lie inside it. */
-const neighbours = new Map<string, Polys>()
-
-async function loadNeighbours(osm: OsmAreas) {
-  const coastal = placeSources.filter((src) => src.source.kind === 'osm' && osmPlace(src, osm).coastal)
-  const found = await adminAreasIn(
-    coastal.map((src) => ({
-      key: adminKey(src),
-      relations: (src.source as Extract<Source, { kind: 'osm' }>).relations,
-      box: osmPlace(src, osm).box,
-    })),
-  )
-  const candidates = new Map<string, number[]>()
-  for (const src of coastal) {
-    const { own, nearby } = found.get(adminKey(src))!
-    const ownLevels = own.flatMap((a) => (a.level ? [a.level] : []))
-    const maxLevel = ownLevels.length > 0 ? Math.max(...ownLevels) : MAX_NEIGHBOUR_LEVEL
-    candidates.set(
-      src.id,
-      nearby.filter((a) => a.level && a.level >= MIN_NEIGHBOUR_LEVEL && a.level <= maxLevel).map((a) => a.id),
-    )
-  }
-  const areas = await osmBoundaries([...new Set([...candidates.values()].flat())], { optional: true })
-  for (const src of coastal) {
-    const { raw, box } = osmPlace(src, osm)
-    const largest = raw.reduce((a, b) => (areaM2([b]) > areaM2([a]) ? b : a))
-    const inside = interiorPoint(largest)
-    const kept = candidates.get(src.id)!.flatMap((id) => {
-      const g = areas.get(id)
-      if (!g || booleanPointInPolygon(inside, g)) return [] // missing, or contains the place
-      const near = fine(union(clipTo(box, withBBox(polygonsOf(g)))))
-      if (near.length === 0) return []
-      // Lies inside the place: one of its districts
-      if (areaM2(intersect(near, raw)) > 0.5 * areaM2(near)) return []
-      return near
-    })
-    neighbours.set(src.id, kept)
-  }
-}
-
-function osmArea(src: PlaceSource, osm: OsmAreas): Polys {
-  const { raw, outline, land, coastal } = osmPlace(src, osm)
-  if (!coastal) return intersect(outline, land)
-  return fitToCoast({ raw, outline, land, neighbours: neighbours.get(src.id) ?? [] })
+  const sea = difference([[[[w - marginLng, s - marginLat], [e + marginLng, s - marginLat], [e + marginLng, n + marginLat], [w - marginLng, n + marginLat], [w - marginLng, s - marginLat]]]], land)
+  if (sea.length === 0 || intersect(fine(bufferPolys(onLand, REACH_KM)), sea).length === 0) return onLand
+  // OSM's land, from its coastline: whatever of it isn't the place is someone else's.
+  const osmLand = union(clipTo(box, osmLandIndex))
+  return dropPinholes(finalize(fitToCoast({ raw, outline, land, osmLand })))
 }
 
 async function placePolys(src: PlaceSource, osm: OsmAreas): Promise<Polys> {
@@ -267,7 +202,7 @@ async function buildPlace(src: PlaceSource, osm: OsmAreas): Promise<Place> {
 
 const relations = placeSources.flatMap((p) => (p.source.kind === 'osm' ? p.source.relations : []))
 const osm = await osmBoundaries(relations)
-await loadNeighbours(osm)
+const osmLandIndex = withBBox(await osmLandPolygons())
 
 const places: Place[] = []
 const failures: string[] = []

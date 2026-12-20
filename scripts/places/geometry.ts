@@ -110,10 +110,12 @@ export function simplifyLines(lines: Position[][]): Position[][] {
 
 /**
  * Douglas-Peucker per polygon, in degrees of latitude with longitudes scaled to match;
- * turf keeps every ring at four or more points.
+ * turf keeps every ring at four or more points. Rings without area (collapsed to a line or a
+ * point, which turf can't simplify) are dropped; a polygon whose outer ring has none goes with them.
  */
 export function simplifyPolys(polys: Polys): Polys {
-  return polys.map((p) => {
+  const hasArea = (r: Position[]) => r.slice(1).reduce((a, v, i) => a + r[i][0] * v[1] - v[0] * r[i][1], 0) !== 0
+  return polys.flatMap(([outer, ...holes]) => (hasArea(outer) ? [[outer, ...holes.filter(hasArea)]] : [])).map((p) => {
     const k = lngScale(p[0])
     const coordinates = p.map((r) => scaleRing(r, k))
     const simple = simplify({ type: 'Polygon', coordinates }, { tolerance: SIMPLIFY_TOLERANCE_DEG })
@@ -178,11 +180,51 @@ export function roundPolys(polys: Polys): Polys {
   })
 }
 
+/** Snaps coordinates to a grid of 1/`f` degrees and drops points that snapping made repeat. */
+function snap(polys: Polys, f: number): Polys {
+  const ring = (r: Position[]) =>
+    r.reduce<Position[]>((out, [lng, lat]) => {
+      const q = [Math.round(lng * f) / f, Math.round(lat * f) / f]
+      const prev = out[out.length - 1]
+      if (!prev || prev[0] !== q[0] || prev[1] !== q[1]) out.push(q)
+      return out
+    }, [])
+  // A ring that collapsed to fewer than three distinct points is dropped (an outer ring with its holes).
+  return polys.flatMap(([outer, ...holes]) => {
+    const o = ring(outer)
+    return o.length >= 4 ? [[o, ...holes.map(ring).filter((h) => h.length >= 4)]] : []
+  })
+}
+
+/** Grids to snap to when polyclip fails: ~1 m, then ~10 m; both far below COORD_DECIMALS. */
+const SNAP_RETRIES = [1e5, 1e4]
+
+/**
+ * Runs a polyclip operation. Nearly coincident edges can make polyclip fail ("Unable to complete
+ * output ring"); then the inputs are snapped to a grid and the operation is tried again.
+ */
+function clip(op: (...args: Polys[]) => Polys, ...args: Polys[]): Polys {
+  try {
+    return op(...args)
+  } catch (e) {
+    for (const f of SNAP_RETRIES) {
+      try {
+        return op(...args.map((a) => snap(a, f)))
+      } catch {
+        // try a coarser grid
+      }
+    }
+    throw e
+  }
+}
+
 /** Union of all parts. Also repairs self-intersections and merges overlapping parts. */
 export function union(polys: Polys): Polys {
   if (polys.length === 0) return []
-  const [first, ...rest] = polys as polyclip.Geom[]
-  return polyclip.union(first, ...rest) as Polys
+  return clip((p) => {
+    const [first, ...rest] = p as polyclip.Geom[]
+    return polyclip.union(first, ...rest) as Polys
+  }, polys)
 }
 
 const isRounded = (polys: Polys) =>
@@ -192,7 +234,7 @@ const isRounded = (polys: Polys) =>
 export function difference(polys: Polys, mask: Polys): Polys {
   if (polys.length === 0) return []
   if (mask.length === 0) return polys
-  return polyclip.difference(polys as polyclip.Geom, mask as polyclip.Geom) as Polys
+  return clip((a, b) => polyclip.difference(a as polyclip.Geom, b as polyclip.Geom) as Polys, polys, mask)
 }
 
 /** Buffers areas outward by `km`; the result is merged into one area. */
@@ -206,7 +248,7 @@ export function bufferPolys(polys: Polys, km: number): Polys {
 /** The parts of `polys` that also lie in `mask`. */
 export function intersect(polys: Polys, mask: Polys): Polys {
   if (polys.length === 0 || mask.length === 0) return []
-  return polyclip.intersection(polys as polyclip.Geom, mask as polyclip.Geom) as Polys
+  return clip((a, b) => polyclip.intersection(a as polyclip.Geom, b as polyclip.Geom) as Polys, polys, mask)
 }
 
 /**
@@ -278,32 +320,4 @@ export function crossings(polys: Polys): number {
     active.push(s)
   }
   return count
-}
-
-/**
- * A point inside a polygon (not in a hole): the middle of the widest stretch of a horizontal
- * line through it. Tries lines at several heights, since one can graze a vertex or a hole.
- */
-export function interiorPoint(polygon: Position[][]): Position {
-  const lats = polygon[0].map((p) => p[1])
-  const [s, n] = [Math.min(...lats), Math.max(...lats)]
-  let best: { width: number; at: Position } | undefined
-  for (const f of [0.5, 0.3, 0.7, 0.2, 0.8, 0.4, 0.6]) {
-    const y = s + (n - s) * f
-    const xs: number[] = []
-    for (const ring of polygon) {
-      for (let i = 1; i < ring.length; i++) {
-        const [[ax, ay], [bx, by]] = [ring[i - 1], ring[i]]
-        if (ay <= y !== by <= y) xs.push(ax + ((y - ay) * (bx - ax)) / (by - ay))
-      }
-    }
-    xs.sort((a, b) => a - b)
-    // Even-odd: the stretches between the 1st and 2nd crossing, the 3rd and 4th, … are inside.
-    for (let i = 0; i + 1 < xs.length; i += 2) {
-      const width = xs[i + 1] - xs[i]
-      if (!best || width > best.width) best = { width, at: [(xs[i] + xs[i + 1]) / 2, y] }
-    }
-  }
-  if (!best) throw new Error('interiorPoint: degenerate polygon')
-  return best.at
 }
