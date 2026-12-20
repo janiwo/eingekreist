@@ -74,6 +74,7 @@ export const waters: Entry[] = [
   sea('tasman-sea', 'Tasmansee', 'Tasman Sea'),
   sea('coral-sea', 'Korallenmeer', 'Coral Sea'),
   sea('strait-of-magellan', 'Magellanstraße', 'Estrecho de Magellanes'),
+  sea('rio-de-la-plata', 'Río de la Plata', 'Río de la Plata'),
   // Lakes
   lake('lake-constance', 'Bodensee', 'Bodensee'),
   lake('lake-geneva', 'Genfersee', 'Lake Geneva'),

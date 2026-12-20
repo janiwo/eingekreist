@@ -210,7 +210,12 @@ export const cities: Entry[] = [
   city('vancouver', 'Vancouver', [1852574]),
   city('ottawa', 'Ottawa', [4136816]),
   city('mexico-city', 'Mexiko-Stadt', [1376330]),
+  city('guadalajara', 'Guadalajara', [5605820]),
+  city('monterrey', 'Monterrey', [5606060]),
+  city('cancun', 'Cancún', [17611454]), // the city, not all of Benito Juárez municipality
+  city('oaxaca', 'Oaxaca', [5999647]),
   city('guatemala-city', 'Guatemala-Stadt', [67992]),
+  city('antigua-guatemala', 'Antigua Guatemala', [374549]),
   city('san-salvador', 'San Salvador', [6462027]),
   city('tegucigalpa', 'Tegucigalpa', [3850824]),
   city('managua', 'Managua', [5835475]),
@@ -219,22 +224,34 @@ export const cities: Entry[] = [
   city('kingston', 'Kingston', [319355], [[-76.85, 17.92, -76.72, 17.955]]), // with Saint Andrew (one municipality), without slivers of the Palisadoes spit
   city('port-au-prince', 'Port-au-Prince', [387039]),
   city('santo-domingo', 'Santo Domingo', [7407678]),
+  city('san-juan', 'San Juan', [4468264]),
   city('port-of-spain', 'Port of Spain', [7363637]),
   city('bogota', 'Bogotá', [7426387]),
   city('medellin', 'Medellín', [1343264]),
+  city('cali', 'Cali', [1320707]),
+  city('cartagena', 'Cartagena', [1343457], [[-76.3, 9.3, -75.62, 10.3]]), // without the Rosario and San Bernardo islands
   city('lima', 'Lima', [1944670]),
   city('cusco', 'Cusco', [1923702]),
+  // Cercado and the eleven urban districts around it; the province covers 10,000 km²
+  city('arequipa', 'Arequipa', [
+    1887796, 1887795, 1887797, 1887798, 1887801, 1887802, 1887804, 1887805, 1887807, 1887812, 1887817, 1887821,
+  ]),
   city('santiago', 'Santiago de Chile', [1674530]),
+  city('valparaiso', 'Valparaíso', [110808], [[-81, -27, -79, -26]]), // without San Félix and San Ambrosio
   city('buenos-aires', 'Buenos Aires', [3082668]),
   city('rio-de-janeiro', 'Rio de Janeiro', [22076541]),
   city('sao-paulo', 'São Paulo', [298285]),
   city('brasilia', 'Brasília', [421151]),
+  city('recife', 'Recife', [303585]),
+  city('manaus', 'Manaus', [332493]),
+  city('porto-alegre', 'Porto Alegre', [242397]),
   city('caracas', 'Caracas', [2444378]),
   city('georgetown', 'Georgetown', [11210397]),
   city('paramaribo', 'Paramaribo', [5740855]),
   city('quito', 'Quito', [113714]),
   city('guayaquil', 'Guayaquil', [2403848], [[-79.88, -2.2, -79.85, -2.1]]), // without a sliver across the Guayas
   city('la-paz', 'La Paz', [4499870]),
+  city('sucre', 'Sucre', [4507878]),
   city('asuncion', 'Asunción', [12556624]),
   city('montevideo', 'Montevideo', [2929054]),
   city('panama-city', 'Panama-Stadt', [8415626]),
