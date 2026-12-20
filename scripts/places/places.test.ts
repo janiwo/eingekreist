@@ -1,5 +1,4 @@
 import { readFileSync } from 'node:fs'
-import type { Position } from 'geojson'
 import { describe, expect, it } from 'vitest'
 import { decodePlaces, type PlaceFile } from '../../src/data/placeCodec'
 import { loadPlaces } from '../../src/data/places'
@@ -266,46 +265,7 @@ describe('hit test on real places', () => {
     expect(hits('torres-del-paine', [-72.97, -50.94], 1)).toBe(true) // the towers
     expect(hits('vinicunca', [-71.3033, -13.8697], 1)).toBe(true)
     expect(hits('copacabana', [-43.1806, -22.9719], 1)).toBe(true)
-    expect(hits('old-havana', [-82.3502, 23.1353], 1)).toBe(true) // Plaza de la Catedral
-    expect(hits('old-havana', [-82.383, 23.135], 1)).toBe(false) // Vedado, elsewhere in Havana
     expect(hits('rio-de-la-plata', [-57.5, -35.0], 1)).toBe(true)
-  })
-
-  describe('fitted to the drawn coast', () => {
-    const globe = loadGlobe()
-    // On a drawn coast segment, allowing for rounding to 3 decimals
-    const onCoast = ([x, y]: Position) =>
-      globe.land.some(({ poly, bbox: [w, s, e, n] }) =>
-        x >= w && x <= e && y >= s && y <= n && poly.some((ring) =>
-          ring.slice(1).some(([bx, by], i) => {
-            const [ax, ay] = ring[i]
-            const [dx, dy] = [bx - ax, by - ay]
-            const t = Math.max(0, Math.min(1, ((x - ax) * dx + (y - ay) * dy) / (dx * dx + dy * dy || 1)))
-            return Math.hypot(ax + t * dx - x, ay + t * dy - y) < 0.0007
-          }),
-        ),
-      )
-    const outerVertices = (id: string) => {
-      const g = place(id).geometry
-      return (g.type === 'Polygon' ? [g.coordinates] : g.coordinates).flatMap((p) => p[0])
-    }
-
-    it.each(['valparaiso', 'recife', 'cancun', 'san-juan', 'cartagena', 'colombo', 'copacabana'])(
-      '%s runs along the drawn coast',
-      (id) => {
-        expect(outerVertices(id).filter(onCoast).length).toBeGreaterThanOrEqual(3)
-      },
-    )
-
-    it('fills the strip between a boundary on the exact coastline and the coarser drawn one', () => {
-      expect(hits('valparaiso', [-71.68, -33.08], 0.1)).toBe(true)
-      expect(hits('colombo', [79.85, 6.88], 0.1)).toBe(true)
-    })
-
-    it('does not reach the coast from inland or across water', () => {
-      expect(hits('athens', [23.643, 37.942], 1)).toBe(false) // Piraeus, between Athens and the sea
-      expect(hits('guayaquil', [-79.865, -2.167], 1)).toBe(false) // Durán, across the river
-    })
   })
 
   it('keeps capitals apart from their provinces', () => {

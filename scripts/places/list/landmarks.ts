@@ -146,7 +146,6 @@ export const landmarks: Entry[] = [
   at('popocatepetl', 'Popocatépetl', [-98.6234, 19.0234], 3),
   at('tikal', 'Tikal', [-89.6236, 17.222], 2),
   // Habana Vieja municipality: the old town and the harbour front
-  { id: 'old-havana', name: 'Altstadt von Havanna', source: { kind: 'osm', relations: [5489824] } },
   // South America
   at('machu-picchu', 'Machu Picchu', [-72.545, -13.1631]),
   at('nazca-lines', 'Nazca-Linien', [-75.12, -14.71], 5), // covers the main figures on the plateau

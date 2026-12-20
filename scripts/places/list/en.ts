@@ -778,7 +778,6 @@ export const english: Record<string, Translation> = {
   teotihuacan: 'Teotihuacan',
   popocatepetl: 'Popocatépetl',
   tikal: 'Tikal',
-  'old-havana': 'Old Havana',
   'machu-picchu': 'Machu Picchu',
   'nazca-lines': 'Nazca Lines',
   'christ-the-redeemer': 'Christ the Redeemer',

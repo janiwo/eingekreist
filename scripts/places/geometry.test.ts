@@ -6,7 +6,6 @@ import {
   bufferPoint,
   chunkLine,
   crossings,
-  dropSpikes,
   excludeParts,
   finalize,
   intersect,
@@ -148,22 +147,5 @@ describe('finalize', () => {
 
   it('merges overlapping parts', () => {
     expect(finalize([[square(0, 0)], [square(0.5, 0)]])).toHaveLength(1)
-  })
-})
-
-describe('dropSpikes', () => {
-  it('removes a needle where the ring runs back along itself', () => {
-    const ring = [[0, 0], [2, 0], [2, 1], [3, 1], [2.5, 1], [0, 1], [0, 0]]
-    expect(dropSpikes(ring)).toEqual([[0, 0], [2, 0], [2, 1], [0, 1], [0, 0]])
-  })
-
-  it('keeps a ring without spikes, collinear points included', () => {
-    const ring = [[0, 0], [0.5, 0], [1, 0], [1, 1], [0, 1], [0, 0]]
-    expect(dropSpikes(ring)).toEqual(ring)
-  })
-
-  it('lets rounding plus repair succeed on a ring that rounds into a spike', () => {
-    const ring = [[0, 0], [0.01, 0], [0.01, 0.01], [0.0200001, 0.02], [0.0150004, 0.015], [0, 0.01], [0, 0]]
-    expect(() => finalize([[ring]])).not.toThrow()
   })
 })

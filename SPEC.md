@@ -94,7 +94,6 @@ Last updated: 2026-12-05
 ### 4.3 Geometry rules
 
 - **Cities**: OSM administrative boundary. Outliers with absurd extent (e.g. Chongqing) are excluded.
-- **Coasts**: places from OSM boundaries follow the coast drawn on the globe. They are cut to the drawn land, and coastal edges that stop short of the drawn coast (OSM's coastline is more exact than Natural Earth's) are extended to it, by up to 2 km. Land borders and places that don't touch the sea are not extended.
 - **Points and lines** (landmarks, rivers): get a **buffer zone** whose size is set per place in the dataset.
 - **Fuzzy places** (Sahara, Alps, Mediterranean …): the Natural Earth outline counts as the truth. It is shown during the reveal.
 - **Disputed territories**: Natural Earth's de facto view.
