@@ -279,3 +279,31 @@ export function crossings(polys: Polys): number {
   }
   return count
 }
+
+/**
+ * A point inside a polygon (not in a hole): the middle of the widest stretch of a horizontal
+ * line through it. Tries lines at several heights, since one can graze a vertex or a hole.
+ */
+export function interiorPoint(polygon: Position[][]): Position {
+  const lats = polygon[0].map((p) => p[1])
+  const [s, n] = [Math.min(...lats), Math.max(...lats)]
+  let best: { width: number; at: Position } | undefined
+  for (const f of [0.5, 0.3, 0.7, 0.2, 0.8, 0.4, 0.6]) {
+    const y = s + (n - s) * f
+    const xs: number[] = []
+    for (const ring of polygon) {
+      for (let i = 1; i < ring.length; i++) {
+        const [[ax, ay], [bx, by]] = [ring[i - 1], ring[i]]
+        if (ay <= y !== by <= y) xs.push(ax + ((y - ay) * (bx - ax)) / (by - ay))
+      }
+    }
+    xs.sort((a, b) => a - b)
+    // Even-odd: the stretches between the 1st and 2nd crossing, the 3rd and 4th, … are inside.
+    for (let i = 0; i + 1 < xs.length; i += 2) {
+      const width = xs[i + 1] - xs[i]
+      if (!best || width > best.width) best = { width, at: [(xs[i] + xs[i + 1]) / 2, y] }
+    }
+  }
+  if (!best) throw new Error('interiorPoint: degenerate polygon')
+  return best.at
+}

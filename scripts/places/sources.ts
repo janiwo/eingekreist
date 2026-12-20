@@ -102,3 +102,72 @@ export async function osmRelationWays(id: number): Promise<Position[][]> {
   if (lines.length === 0) throw new Error(`OSM relation ${id}: no ways with geometry`)
   return lines
 }
+
+export interface AdminArea {
+  id: number
+  name?: string
+  level?: string
+}
+
+const adminKey = ([lng, lat]: Position) => `${lat.toFixed(4)},${lng.toFixed(4)}`
+const adminFile = (key: string) => `${CACHE_DIR}/osm/is_in/${key}.json`
+
+/** Points looked up by `adminAreasAt` that weren't cached yet. */
+export const missingAdminPoints = new Map<string, Position>()
+
+/**
+ * The OSM administrative areas (boundary relations) that contain a point, from the cache. A
+ * point that isn't cached yet is noted in `missingAdminPoints` and gives `undefined`; fetch
+ * them all at once with `fetchAdminAreas`.
+ */
+export function adminAreasAt(point: Position): AdminArea[] | undefined {
+  const key = adminKey(point)
+  if (!existsSync(adminFile(key))) {
+    missingAdminPoints.set(key, point)
+    return undefined
+  }
+  return JSON.parse(readFileSync(adminFile(key), 'utf8')) as AdminArea[]
+}
+
+const ADMIN_BATCH = 5
+const AREA_OFFSET = 3_600_000_000
+
+/**
+ * Looks up the administrative areas at many points with few Overpass requests (each one costs
+ * a wait for the next slot), and caches them per point. Each point's relations are followed by
+ * a marker element that names the point.
+ */
+export async function fetchAdminAreas(points: Position[]): Promise<void> {
+  mkdirSync(`${CACHE_DIR}/osm/is_in`, { recursive: true })
+  for (let i = 0; i < points.length; i += ADMIN_BATCH) {
+    const batch = points.slice(i, i + ADMIN_BATCH).map(adminKey)
+    const query = batch
+      .map((key) => `is_in(${key});area._[boundary=administrative];out tags;make point key="${key}";out;`)
+      .join('')
+    console.log(`↓ Overpass: administrative areas at ${batch.length} points`)
+    const body = new URLSearchParams({ data: `[out:json][timeout:300];${query}` })
+    let elements: { type: string; id: number; tags?: Record<string, string> }[] | undefined
+    // A busy Overpass answers with an HTTP error (429, 504) or an error page; wait and retry.
+    for (let attempt = 1; !elements; attempt++) {
+      try {
+        elements = JSON.parse(await download(OVERPASS, { method: 'POST', body })).elements
+      } catch (e) {
+        if (attempt === 4) throw e
+        await sleep(30_000 * attempt)
+      }
+    }
+    let areas: AdminArea[] = []
+    for (const { type, id, tags } of elements) {
+      // Overpass areas made from relations have the relation's ID plus this offset.
+      if (type === 'area' && id > AREA_OFFSET) {
+        areas.push({ id: id - AREA_OFFSET, name: tags?.name, level: tags?.admin_level })
+      } else if (type === 'point' && tags?.key) {
+        writeFileSync(adminFile(tags.key), JSON.stringify(areas))
+        areas = []
+      }
+    }
+    for (const key of batch) {
+      if (!existsSync(adminFile(key))) throw new Error(`Overpass: no areas returned for ${key}`)
+    }
+  }
+}

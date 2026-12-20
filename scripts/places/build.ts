@@ -19,6 +19,7 @@ import {
   excludeParts,
   finalize,
   inBBox,
+  interiorPoint,
   intersect,
   polygonsOf,
   simplifyLines,
@@ -29,7 +30,7 @@ import {
 } from './geometry.ts'
 import { placeSources } from './list/index.ts'
 import { PLACES_FILE, serializePlaces } from './output.ts'
-import { CACHE_DIR, naturalEarth, osmBoundaries, osmRelationWays, type NeLayer } from './sources.ts'
+import { adminAreasAt, CACHE_DIR, fetchAdminAreas, missingAdminPoints, naturalEarth, osmBoundaries, osmRelationWays, type NeLayer } from './sources.ts'
 import type { BBox, PlaceSource, Source } from './types.ts'
 import { formatReport, loadGlobe, validatePlaces, type Globe } from './validate.ts'
 
@@ -123,6 +124,8 @@ export const COAST_SNAP_KM = 2
 const TOUCH_KM = 0.3
 /** Smaller holes in an OSM boundary are slivers between merged districts, not enclaves. */
 const ENCLAVE_MIN_M2 = 100_000
+/** Drawn land that an area and the sea close off is filled up to this far from the area. */
+export const POCKET_KM = 5
 
 let globe: Globe | undefined
 
@@ -201,12 +204,50 @@ function seawardStrips(area: Polys, coast: Position[][], km: number): Polys {
 }
 
 /**
+ * Pockets of drawn land between an area and the sea: pieces of land that border the area, touch
+ * the sea, lie within POCKET_KM of it and are cut off from the rest of the land by it. The
+ * coarse drawn coast makes them where the real coast runs further in: a harbour, a narrow spit,
+ * a corner of the coast. Land that reaches further, and islands off the area, stay out.
+ *
+ * A neighbouring town between the area and the sea (Santa Monica by Los Angeles) makes the same
+ * shape, so OSM decides: a pocket counts unless it lies in an administrative area that the
+ * place itself doesn't lie in. Real sea lies in neither, or in the place's own boundary.
+ */
+function coastalPockets(place: Polys, land: Polys, enclaves: Polys, own: number[], raw: Polys): Polys {
+  const gap = fine(bufferPolys(place, 0.05))
+  const near = fine(bufferPolys(place, POCKET_KM))
+  const candidates = fine(difference(land, gap)).filter(
+    (p) =>
+      difference([p], near).length === 0 &&
+      intersect(fine(bufferPolys([p], 0.1)), place).length > 0 &&
+      intersect([p], enclaves).length === 0 &&
+      difference(fine(bufferPolys([p], 0.1)), land).length > 0,
+  )
+  if (candidates.length === 0) return []
+  const largest = raw.reduce((a, b) => (area(toGeometry([b])) > area(toGeometry([a])) ? b : a))
+  const atPlace = adminAreasAt(interiorPoint(largest))
+  const atPockets = candidates.map((p) => adminAreasAt(interiorPoint(p)))
+  // Not cached yet: the build fetches the missing points and runs again.
+  if (!atPlace || atPockets.some((a) => !a)) return []
+  const placeAreas = new Set(atPlace.map((a) => a.id))
+  const pockets: Polys = []
+  for (const [i, p] of candidates.entries()) {
+    const areas = atPockets[i]!
+    const ownLand = areas.some((a) => own.includes(a.id))
+    if (ownLand || areas.every((a) => placeAreas.has(a.id))) pockets.push(p)
+  }
+  // Grow back over the gap, so the pockets join the area.
+  return pockets.length === 0 ? [] : intersect(fine(bufferPolys(pockets, 0.1)), land)
+}
+
+/**
  * An OSM boundary, fitted to the coast drawn on the globe. Boundaries often reach far into the
  * sea (Jakarta, Auckland, Hong Kong), so the area is cut to the drawn land; cutting after
  * simplifying keeps the drawn coast's own vertices. Where a boundary follows OSM's exact
  * coastline and the globe's coarser one runs further out (Valparaíso), a strip of drawn land
  * would stay outside: the coastal edges are pushed out to the drawn coast (seawardStrips), and
- * what that adds counts if it touches the area on land (not across a river or a bay).
+ * what that adds counts if it touches the area on land (not across a river or a bay). Land
+ * that the area and the sea close off is filled too (coastalPockets).
  */
 function osmArea(source: Extract<Source, { kind: 'osm' }>, exclude: BBox[] | undefined, osm: OsmAreas): Polys {
   const polys = source.relations.flatMap((id) => {
@@ -217,7 +258,7 @@ function osmArea(source: Extract<Source, { kind: 'osm' }>, exclude: BBox[] | und
   const raw = union(excludeParts(union(polys), exclude))
   const outline = fine(simplifyPolys(raw))
   const [w, s, e, n] = bbox(toGeometry(outline))
-  const marginLat = (3 * COAST_SNAP_KM) / 111
+  const marginLat = (COAST_SNAP_KM + POCKET_KM + 1) / 111
   const marginLng = marginLat / Math.cos((Math.max(Math.abs(s), Math.abs(n)) * Math.PI) / 180)
   // The margin keeps the box's cut edges, which aren't coast, out of reach of the area.
   const land = drawnLandWithin([w - marginLng, s - marginLat, e + marginLng, n + marginLat])
@@ -230,12 +271,14 @@ function osmArea(source: Extract<Source, { kind: 'osm' }>, exclude: BBox[] | und
   // and simplifying and rounding can pinch off tiny holes. Fill them, but keep the boundary's
   // own holes (enclaves; not the slivers between merged districts) and lakes the globe draws.
   const enclaves = raw.flatMap(([, ...holes]) => holes.map((h) => [h])).filter((h) => area(toGeometry([h])) > ENCLAVE_MIN_M2)
+  const fitted = fine(excludeParts(union([...onLand, ...added]), exclude))
+  const pockets = fine(coastalPockets(fitted, land, enclaves, source.relations, raw))
   const fillPockets = (polys: Polys) =>
     polys.map(([outer, ...holes]) => [
       outer,
       ...holes.filter((h) => intersect([[h]], enclaves).length > 0 || difference([[h]], land).length > 0),
     ])
-  return fillPockets(finalize(fillPockets(excludeParts(union([...onLand, ...added]), exclude))))
+  return fillPockets(finalize(fillPockets(union([...fitted, ...pockets]))))
 }
 
 async function placePolys(src: PlaceSource, osm: OsmAreas): Promise<Polys> {
@@ -271,14 +314,27 @@ async function buildPlace(src: PlaceSource, osm: OsmAreas): Promise<Place> {
 const relations = placeSources.flatMap((p) => (p.source.kind === 'osm' ? p.source.relations : []))
 const osm = await osmBoundaries(relations)
 
-const places: Place[] = []
-const failures: string[] = []
-for (const src of placeSources) {
-  try {
-    places.push(await buildPlace(src, osm))
-  } catch (e) {
-    failures.push(`${src.id}: ${(e as Error).message}`)
+async function buildAll() {
+  const places: Place[] = []
+  const failures: string[] = []
+  for (const src of placeSources) {
+    try {
+      places.push(await buildPlace(src, osm))
+    } catch (e) {
+      failures.push(`${src.id}: ${(e as Error).message}`)
+    }
   }
+  return { places, failures }
+}
+
+let { places, failures } = await buildAll()
+// Coastal pockets need OSM's administrative areas at some points; fetch the missing ones in one
+// go and build again with them.
+if (missingAdminPoints.size > 0) {
+  await fetchAdminAreas([...missingAdminPoints.values()])
+  missingAdminPoints.clear()
+  ;({ places, failures } = await buildAll())
+  if (missingAdminPoints.size > 0) throw new Error(`administrative areas still missing at ${missingAdminPoints.size} points`)
 }
 if (failures.length > 0) {
   console.error(`✗ ${failures.length} places failed:\n  ${failures.join('\n  ')}`)

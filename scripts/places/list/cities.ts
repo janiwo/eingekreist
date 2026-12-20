@@ -205,7 +205,7 @@ export const cities: Entry[] = [
   city('dallas', 'Dallas', [6571629]),
   city('new-orleans', 'New Orleans', [131885]),
   city('toronto', 'Toronto', [324211]),
-  city('montreal', 'Montreal', [1634158]),
+  city('montreal', 'Montreal', [8508277]), // the agglomeration: the whole island, with the towns that left the city
   city('quebec-city', 'Québec', [2319206]),
   city('vancouver', 'Vancouver', [1852574]),
   city('ottawa', 'Ottawa', [4136816]),

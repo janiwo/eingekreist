@@ -9,6 +9,7 @@ import {
   dropSpikes,
   excludeParts,
   finalize,
+  interiorPoint,
   intersect,
   roundPolys,
   simplifyPolys,
@@ -165,5 +166,33 @@ describe('dropSpikes', () => {
   it('lets rounding plus repair succeed on a ring that rounds into a spike', () => {
     const ring = [[0, 0], [0.01, 0], [0.01, 0.01], [0.0200001, 0.02], [0.0150004, 0.015], [0, 0.01], [0, 0]]
     expect(() => finalize([[ring]])).not.toThrow()
+  })
+})
+
+describe('interiorPoint', () => {
+  const inside = (polygon: Position[][], [x, y]: Position) => {
+    let n = 0
+    for (const ring of polygon) {
+      for (let i = 1; i < ring.length; i++) {
+        const [[ax, ay], [bx, by]] = [ring[i - 1], ring[i]]
+        if (ay <= y !== by <= y && x < ax + ((y - ay) * (bx - ax)) / (by - ay)) n++
+      }
+    }
+    return n % 2 === 1
+  }
+
+  it('finds a point inside a square', () => {
+    expect(interiorPoint([square(0, 0, 2)])).toEqual([1, 1])
+  })
+
+  it('stays out of a hole in the middle', () => {
+    const polygon = [square(0, 0, 3), square(1, 1)]
+    expect(inside(polygon, interiorPoint(polygon))).toBe(true)
+  })
+
+  it('finds a point inside a U shape, whose centre is outside', () => {
+    const u: Position[] = [[0, 0], [3, 0], [3, 3], [2, 3], [2, 1], [1, 1], [1, 3], [0, 3], [0, 0]]
+    const p = interiorPoint([u])
+    expect(inside([u], p)).toBe(true)
   })
 })
