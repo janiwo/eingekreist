@@ -5,6 +5,7 @@
  */
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs'
 import type { Feature, FeatureCollection, Geometry, MultiPolygon, Polygon, Position } from 'geojson'
+import type { BBox } from './types.ts'
 
 export const CACHE_DIR = '.cache/places'
 const NE_BASE = 'https://raw.githubusercontent.com/nvkelso/natural-earth-vector/v5.1.2/geojson'
@@ -48,8 +49,15 @@ export async function naturalEarth(layer: NeLayer): Promise<FeatureCollection> {
 
 const osmFile = (id: number) => `${CACHE_DIR}/osm/R${id}.geojson`
 
-/** OSM relation boundaries by ID. Missing ones are fetched from Nominatim in batches. */
-export async function osmBoundaries(ids: number[]): Promise<Map<number, Polygon | MultiPolygon>> {
+/**
+ * OSM relation boundaries by ID. Missing ones are fetched from Nominatim in batches. With
+ * `optional`, relations Nominatim doesn't return (or that aren't areas) are left out instead of
+ * failing the build; that is remembered, so they aren't asked for again.
+ */
+export async function osmBoundaries(
+  ids: number[],
+  { optional = false } = {},
+): Promise<Map<number, Polygon | MultiPolygon>> {
   mkdirSync(`${CACHE_DIR}/osm`, { recursive: true })
   const missing = ids.filter((id) => !existsSync(osmFile(id)))
   for (let i = 0; i < missing.length; i += NOMINATIM_BATCH) {
@@ -69,16 +77,16 @@ export async function osmBoundaries(ids: number[]): Promise<Map<number, Polygon 
       writeFileSync(osmFile(id), JSON.stringify(f))
     }
     for (const id of batch) {
-      if (!existsSync(osmFile(id))) throw new Error(`OSM relation ${id} not returned by Nominatim`)
+      if (existsSync(osmFile(id))) continue
+      if (!optional) throw new Error(`OSM relation ${id} not returned by Nominatim`)
+      writeFileSync(osmFile(id), JSON.stringify({ type: 'Feature', properties: {}, geometry: null }))
     }
   }
   const out = new Map<number, Polygon | MultiPolygon>()
   for (const id of ids) {
-    const f = JSON.parse(readFileSync(osmFile(id), 'utf8')) as Feature<Geometry>
-    if (f.geometry.type !== 'Polygon' && f.geometry.type !== 'MultiPolygon') {
-      throw new Error(`OSM relation ${id}: expected an area, got ${f.geometry.type}`)
-    }
-    out.set(id, f.geometry)
+    const f = JSON.parse(readFileSync(osmFile(id), 'utf8')) as Feature<Geometry | null>
+    if (f.geometry?.type === 'Polygon' || f.geometry?.type === 'MultiPolygon') out.set(id, f.geometry)
+    else if (!optional) throw new Error(`OSM relation ${id}: expected an area, got ${f.geometry?.type}`)
   }
   return out
 }
@@ -101,4 +109,75 @@ export async function osmRelationWays(id: number): Promise<Position[][]> {
   const lines = elements.flatMap((w) => (w.geometry ? [w.geometry.map(({ lon, lat }) => [lon, lat])] : []))
   if (lines.length === 0) throw new Error(`OSM relation ${id}: no ways with geometry`)
   return lines
+}
+
+export interface AdminArea {
+  id: number
+  /** `admin_level`, if the relation has one. */
+  level?: number
+  name?: string
+}
+
+/** What `adminAreasIn` found for a place: the place's own relations and the areas around it. */
+export interface AdminAreas {
+  own: AdminArea[]
+  nearby: AdminArea[]
+}
+
+const adminFile = (key: string) => `${CACHE_DIR}/osm/admin/${key}.json`
+const ADMIN_BATCH = 10
+
+/**
+ * The OSM administrative areas (boundary relations, tags only) with a part inside each box, plus
+ * the tags of the place's own relations. Fetched from Overpass in batches; each place's answer
+ * is followed by a marker element that names it, and cached per place.
+ */
+export async function adminAreasIn(
+  queries: { key: string; relations: number[]; box: BBox }[],
+): Promise<Map<string, AdminAreas>> {
+  mkdirSync(`${CACHE_DIR}/osm/admin`, { recursive: true })
+  const missing = queries.filter(({ key }) => !existsSync(adminFile(key)))
+  for (let i = 0; i < missing.length; i += ADMIN_BATCH) {
+    const batch = missing.slice(i, i + ADMIN_BATCH)
+    const query = batch
+      .map(({ key, relations, box: [w, s, e, n] }) => {
+        const bbox = [s, w, n, e].map((v) => v.toFixed(4)).join(',')
+        return `(rel(id:${relations.join(',')});rel[boundary=administrative](${bbox}););out tags;make marker key="${key}";out;`
+      })
+      .join('')
+    console.log(`↓ Overpass: administrative areas around ${batch.length} places (${i + batch.length}/${missing.length})`)
+    const body = new URLSearchParams({ data: `[out:json][timeout:600];${query}` })
+    type Element = { type: string; id: number; tags?: Record<string, string> }
+    let elements: Element[] | undefined
+    // A busy Overpass answers with an HTTP error (429, 502, 504) or an error page; back off and retry.
+    for (let attempt = 1; !elements; attempt++) {
+      try {
+        elements = (JSON.parse(await download(OVERPASS, { method: 'POST', body })) as { elements: Element[] }).elements
+      } catch (e) {
+        if (attempt === 8) throw e
+        const wait = 15_000 * 2 ** Math.min(attempt - 1, 4)
+        console.log(`  Overpass busy (${(e as Error).message.slice(0, 80)}); retrying in ${wait / 1000} s`)
+        await sleep(wait)
+      }
+    }
+    let found: AdminArea[] = []
+    for (const { type, id, tags } of elements) {
+      if (type === 'relation') {
+        const level = Number(tags?.admin_level)
+        found.push({ id, name: tags?.name, ...(Number.isFinite(level) && { level }) })
+      } else if (type === 'marker' && tags?.key) {
+        const q = batch.find((b) => b.key === tags.key)!
+        const areas: AdminAreas = {
+          own: found.filter((a) => q.relations.includes(a.id)),
+          nearby: found.filter((a) => !q.relations.includes(a.id)),
+        }
+        writeFileSync(adminFile(tags.key), JSON.stringify(areas))
+        found = []
+      }
+    }
+    for (const { key } of batch) {
+      if (!existsSync(adminFile(key))) throw new Error(`Overpass: no answer for ${key}`)
+    }
+  }
+  return new Map(queries.map(({ key }) => [key, JSON.parse(readFileSync(adminFile(key), 'utf8')) as AdminAreas]))
 }
