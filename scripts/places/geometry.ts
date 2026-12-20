@@ -5,7 +5,7 @@
 import { buffer } from '@turf/buffer'
 import { lineString, multiLineString } from '@turf/helpers'
 import { simplify } from '@turf/simplify'
-import type { Position } from 'geojson'
+import type { MultiPolygon, Position } from 'geojson'
 import * as polyclip from 'polyclip-ts'
 import type { LngLat } from '../../src/game/types.ts'
 import { polygonsOf, type Polys } from '../../src/geo/polygons.ts'
@@ -135,14 +135,46 @@ export function roundLine(line: Position[]): Position[] {
   return r
 }
 
-/** Rounds coordinates, removes repeated points and drops rings that collapsed. */
+/**
+ * Removes spikes from a closed, rounded ring: vertices where the ring runs back along itself
+ * (a zero-width needle). Rounding can create them, and polyclip fails on them.
+ */
+export function dropSpikes(ring: Position[]): Position[] {
+  const pts = ring.slice(0, -1).map(([lng, lat]) => [Math.round(lng * factor), Math.round(lat * factor)])
+  const keep = ring.slice(0, -1)
+  let changed = true
+  while (changed && keep.length >= 3) {
+    changed = false
+    for (let i = 0; i < keep.length && keep.length >= 3; i++) {
+      const n = keep.length
+      const [a, b, c] = [pts[(i + n - 1) % n], pts[i], pts[(i + 1) % n]]
+      const cross = (b[0] - a[0]) * (c[1] - b[1]) - (b[1] - a[1]) * (c[0] - b[0])
+      const dot = (b[0] - a[0]) * (c[0] - b[0]) + (b[1] - a[1]) * (c[1] - b[1])
+      const repeated = a[0] === c[0] && a[1] === c[1]
+      if (cross === 0 && (dot < 0 || repeated)) {
+        keep.splice(i, 1)
+        pts.splice(i, 1)
+        // The previous vertex can now be a spike tip itself.
+        i = Math.max(-1, i - 2)
+        changed = true
+      }
+    }
+  }
+  return keep.length >= 3 ? [...keep, keep[0]] : []
+}
+
+/** Rounds coordinates, removes repeated points and spikes, and drops rings that collapsed. */
 export function roundPolys(polys: Polys): Polys {
   // A valid ring has at least three distinct points plus the closing one.
   const valid = (r: Position[]) => r.length >= 4
+  const round = (r: Position[]) => {
+    const line = roundLine(r)
+    return valid(line) ? dropSpikes(line) : line
+  }
   return polys.flatMap(([outer, ...holes]) => {
-    const o = roundLine(outer)
+    const o = round(outer)
     // Outer ring collapsed: drop the whole polygon, holes included.
-    return valid(o) ? [[o, ...holes.map(roundLine).filter(valid)]] : []
+    return valid(o) ? [[o, ...holes.map(round).filter(valid)]] : []
   })
 }
 
@@ -155,6 +187,21 @@ export function union(polys: Polys): Polys {
 
 const isRounded = (polys: Polys) =>
   polys.every((p) => p.every((r) => r.every(([lng, lat]) => lng === roundNum(lng) && lat === roundNum(lat))))
+
+/** The parts of `polys` that don't lie in `mask`. */
+export function difference(polys: Polys, mask: Polys): Polys {
+  if (polys.length === 0) return []
+  if (mask.length === 0) return polys
+  return polyclip.difference(polys as polyclip.Geom, mask as polyclip.Geom) as Polys
+}
+
+/** Buffers areas outward by `km`; the result is merged into one area. */
+export function bufferPolys(polys: Polys, km: number): Polys {
+  if (polys.length === 0) return []
+  const geometry: MultiPolygon = { type: 'MultiPolygon', coordinates: polys }
+  const buffered = buffer(geometry, km, { units: 'kilometers', steps: 4 })
+  return buffered ? union(polygonsOf(buffered.geometry)) : []
+}
 
 /** The parts of `polys` that also lie in `mask`. */
 export function intersect(polys: Polys, mask: Polys): Polys {
@@ -231,4 +278,32 @@ export function crossings(polys: Polys): number {
     active.push(s)
   }
   return count
+}
+
+/**
+ * A point inside a polygon (not in a hole): the middle of the widest stretch of a horizontal
+ * line through it. Tries lines at several heights, since one can graze a vertex or a hole.
+ */
+export function interiorPoint(polygon: Position[][]): Position {
+  const lats = polygon[0].map((p) => p[1])
+  const [s, n] = [Math.min(...lats), Math.max(...lats)]
+  let best: { width: number; at: Position } | undefined
+  for (const f of [0.5, 0.3, 0.7, 0.2, 0.8, 0.4, 0.6]) {
+    const y = s + (n - s) * f
+    const xs: number[] = []
+    for (const ring of polygon) {
+      for (let i = 1; i < ring.length; i++) {
+        const [[ax, ay], [bx, by]] = [ring[i - 1], ring[i]]
+        if (ay <= y !== by <= y) xs.push(ax + ((y - ay) * (bx - ax)) / (by - ay))
+      }
+    }
+    xs.sort((a, b) => a - b)
+    // Even-odd: the stretches between the 1st and 2nd crossing, the 3rd and 4th, … are inside.
+    for (let i = 0; i + 1 < xs.length; i += 2) {
+      const width = xs[i + 1] - xs[i]
+      if (!best || width > best.width) best = { width, at: [(xs[i] + xs[i + 1]) / 2, y] }
+    }
+  }
+  if (!best) throw new Error('interiorPoint: degenerate polygon')
+  return best.at
 }
