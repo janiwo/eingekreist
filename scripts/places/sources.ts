@@ -112,9 +112,9 @@ const EARTH_RADIUS_M = 6378137
  * OSM's land, from the coastline: the simplified land polygons of osmdata.openstreetmap.de
  * (ODbL). They lie within ~50 m of OSM's exact coast in the median and ~100–400 m at the 90th
  * percentile; the globe's coast is simplified at ~500 m, so finer data would add nothing visible.
- * Downloaded once (24 MB) and read from the shapefile (web Mercator) as polygons with holes.
+ * Downloaded once (24 MB); this gives the path of the shapefile.
  */
-export async function osmLandPolygons(): Promise<Position[][][]> {
+export async function osmLandFile(): Promise<string> {
   if (!existsSync(OSM_LAND_SHP)) {
     mkdirSync(`${CACHE_DIR}/osmdata`, { recursive: true })
     console.log(`↓ osmdata: ${OSM_LAND_ZIP}`)
@@ -123,7 +123,12 @@ export async function osmLandPolygons(): Promise<Position[][][]> {
     writeFileSync(`${CACHE_DIR}/osmdata/${OSM_LAND_ZIP}`, Buffer.from(await res.arrayBuffer()))
     execFileSync('unzip', ['-oq', OSM_LAND_ZIP], { cwd: `${CACHE_DIR}/osmdata` })
   }
-  const buf = readFileSync(OSM_LAND_SHP)
+  return OSM_LAND_SHP
+}
+
+/** OSM's land (see `osmLandFile`), read from the shapefile (web Mercator) as polygons with holes. */
+export async function osmLandPolygons(): Promise<Position[][][]> {
+  const buf = readFileSync(await osmLandFile())
   const toLngLat = (x: number, y: number): Position => [
     (x / EARTH_RADIUS_M) * (180 / Math.PI),
     (2 * Math.atan(Math.exp(y / EARTH_RADIUS_M)) - Math.PI / 2) * (180 / Math.PI),

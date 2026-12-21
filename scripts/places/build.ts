@@ -1,10 +1,11 @@
 /**
  * Generates the place dataset src/data/places.json from the curated list in scripts/places/list/.
- * Raw downloads are cached in .cache/places/; delete that folder to refetch.
+ * Raw downloads are cached in .cache/places/; delete that folder to refetch. OSM places fitted to
+ * the coast are cached in .cache/places/fitted/ and refitted when anything they depend on changes.
  *
  *   npm run build:places
  */
-import { writeFileSync } from 'node:fs'
+import { readdirSync, readFileSync, writeFileSync } from 'node:fs'
 import type { Feature, Geometry, MultiPolygon, Polygon, Position } from 'geojson'
 import { bbox } from '@turf/bbox'
 import { bboxClip } from '@turf/bbox-clip'
@@ -29,7 +30,8 @@ import {
 import { placeSources } from './list/index.ts'
 import { PLACES_FILE, serializePlaces } from './output.ts'
 import { dropPinholes, fine, fitToCoast, REACH_KM } from './coast.ts'
-import { CACHE_DIR, naturalEarth, osmBoundaries, osmLandPolygons, osmRelationWays, type NeLayer } from './sources.ts'
+import { fitCache, hashOf } from './fitCache.ts'
+import { CACHE_DIR, naturalEarth, osmBoundaries, osmLandFile, osmLandPolygons, osmRelationWays, type NeLayer } from './sources.ts'
 import type { BBox, PlaceSource, Source } from './types.ts'
 import { formatReport, loadGlobe, validatePlaces, type Globe } from './validate.ts'
 
@@ -146,8 +148,11 @@ const withBBox = (polys: Polys) => polys.map((poly) => ({ poly, bbox: bbox({ typ
  * land, so coast edges reuse the drawn coast's vertices; places within reach of the sea then get
  * the coast fit.
  */
-function osmArea(src: PlaceSource, osm: OsmAreas): Polys {
+async function osmArea(src: PlaceSource, osm: OsmAreas): Promise<Polys> {
   if (src.source.kind !== 'osm') throw new Error('not an OSM place')
+  const key = fitKey(src, osm)
+  const cached = fitted.read(src.id, key)
+  if (cached) return cached
   const polys = src.source.relations.flatMap((id) => {
     const g = osm.get(id)
     if (!g) throw new Error(`OSM relation ${id} missing`)
@@ -164,17 +169,45 @@ function osmArea(src: PlaceSource, osm: OsmAreas): Polys {
   const land = drawnLandWithin(box)
   const onLand = intersect(outline, land)
   const sea = difference([[[[w - marginLng, s - marginLat], [e + marginLng, s - marginLat], [e + marginLng, n + marginLat], [w - marginLng, n + marginLat], [w - marginLng, s - marginLat]]]], land)
-  if (sea.length === 0 || intersect(fine(bufferPolys(onLand, REACH_KM)), sea).length === 0) return onLand
+  if (sea.length === 0 || intersect(fine(bufferPolys(onLand, REACH_KM)), sea).length === 0) return fitted.write(src.id, key, onLand)
   // OSM's land, from its coastline: whatever of it isn't the place is someone else's.
-  const osmLand = union(clipTo(box, osmLandIndex))
-  return dropPinholes(finalize(fitToCoast({ raw, outline, land, osmLand })))
+  const osmLand = union(clipTo(box, await osmLandIndex()))
+  return fitted.write(src.id, key, dropPinholes(finalize(fitToCoast({ raw, outline, land, osmLand }))))
+}
+
+/**
+ * The coast fit takes minutes for all places, so each OSM place's result is cached in
+ * .cache/places/fitted/. The key covers everything the result depends on: the place's entry and
+ * OSM boundary, and (in FIT_INPUTS) the build code, its libraries, the globe's land and OSM's land.
+ * Any change to those refits; deleting the folder refits everything.
+ */
+const fitted = fitCache(`${CACHE_DIR}/fitted`)
+const FIT_INPUTS = hashOf([
+  ...readdirSync('scripts/places')
+    .filter((f) => f.endsWith('.ts') && !f.endsWith('.test.ts'))
+    .sort()
+    .map((f) => readFileSync(`scripts/places/${f}`)),
+  ...['src/geo/polygons.ts', 'src/geo/sphere.ts', 'package-lock.json', 'src/data/basemap/land.json'].map((f) => readFileSync(f)),
+  readFileSync(await osmLandFile()),
+])
+
+function fitKey(src: PlaceSource, osm: OsmAreas): string {
+  const relations = src.source.kind === 'osm' ? src.source.relations : []
+  return hashOf([FIT_INPUTS, JSON.stringify([src.source, src.exclude ?? null]), ...relations.map((id) => JSON.stringify(osm.get(id) ?? null))])
+}
+
+/** OSM's land, loaded only when a place has to be fitted (a few seconds). */
+let osmLandParts: { poly: Position[][]; bbox: BBox }[] | undefined
+async function osmLandIndex() {
+  osmLandParts ??= withBBox(await osmLandPolygons())
+  return osmLandParts
 }
 
 async function placePolys(src: PlaceSource, osm: OsmAreas): Promise<Polys> {
   const { source } = src
   switch (source.kind) {
     case 'osm':
-      return osmArea(src, osm)
+      return await osmArea(src, osm)
     case 'point':
       return bufferPoint(source.at, source.bufferKm)
     case 'river':
@@ -202,7 +235,6 @@ async function buildPlace(src: PlaceSource, osm: OsmAreas): Promise<Place> {
 
 const relations = placeSources.flatMap((p) => (p.source.kind === 'osm' ? p.source.relations : []))
 const osm = await osmBoundaries(relations)
-const osmLandIndex = withBBox(await osmLandPolygons())
 
 const places: Place[] = []
 const failures: string[] = []
