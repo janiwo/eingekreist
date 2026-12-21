@@ -82,6 +82,11 @@ export const en: Strings = {
     collapseSymbol: '▾',
     expand: 'Show results',
     expandSymbol: '▴',
+    about: 'What is this?',
+    aboutSymbol: 'i',
+    wikipedia: (lang) => (lang === 'en' ? 'More on Wikipedia' : 'More on Wikipedia (German)'),
+    externalSymbol: '↗',
+    newTab: '(opens in a new tab)',
     pointGained: '+1',
     suddenDeath: (names: string[], n: number) =>
       `Tied at ${points(n)}: sudden death! Only ${listFormat.format(names)} play on until one of them leads alone.`,

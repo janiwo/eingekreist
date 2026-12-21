@@ -229,6 +229,7 @@ async function buildPlace(src: PlaceSource, osm: OsmAreas): Promise<Place> {
     name: src.name,
     ...(src.qualifier && { qualifier: src.qualifier }),
     category: src.category,
+    ...(src.info && { info: src.info }),
     geometry: toGeometry(polys),
   }
 }

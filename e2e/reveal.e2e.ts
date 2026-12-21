@@ -1,6 +1,7 @@
 import { expect, test, type Page } from '@playwright/test'
 import { CIRCLES_LAYER_ID, PLACE_LAYER_ID } from '../src/map/RevealLayers'
-import { HIT, MISS, nameInput, openGlobe, playTurn, setUpGame, stored } from './helpers'
+import { wikipediaLink } from '../src/game/wikipedia'
+import { HIT, MISS, nameInput, openGlobe, places, playTurn, setUpGame, startTurn, stored } from './helpers'
 
 const reveal = (page: Page) => page.getByTestId('reveal')
 const handover = (page: Page) => page.getByTestId('handover')
@@ -204,5 +205,70 @@ test('collapses the result card to a bar and expands it again, without moving th
   await playTurn(page, 'Ben', MISS)
   await expect(reveal(page).getByRole('table')).toBeVisible()
   await expect(bar).toBeHidden()
+  expectNoErrors()
+})
+
+test('explains a landmark on request in the reveal, without moving anything', async ({ page }) => {
+  test.setTimeout(60_000)
+  const { expectNoErrors } = await openGlobe(page)
+  for (const c of ['Länder', 'Städte', 'Inseln', 'Landschaften', 'Gewässer']) {
+    await page.getByRole('button', { name: c }).click()
+  }
+  await setUpGame(page, ['Anna', 'Ben'], { noTimer: true })
+  const button = page.getByRole('button', { name: 'Was ist das?' })
+  const info = page.getByTestId('place-info')
+
+  // Not during a turn: it would be a clue.
+  await startTurn(page, 'Anna')
+  await expect(button).toHaveCount(0)
+  await page.evaluate((c) => window.__eingekreist!.setCircle!(c), MISS)
+  await page.getByRole('button', { name: 'Abgeben' }).click()
+  await playTurn(page, 'Ben', MISS)
+  await expect(reveal(page)).toHaveAttribute('data-ready', 'true', { timeout: 15_000 })
+  const { placeId } = (await stored(page)).round
+  const placeInfo = places.find((p) => p.id === placeId)!.info!
+
+  // Folded at first; unfolds on request with the summary and the German article.
+  await expect(button).toHaveAttribute('aria-expanded', 'false')
+  await expect(info).toBeHidden()
+  const card = await reveal(page).boundingBox()
+  const view = await settledCamera(page)
+  await button.click()
+  await expect(button).toHaveAttribute('aria-expanded', 'true')
+  await expect(info).toBeVisible()
+  await expect(info).toContainText(placeInfo.summary.de)
+  const link = info.getByRole('link', { name: /^Mehr auf Wikipedia/ })
+  await expect(link).toHaveAttribute('href', wikipediaLink(placeInfo, 'de').url)
+  await expect(link).toHaveAttribute('target', '_blank')
+
+  // Nothing moves: neither the card nor the globe.
+  expect(await reveal(page).boundingBox()).toEqual(card)
+  expect(await settledCamera(page)).toEqual(view)
+
+  // Escape folds it again; so does the next round.
+  await page.keyboard.press('Escape')
+  await expect(info).toBeHidden()
+  await expect(button).toHaveAttribute('aria-expanded', 'false')
+  await button.click()
+  await expect(info).toBeVisible()
+  await page.getByRole('button', { name: 'Nächste Runde' }).click()
+  await playTurn(page, 'Anna', MISS)
+  await playTurn(page, 'Ben', MISS)
+  await expect(button).toHaveAttribute('aria-expanded', 'false')
+  await expect(info).toBeHidden()
+  expectNoErrors()
+})
+
+test('has no sight info for places other than landmarks', async ({ page }) => {
+  const { expectNoErrors } = await openGlobe(page)
+  for (const c of ['Städte', 'Inseln', 'Landschaften', 'Gewässer', 'Sehenswürdigkeiten']) {
+    await page.getByRole('button', { name: c }).click()
+  }
+  await setUpGame(page, ['Anna', 'Ben'], { noTimer: true })
+  await playTurn(page, 'Anna', MISS)
+  await playTurn(page, 'Ben', MISS)
+  await expect(reveal(page)).toBeVisible()
+  await expect(page.getByTestId('prompt')).toContainText('Land')
+  await expect(page.getByRole('button', { name: 'Was ist das?' })).toHaveCount(0)
   expectNoErrors()
 })
