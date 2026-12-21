@@ -75,7 +75,7 @@ Last updated: 2026-12-05
 | Islands | ~50 | Natural Earth |
 | Landscapes (deserts, mountain ranges, plains …) | ~50 | Natural Earth (geography regions) |
 | Waters (seas, lakes, rivers) | ~60 | Natural Earth |
-| Landmarks | ~140 | point + buffer |
+| Landmarks | ~150 | point + buffer |
 
 - Provinces and states are **not** part of version 1.
 - Selection principle: a generally educated person should have heard of every place.
