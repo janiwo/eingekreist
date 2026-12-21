@@ -9,6 +9,7 @@ import type { Map as MapLibreMap, MapMovementEvent } from '../map/maplibre'
 import { flyToCircle, flyToPlace } from '../map/revealCamera'
 import { RevealLayers } from '../map/RevealLayers'
 import { FOCUS_FLIGHT_MS, type Padding } from '../map/view'
+import { gameBarBottom } from './gameBar'
 import { ignoreKeyRepeat } from './keys'
 
 const GAP = 16
@@ -62,7 +63,7 @@ export function Reveal({ state, result, place, map, headerRef, onNext }: RevealP
   // above the card or left of it (the card sits at the bottom, or at the right in landscape).
   const padding = useCallback((): Padding => {
     const { innerWidth: width, innerHeight: height } = window
-    const top = (headerRef.current?.getBoundingClientRect().bottom ?? 0) + GAP
+    const top = (headerRef.current ? gameBarBottom(headerRef.current) : 0) + GAP
     const card = cardRef.current?.getBoundingClientRect()
     const above = card ? card.top - top : height - top
     const beside = card ? card.left : 0
@@ -80,7 +81,7 @@ export function Reveal({ state, result, place, map, headerRef, onNext }: RevealP
   useEffect(() => {
     const header = headerRef.current
     if (!header) return
-    const observer = new ResizeObserver(() => setBarBottom(header.getBoundingClientRect().bottom))
+    const observer = new ResizeObserver(() => setBarBottom(gameBarBottom(header)))
     observer.observe(header)
     return () => observer.disconnect()
   }, [headerRef])
