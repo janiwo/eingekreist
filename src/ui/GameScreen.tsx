@@ -1,6 +1,7 @@
-import { useCallback, useEffect, useRef, type CSSProperties, type Dispatch, type ReactNode } from 'react'
+import { useCallback, useEffect, useRef, useState, type CSSProperties, type Dispatch, type ReactNode } from 'react'
 import { playerOnTurn, turnDeadline, type GameAction, type PlayingState } from '../game/state'
 import { MAX_RADIUS_KM, MIN_RADIUS_KM, type Circle, type Place, type Player } from '../game/types'
+import { wikipediaLink } from '../game/wikipedia'
 import { useI18n } from '../i18n/context'
 import { CATEGORY_THEME } from './categoryTheme'
 import { CircleEditor } from '../map/CircleEditor'
@@ -138,6 +139,26 @@ function Prompt({ state, player, place, loadError }: PromptProps) {
   const { round, settings } = state
   const category = t.categories[round.category]
   const theme = CATEGORY_THEME[round.category]
+  // A landmark's info, only during the reveal (no player on turn), only on request. The prompt
+  // unmounts on the handover screen, so every reveal starts folded.
+  const info = player === null ? place?.info : undefined
+  const [infoOpen, setInfoOpen] = useState(false)
+  const infoButtonRef = useRef<HTMLButtonElement>(null)
+  const infoRef = useRef<HTMLDivElement>(null)
+
+  // Escape folds the info, unless a dialog is open (Escape is closing that).
+  useEffect(() => {
+    if (!infoOpen) return
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key !== 'Escape' || document.querySelector('dialog[open]')) return
+      if (infoRef.current?.contains(document.activeElement)) infoButtonRef.current?.focus({ preventScroll: true })
+      setInfoOpen(false)
+    }
+    window.addEventListener('keydown', onKey)
+    return () => window.removeEventListener('keydown', onKey)
+  }, [infoOpen])
+
+  const link = info && wikipediaLink(info, locale)
   return (
     <div
       className="prompt"
@@ -157,6 +178,23 @@ function Prompt({ state, player, place, loadError }: PromptProps) {
           <span className="prompt__place">
             <strong>{place ? place.name[locale] : t.game.placeLoading}</strong>
             {place?.qualifier && <span className="prompt__qualifier"> ({place.qualifier[locale]})</span>}
+            {info && (
+              <>
+                {' '}
+                <button
+                  ref={infoButtonRef}
+                  type="button"
+                  className="prompt__info-toggle"
+                  aria-label={t.reveal.about}
+                  title={t.reveal.about}
+                  aria-expanded={infoOpen}
+                  aria-controls="place-info"
+                  onClick={() => setInfoOpen((open) => !open)}
+                >
+                  <span aria-hidden="true">{t.reveal.aboutSymbol}</span>
+                </button>
+              </>
+            )}
           </span>
         </span>
         <span className="prompt__meta">
@@ -173,6 +211,19 @@ function Prompt({ state, player, place, loadError }: PromptProps) {
         </span>
         {loadError}
       </div>
+      {/* Lies over the globe: the reveal leaves it out of the bar's height (gameBarBottom). */}
+      {info && link && (
+        <div ref={infoRef} id="place-info" className="prompt__info" data-testid="place-info" hidden={!infoOpen}>
+          <p>
+            {info.summary[locale]}{' '}
+            <a href={link.url} target="_blank" rel="noopener noreferrer" hrefLang={link.lang}>
+              {t.reveal.wikipedia(link.lang)}
+              <span aria-hidden="true">&nbsp;{t.reveal.externalSymbol}</span>
+              <span className="sr-only"> {t.reveal.newTab}</span>
+            </a>
+          </p>
+        </div>
+      )}
     </div>
   )
 }

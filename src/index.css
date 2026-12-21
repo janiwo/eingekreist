@@ -419,9 +419,11 @@ button:not(:disabled) {
 .prompt {
   flex: 0 1 auto;
   --category-ink: color-mix(in srgb, var(--category-color) 55%, #fff);
-  display: flex;
+  /* Icon and text; a landmark's unfolded info spans both as a second row. */
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
   align-items: center;
-  gap: 12px;
+  column-gap: 12px;
   min-width: 0;
   padding: 10px 16px 10px 10px;
   border-radius: 16px;
@@ -475,6 +477,85 @@ button:not(:disabled) {
   color: var(--muted);
 }
 
+/* The ⓘ after a landmark's name during the reveal (spec §2). */
+.prompt__info-toggle {
+  display: inline-grid;
+  place-items: center;
+  width: 26px;
+  height: 26px;
+  margin-left: 2px;
+  padding: 0;
+  vertical-align: 3px;
+  border-radius: 50%;
+  border: 1px solid rgba(255, 255, 255, 0.55);
+  background: rgba(255, 255, 255, 0.08);
+  color: var(--text);
+  font: italic 700 15px/1 Georgia, 'Times New Roman', serif;
+  /* A larger hit area than the visible circle. */
+  position: relative;
+}
+
+.prompt__info-toggle::after {
+  content: '';
+  position: absolute;
+  inset: -9px;
+}
+
+.prompt__info-toggle:hover {
+  background: rgba(255, 255, 255, 0.18);
+}
+
+.prompt__info-toggle[aria-expanded='true'] {
+  background: var(--text);
+  border-color: var(--text);
+  color: var(--bg);
+}
+
+/* Unfolded, the card may cover the result card on small screens: opaque, so the text stays readable. */
+.prompt:has(.prompt__info:not([hidden])) {
+  background:
+    linear-gradient(100deg, color-mix(in srgb, var(--category-color) 28%, transparent), transparent 70%),
+    var(--bg);
+}
+
+/* Unfolded below icon and name, within the card; it lies over the globe and moves nothing. */
+.prompt__info {
+  grid-column: 1 / -1;
+  max-width: 40ch;
+  margin-top: 8px;
+  padding-top: 8px;
+  border-top: 1px solid color-mix(in srgb, var(--category-color) 40%, transparent);
+  font-size: 14px;
+  line-height: 1.45;
+}
+
+.prompt__info p {
+  margin: 0;
+}
+
+.prompt__info a {
+  color: var(--accent);
+  font-weight: 600;
+  text-decoration: none;
+  white-space: nowrap;
+}
+
+.prompt__info a:hover {
+  text-decoration: underline;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .prompt__info:not([hidden]) {
+    animation: prompt-info-in 0.15s ease-out;
+  }
+}
+
+@keyframes prompt-info-in {
+  from {
+    opacity: 0;
+  }
+}
+
 .prompt__meta {
   font-size: 13px;
   color: var(--muted);
@@ -500,7 +581,7 @@ button:not(:disabled) {
   }
 
   .prompt {
-    gap: 10px;
+    column-gap: 10px;
     padding: 8px 12px 8px 8px;
   }
 
