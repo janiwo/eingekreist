@@ -1,4 +1,4 @@
-import type { Category, LngLat } from '../../src/game/types.ts'
+import type { Category, LngLat, PlaceInfo } from '../../src/game/types.ts'
 import type { Localized } from '../../src/i18n/locale.ts'
 
 export type { LngLat }
@@ -46,13 +46,31 @@ export interface PlaceSource {
   source: Source
   /** Polygon parts lying completely inside one of these boxes are dropped. */
   exclude?: BBox[]
+  /** Landmarks only: summary and Wikipedia article in every UI language. */
+  info?: PlaceInfo
+}
+
+/** A landmark's German summary and article; `wiki: null` where German Wikipedia has no article. */
+export interface InfoEntry {
+  summary: string
+  wiki: string | null
+}
+
+/** The English counterpart, in `list/en.ts`. */
+export interface EnglishInfo {
+  summary: string
+  wiki: string
 }
 
 /**
  * A list entry without its category (each list file sets the category for all its entries), with
  * the German name and qualifier. The other languages' names live in their own files (`list/en.ts`).
  */
-export type Entry = Omit<PlaceSource, 'category' | 'name' | 'qualifier'> & { name: string; qualifier?: string }
+export type Entry = Omit<PlaceSource, 'category' | 'name' | 'qualifier' | 'info'> & {
+  name: string
+  qualifier?: string
+  info?: InfoEntry
+}
 
 /** A translated name; with a qualifier only where the German entry has one. */
 export type Translation = string | { name: string; qualifier: string }
