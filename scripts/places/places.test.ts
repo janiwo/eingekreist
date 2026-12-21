@@ -180,7 +180,9 @@ describe('hit test on real places', () => {
     expect(hits('palermo', [13.98, 38.02], 5)).toBe(false) // Cefalù area, in the metropolitan city only
     expect(hits('yangon', [96.158, 16.775], 1)).toBe(true) // Sule Pagoda
     expect(hits('guayaquil', [-79.93, -2.19], 1)).toBe(true)
-    expect(hits('guayaquil', [-79.865, -2.167], 1)).toBe(false) // Durán, across the river
+    // Durán, across the river. (Right at the east bank, -79.865, -2.167, the globe draws land that
+    // Guayaquil's own OSM boundary covers, so that counts.)
+    expect(hits('guayaquil', [-79.84, -2.17], 1)).toBe(false)
     // The old town's island isn't drawn on the globe; the mainland parts are close by
     expect(hits('mombasa', [39.679, -4.062], 3)).toBe(true)
     expect(hits('north-cape', [25.784, 71.17], 1)).toBe(true)
@@ -266,6 +268,32 @@ describe('hit test on real places', () => {
     expect(hits('vinicunca', [-71.3033, -13.8697], 1)).toBe(true)
     expect(hits('copacabana', [-43.1806, -22.9719], 1)).toBe(true)
     expect(hits('rio-de-la-plata', [-57.5, -35.0], 1)).toBe(true)
+  })
+
+  describe('fitted to the coast drawn on the globe', () => {
+    // Points on drawn land that OSM calls sea: the globe's coast lies further out than OSM's.
+    it('fills the strip between OSM coast and drawn coast', () => {
+      expect(hits('valparaiso', [-71.6935, -33.093], 0.1)).toBe(true)
+      expect(hits('cartagena', [-75.56, 10.424], 0.1)).toBe(true)
+    })
+
+    it('gives that strip to the neighbour it lies in front of', () => {
+      // Santa Monica's beach: nearer to Santa Monica than to Los Angeles on either side
+      expect(hits('los-angeles', [-118.508, 34.016], 0.5)).toBe(false)
+    })
+
+    it('keeps land OSM gives to someone else out, unincorporated land too', () => {
+      expect(hits('vancouver', [-123.234, 49.266], 0.1)).toBe(false) // the UBC lands
+    })
+
+    it('keeps islands of its own that simplifying dropped', () => {
+      expect(hits('luanda', [13.228, -8.79], 0.05)).toBe(true) // Ilha de Luanda
+    })
+
+    it('makes Montreal the whole island, towns that left the city included', () => {
+      expect(hits('montreal', [-73.598, 45.484], 0.1)).toBe(true) // Westmount
+      expect(hits('montreal', [-73.83, 45.47], 0.1)).toBe(true) // Pointe-Claire
+    })
   })
 
   it('keeps capitals apart from their provinces', () => {

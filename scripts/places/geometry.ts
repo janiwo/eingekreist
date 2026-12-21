@@ -5,7 +5,7 @@
 import { buffer } from '@turf/buffer'
 import { lineString, multiLineString } from '@turf/helpers'
 import { simplify } from '@turf/simplify'
-import type { Position } from 'geojson'
+import type { MultiPolygon, Position } from 'geojson'
 import * as polyclip from 'polyclip-ts'
 import type { LngLat } from '../../src/game/types.ts'
 import { polygonsOf, type Polys } from '../../src/geo/polygons.ts'
@@ -110,10 +110,12 @@ export function simplifyLines(lines: Position[][]): Position[][] {
 
 /**
  * Douglas-Peucker per polygon, in degrees of latitude with longitudes scaled to match;
- * turf keeps every ring at four or more points.
+ * turf keeps every ring at four or more points. Rings without area (collapsed to a line or a
+ * point, which turf can't simplify) are dropped; a polygon whose outer ring has none goes with them.
  */
 export function simplifyPolys(polys: Polys): Polys {
-  return polys.map((p) => {
+  const hasArea = (r: Position[]) => r.slice(1).reduce((a, v, i) => a + r[i][0] * v[1] - v[0] * r[i][1], 0) !== 0
+  return polys.flatMap(([outer, ...holes]) => (hasArea(outer) ? [[outer, ...holes.filter(hasArea)]] : [])).map((p) => {
     const k = lngScale(p[0])
     const coordinates = p.map((r) => scaleRing(r, k))
     const simple = simplify({ type: 'Polygon', coordinates }, { tolerance: SIMPLIFY_TOLERANCE_DEG })
@@ -135,31 +137,118 @@ export function roundLine(line: Position[]): Position[] {
   return r
 }
 
-/** Rounds coordinates, removes repeated points and drops rings that collapsed. */
+/**
+ * Removes spikes from a closed, rounded ring: vertices where the ring runs back along itself
+ * (a zero-width needle). Rounding can create them, and polyclip fails on them.
+ */
+export function dropSpikes(ring: Position[]): Position[] {
+  const pts = ring.slice(0, -1).map(([lng, lat]) => [Math.round(lng * factor), Math.round(lat * factor)])
+  const keep = ring.slice(0, -1)
+  let changed = true
+  while (changed && keep.length >= 3) {
+    changed = false
+    for (let i = 0; i < keep.length && keep.length >= 3; i++) {
+      const n = keep.length
+      const [a, b, c] = [pts[(i + n - 1) % n], pts[i], pts[(i + 1) % n]]
+      const cross = (b[0] - a[0]) * (c[1] - b[1]) - (b[1] - a[1]) * (c[0] - b[0])
+      const dot = (b[0] - a[0]) * (c[0] - b[0]) + (b[1] - a[1]) * (c[1] - b[1])
+      const repeated = a[0] === c[0] && a[1] === c[1]
+      if (cross === 0 && (dot < 0 || repeated)) {
+        keep.splice(i, 1)
+        pts.splice(i, 1)
+        // The previous vertex can now be a spike tip itself.
+        i = Math.max(-1, i - 2)
+        changed = true
+      }
+    }
+  }
+  return keep.length >= 3 ? [...keep, keep[0]] : []
+}
+
+/** Rounds coordinates, removes repeated points and spikes, and drops rings that collapsed. */
 export function roundPolys(polys: Polys): Polys {
   // A valid ring has at least three distinct points plus the closing one.
   const valid = (r: Position[]) => r.length >= 4
+  const round = (r: Position[]) => {
+    const line = roundLine(r)
+    return valid(line) ? dropSpikes(line) : line
+  }
   return polys.flatMap(([outer, ...holes]) => {
-    const o = roundLine(outer)
+    const o = round(outer)
     // Outer ring collapsed: drop the whole polygon, holes included.
-    return valid(o) ? [[o, ...holes.map(roundLine).filter(valid)]] : []
+    return valid(o) ? [[o, ...holes.map(round).filter(valid)]] : []
   })
+}
+
+/** Snaps coordinates to a grid of 1/`f` degrees and drops points that snapping made repeat. */
+function snap(polys: Polys, f: number): Polys {
+  const ring = (r: Position[]) =>
+    r.reduce<Position[]>((out, [lng, lat]) => {
+      const q = [Math.round(lng * f) / f, Math.round(lat * f) / f]
+      const prev = out[out.length - 1]
+      if (!prev || prev[0] !== q[0] || prev[1] !== q[1]) out.push(q)
+      return out
+    }, [])
+  // A ring that collapsed to fewer than three distinct points is dropped (an outer ring with its holes).
+  return polys.flatMap(([outer, ...holes]) => {
+    const o = ring(outer)
+    return o.length >= 4 ? [[o, ...holes.map(ring).filter((h) => h.length >= 4)]] : []
+  })
+}
+
+/** Grids to snap to when polyclip fails: ~1 m, then ~10 m; both far below COORD_DECIMALS. */
+const SNAP_RETRIES = [1e5, 1e4]
+
+/**
+ * Runs a polyclip operation. Nearly coincident edges can make polyclip fail ("Unable to complete
+ * output ring"); then the inputs are snapped to a grid and the operation is tried again.
+ */
+function clip(op: (...args: Polys[]) => Polys, ...args: Polys[]): Polys {
+  try {
+    return op(...args)
+  } catch (e) {
+    for (const f of SNAP_RETRIES) {
+      try {
+        return op(...args.map((a) => snap(a, f)))
+      } catch {
+        // try a coarser grid
+      }
+    }
+    throw e
+  }
 }
 
 /** Union of all parts. Also repairs self-intersections and merges overlapping parts. */
 export function union(polys: Polys): Polys {
   if (polys.length === 0) return []
-  const [first, ...rest] = polys as polyclip.Geom[]
-  return polyclip.union(first, ...rest) as Polys
+  return clip((p) => {
+    const [first, ...rest] = p as polyclip.Geom[]
+    return polyclip.union(first, ...rest) as Polys
+  }, polys)
 }
 
 const isRounded = (polys: Polys) =>
   polys.every((p) => p.every((r) => r.every(([lng, lat]) => lng === roundNum(lng) && lat === roundNum(lat))))
 
+/** The parts of `polys` that don't lie in `mask`. */
+export function difference(polys: Polys, mask: Polys): Polys {
+  if (polys.length === 0) return []
+  if (mask.length === 0) return polys
+  return clip((a, b) => polyclip.difference(a as polyclip.Geom, b as polyclip.Geom) as Polys, polys, mask)
+}
+
+/** Buffers areas outward by `km`; the result is merged into one area. */
+export function bufferPolys(polys: Polys, km: number): Polys {
+  if (polys.length === 0) return []
+  const geometry: MultiPolygon = { type: 'MultiPolygon', coordinates: polys }
+  const buffered = buffer(geometry, km, { units: 'kilometers', steps: 4 })
+  return buffered ? union(polygonsOf(buffered.geometry)) : []
+}
+
 /** The parts of `polys` that also lie in `mask`. */
 export function intersect(polys: Polys, mask: Polys): Polys {
   if (polys.length === 0 || mask.length === 0) return []
-  return polyclip.intersection(polys as polyclip.Geom, mask as polyclip.Geom) as Polys
+  return clip((a, b) => polyclip.intersection(a as polyclip.Geom, b as polyclip.Geom) as Polys, polys, mask)
 }
 
 /**
