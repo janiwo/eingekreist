@@ -46,6 +46,10 @@ Last updated: 2026-12-05
    - These flights take as long as the zoom of the minimum-radius button (1 s) and interrupt any running flight.
    - A chevron button (▾) collapses the card into a slim bar, so the whole map shows. It is in the card's top right corner, or next to the „📍“ button on short landscape screens. The bar shows the winner line, the „📍 <place>“ button (when the globe has left the place's view), "Next round" and a ▴ button. Tapping anywhere on the bar except its buttons expands the card again. This works on every screen size, and every reveal starts expanded.
    - Collapsing and expanding never move the globe. Flights always keep clear of the expanded card, whether it is open or not, so they land on the same view either way.
+   - **Sight info**: for a landmark, an ⓘ button follows the place's name in the prompt card. Tapping it unfolds, inside the card, one sentence on what the sight is and why it matters, plus a link „Mehr auf Wikipedia ↗“ / "More on Wikipedia ↗". The link goes to the article in the UI language and opens in a new tab. Where German Wikipedia has no article, it links to the English one, labelled „Mehr auf Wikipedia (englisch) ↗“.
+     - Only in the reveal and only for landmarks: never during a turn, on the handover screen or on the end screen. Other categories have no ⓘ.
+     - Every reveal starts folded. Tapping ⓘ again or pressing Escape folds it. Tapping the globe doesn't.
+     - The unfolded text lies over the globe and moves nothing: the globe, the result card and later flights ignore it. The prompt card keeps clear of the buttons beside it, and on wide screens the text wraps at about 40 characters.
 
 ### 2.1 Instructions
 
@@ -112,15 +116,17 @@ Last updated: 2026-12-05
 
 ### 4.5 Dataset
 
-- Curated, **static** dataset shipped with the app. No external services are queried at runtime.
+- Curated, **static** dataset shipped with the app. No external services are queried at runtime (the Wikipedia link of the sight info only opens in a new tab).
 - Stored per place:
   - ID
   - name in every language (German, English)
   - optional name suffix
   - category
+  - landmarks only: a summary in every language (one factual sentence of at most 25 words on what the sight is and why it matters) and the Wikipedia article title per language (German may be missing, English is required)
   - geometry (simplified, buffer already applied)
 - The curated list stores per place the source reference (Natural Earth feature, OSM relation, coordinate), the optional buffer size and excluded parts; the build script applies them.
 - A **build script** fetches the geometries from Natural Earth and OSM and generates the dataset.
+- A separate check script (`npm run check:wiki`, not part of the build) confirms that every landmark's Wikipedia articles exist and are neither redirects nor disambiguation pages.
 - The initial list is proposed by Claude and maintained manually afterwards.
 - Every place must be **visible on the globe**: the globe is drawn from the same Natural Earth 1:10m data and simplification as the places. A place on land must touch drawn land; a sea or strait must be one coherent shape, not slivers. Entries whose source data fails this are **left out**, not patched by hand.
 
