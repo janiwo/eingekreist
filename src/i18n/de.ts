@@ -1,4 +1,5 @@
 import { MAX_RADIUS_KM, MIN_RADIUS_KM, type Category } from '../game/types'
+import type { Locale } from './locale'
 
 const kmFormat = new Intl.NumberFormat('de-DE', { maximumFractionDigits: 1 })
 const listFormat = new Intl.ListFormat('de', { type: 'conjunction' })
@@ -86,6 +87,13 @@ export const de = {
     collapseSymbol: '▾',
     expand: 'Ergebnisse anzeigen',
     expandSymbol: '▴',
+    /** The ⓘ after a landmark's name in the header: unfolds what the sight is. */
+    about: 'Was ist das?',
+    aboutSymbol: 'i',
+    /** The link below a landmark's summary; `lang` is the language of the article. */
+    wikipedia: (lang: Locale): string => (lang === 'de' ? 'Mehr auf Wikipedia' : 'Mehr auf Wikipedia (englisch)'),
+    externalSymbol: '↗',
+    newTab: '(öffnet in neuem Tab)',
     /** Badge next to the score of a round winner. */
     pointGained: '+1',
     suddenDeath: (names: string[], n: number) =>

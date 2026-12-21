@@ -56,7 +56,7 @@ export async function startTurn(page: Page, playerName?: string) {
   await expect(page.locator('[data-testid="prompt"][data-ready="true"]')).toBeVisible()
 }
 
-const places = decodePlaces(JSON.parse(readFileSync('src/data/places.json', 'utf8')) as PlaceFile)
+export const places = decodePlaces(JSON.parse(readFileSync('src/data/places.json', 'utf8')) as PlaceFile)
 
 /** Stands for a circle that hits the current round's place (see `hitCircle`). */
 export const HIT = 'hit'

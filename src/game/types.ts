@@ -29,9 +29,21 @@ export interface Place {
   /** Optional disambiguation suffix, e.g. „Stadt in Kanada“ / "city in Canada". */
   qualifier?: Localized
   category: Category
+  /** Background shown on request during the reveal; every landmark has it, nothing else does. */
+  info?: PlaceInfo
   /** Already buffered, simplified area of the place. */
   geometry: Polygon | MultiPolygon
 }
+
+/** What a landmark is and why it matters, plus where to read more (spec §2, reveal). */
+export interface PlaceInfo {
+  /** One sentence of at most `MAX_SUMMARY_WORDS` words. */
+  summary: Localized
+  /** Title of the Wikipedia article per language; English stands in where a language has none. */
+  wiki: Partial<Localized> & { en: string }
+}
+
+export const MAX_SUMMARY_WORDS = 25
 
 export interface Player {
   id: string

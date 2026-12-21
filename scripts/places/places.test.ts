@@ -2,12 +2,12 @@ import { readFileSync } from 'node:fs'
 import { describe, expect, it } from 'vitest'
 import { decodePlaces, type PlaceFile } from '../../src/data/placeCodec'
 import { loadPlaces } from '../../src/data/places'
-import type { Circle, LngLat, Place } from '../../src/game/types'
+import type { Circle, LngLat, Place, PlaceInfo } from '../../src/game/types'
 import { circleHits } from '../../src/geo/hitTest'
-import { english } from './list/en'
+import { english, englishInfo } from './list/en'
 import { placeSources } from './list/index'
 import { PLACES_FILE } from './output'
-import { formatReport, loadGlobe, makeGlobe, validatePlaces } from './validate'
+import { formatReport, infoErrors, loadGlobe, makeGlobe, validatePlaces } from './validate'
 
 const json = readFileSync(PLACES_FILE, 'utf8')
 const places = decodePlaces(JSON.parse(json) as PlaceFile)
@@ -69,6 +69,54 @@ describe('place dataset', () => {
     expect(errors.filter((e) => e.startsWith('b:') && /name|qualifier/.test(e))).toEqual([])
   })
 
+  describe('landmark info', () => {
+    const geometry: Place['geometry'] = { type: 'Polygon', coordinates: [[[0, 0], [1, 0], [1, 1], [0, 0]]] }
+    const info = (de: string, en = 'One sentence.', wiki: PlaceInfo['wiki'] = { en: 'Article' }): PlaceInfo => ({
+      summary: { de, en },
+      wiki,
+    })
+    const place = (id: string, category: Place['category'], i?: PlaceInfo): Place => ({
+      id,
+      name: { de: id, en: id },
+      category,
+      ...(i && { info: i }),
+      geometry,
+    })
+
+    it('belongs to every landmark and to nothing else', () => {
+      expect(infoErrors(place('tower', 'landmark'))).toEqual(['landmark without info'])
+      expect(infoErrors(place('paris', 'city', info('Ein Satz.')))).toEqual(['info on a place that is not a landmark'])
+      expect(infoErrors(place('paris', 'city'))).toEqual([])
+    })
+
+    it('is one sentence of at most 25 words in every language', () => {
+      const long = Array.from({ length: 26 }, () => 'Wort').join(' ') + '.'
+      expect(infoErrors(place('a', 'landmark', info(long)))).toEqual(['de summary has 26 words > 25'])
+      expect(infoErrors(place('b', 'landmark', info('Zwei Sätze. Das ist zu viel.')))).toEqual(['de summary is not one sentence'])
+      expect(infoErrors(place('c', 'landmark', info('Ohne Punkt')))).toEqual(['de summary is not one sentence'])
+      expect(infoErrors(place('d', 'landmark', info('Ein Satz.', ' ')))).toEqual(['no en summary'])
+    })
+
+    it('allows ordinals, Roman numerals and „St.“ inside the sentence', () => {
+      const ok = info('Schloss Ludwigs II. aus dem 19. Jahrhundert.', 'Arch in St. Louis, built in Washington, D.C. style.')
+      expect(infoErrors(place('a', 'landmark', ok))).toEqual([])
+    })
+
+    it('needs an English article; other languages may have none', () => {
+      expect(infoErrors(place('a', 'landmark', info('Ein Satz.', 'A sentence.', { en: '' })))).toEqual([
+        'no English Wikipedia article',
+      ])
+      expect(infoErrors(place('b', 'landmark', info('Ein Satz.', 'A sentence.', { de: ' ', en: 'A' })))).toEqual([
+        'empty de Wikipedia article',
+      ])
+    })
+
+    it('has English text for every landmark of the list, and only for those', () => {
+      const landmarks = new Set(placeSources.filter((p) => p.category === 'landmark').map((p) => p.id))
+      expect(Object.keys(englishInfo).filter((id) => !landmarks.has(id))).toEqual([])
+    })
+  })
+
   describe('visibility on the globe', () => {
     const square = (w: number, s: number, size: number) => [
       [[w, s], [w + size, s], [w + size, s + size], [w, s + size], [w, s]],
@@ -81,7 +129,8 @@ describe('place dataset', () => {
       category,
       geometry: { type: 'MultiPolygon', coordinates: polygons },
     })
-    const errors = (p: Place) => validatePlaces([p], '', globe).errors.filter((e) => !/places, expected/.test(e))
+    const errors = (p: Place) =>
+      validatePlaces([p], '', globe).errors.filter((e) => !/places, expected|landmark without info/.test(e))
 
     it('rejects a land place that does not touch the drawn land', () => {
       expect(errors(place('cape', 'landmark', [square(10.5, 5, 0.2)]))).toEqual([

@@ -9,7 +9,8 @@ import { polygonsOf, toGeometry } from '../geo/polygons.ts'
  * Coordinates are integers in units of 10^-decimals degrees. Each ring is one flat array
  * [lng0, lat0, Δlng1, Δlat1, …]: the first point absolute, every further point as the
  * difference to the previous one. Rings stay closed (last point = first point).
- * About half the gzip size of plain GeoJSON. Version 2: names in every UI language.
+ * About half the gzip size of plain GeoJSON. Version 2: names in every UI language; landmarks
+ * also carry their info (summary and Wikipedia articles).
  */
 export interface PlaceFile {
   format: 'eingekreist-places'
@@ -23,6 +24,7 @@ export interface EncodedPlace {
   name: Place['name']
   qualifier?: Place['qualifier']
   category: Place['category']
+  info?: Place['info']
   /** Polygons → rings → delta-encoded coordinates. */
   polygons: number[][][]
 }

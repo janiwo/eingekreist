@@ -1,7 +1,7 @@
 /**
  * Checks the generated place dataset: valid geometries, no empty places, counts per category,
- * unique IDs and names (in every UI language), plausible city sizes, file size, and that every place is visible on the
- * globe (spec §4.5).
+ * unique IDs and names (in every UI language), plausible city sizes, file size, that every place is visible on the
+ * globe (spec §4.5), and that every landmark has its info (spec §2, reveal).
  *
  *   npm run validate:places
  */
@@ -13,7 +13,7 @@ import { booleanPointInPolygon } from '@turf/boolean-point-in-polygon'
 import type { Position } from 'geojson'
 import { decodePolygons, type PolygonFile } from '../../src/data/basemapCodec.ts'
 import { decodePlaces, type PlaceFile } from '../../src/data/placeCodec.ts'
-import { CATEGORIES, type Category, type Place } from '../../src/game/types.ts'
+import { CATEGORIES, MAX_SUMMARY_WORDS, type Category, type Place } from '../../src/game/types.ts'
 import { distanceKm } from '../../src/geo/sphere.ts'
 import { LOCALES } from '../../src/i18n/locale.ts'
 import { crossings, polygonsOf, type Polys } from './geometry.ts'
@@ -133,6 +133,31 @@ function ringErrors(ring: Position[]): string | undefined {
   }
 }
 
+/** A second sentence: a full stop (or ! ?) and a capital, except after a number („15. Jahrhundert“) or „St.“. */
+const SENTENCE_BREAK = /(?<![0-9]|\bSt)[.!?]\s+\p{Lu}/u
+
+/** Every landmark, and nothing else, has one short sentence per language and an English article. */
+export function infoErrors(p: Place): string[] {
+  if (p.category !== 'landmark') return p.info ? ['info on a place that is not a landmark'] : []
+  if (!p.info) return ['landmark without info']
+  const errors: string[] = []
+  for (const locale of LOCALES) {
+    const summary = p.info.summary[locale]?.trim()
+    if (!summary) {
+      errors.push(`no ${locale} summary`)
+      continue
+    }
+    const words = summary.split(/\s+/).length
+    if (words > MAX_SUMMARY_WORDS) errors.push(`${locale} summary has ${words} words > ${MAX_SUMMARY_WORDS}`)
+    if (!summary.endsWith('.') || SENTENCE_BREAK.test(summary)) errors.push(`${locale} summary is not one sentence`)
+    const article = p.info.wiki[locale]
+    // English is required (checked below); the others may be missing, but not empty.
+    if (locale !== 'en' && article !== undefined && !article.trim()) errors.push(`empty ${locale} Wikipedia article`)
+  }
+  if (!p.info.wiki.en?.trim()) errors.push('no English Wikipedia article')
+  return errors
+}
+
 /** Without `globe`, the checks against the globe (spec §4.5) are skipped. */
 export function validatePlaces(places: Place[], json: string, globe?: Globe): Report {
   const errors: string[] = []
@@ -160,6 +185,8 @@ export function validatePlaces(places: Place[], json: string, globe?: Globe): Re
       if (names.has(key)) err(`${locale} name "${name}" is ambiguous in its category; add a qualifier`)
       names.add(key)
     }
+
+    infoErrors(p).forEach(err)
 
     const polys = polygonsOf(p.geometry)
     if (polys.length === 0) err('empty geometry')
