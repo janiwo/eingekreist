@@ -1,4 +1,4 @@
-import type { Translation } from '../types.ts'
+import type { EnglishInfo, Translation } from '../types.ts'
 
 /**
  * English place names, by place ID: the name most common in English, with the title of the
@@ -804,4 +804,620 @@ export const english: Record<string, Translation> = {
   hobbiton: 'Hobbiton Movie Set',
   'great-barrier-reef': 'Great Barrier Reef',
   'mount-vinson': 'Mount Vinson',
+}
+
+/** English summaries and Wikipedia articles of the landmarks, by place ID (see `landmarks.ts`). */
+export const englishInfo: Record<string, EnglishInfo> = {
+  'brandenburg-gate': {
+    summary: 'Neoclassical city gate from 1791, long a symbol of Germany’s division and, since the fall of the Berlin Wall, of its reunification.',
+    wiki: 'Brandenburg Gate',
+  },
+  reichstag: {
+    summary: 'Seat of the German parliament in Berlin, opened in 1894, gutted by fire in 1933 and rebuilt after reunification with a walk-in glass dome.',
+    wiki: 'Reichstag building',
+  },
+  'checkpoint-charlie': {
+    summary: 'The best-known crossing point between East and West Berlin, where Soviet and American tanks faced each other in 1961.',
+    wiki: 'Checkpoint Charlie',
+  },
+  'berlin-tv-tower': {
+    summary: 'TV tower on Alexanderplatz, about 368 metres tall, built by East Germany in 1969 and the tallest structure in Germany.',
+    wiki: 'Fernsehturm Berlin',
+  },
+  'cologne-cathedral': {
+    summary: 'Gothic cathedral on the Rhine, built over six centuries, completed in 1880 and a UNESCO World Heritage Site.',
+    wiki: 'Cologne Cathedral',
+  },
+  neuschwanstein: {
+    summary: 'Fairy-tale castle of the Bavarian king Ludwig II in the Alps, begun in 1869 and an inspiration for Disney’s castle.',
+    wiki: 'Neuschwanstein Castle',
+  },
+  zugspitze: {
+    summary: 'At 2,962 metres the highest mountain in Germany, on the Austrian border in the Wetterstein range.',
+    wiki: 'Zugspitze',
+  },
+  elbphilharmonie: {
+    summary: 'Concert hall in Hamburg’s harbour, opened in 2017, with a wave-shaped glass structure on top of an old warehouse.',
+    wiki: 'Elbphilharmonie',
+  },
+  'dresden-frauenkirche': {
+    summary: 'Baroque church in Dresden, destroyed in the bombing of 1945 and rebuilt by 2005 as a symbol of reconciliation.',
+    wiki: 'Frauenkirche, Dresden',
+  },
+  sanssouci: {
+    summary: 'Rococo summer palace of Frederick the Great in Potsdam, surrounded by a vast park with terraced vineyards.',
+    wiki: 'Sanssouci',
+  },
+  wartburg: {
+    summary: 'Castle above Eisenach where Martin Luther translated the New Testament into German in 1521.',
+    wiki: 'Wartburg',
+  },
+  lorelei: {
+    summary: 'Slate rock above a narrow bend of the Rhine, known from the legend of a siren luring boatmen to their doom.',
+    wiki: 'Lorelei',
+  },
+  holstentor: {
+    summary: 'Brick Gothic city gate of Lübeck from the 15th century, the emblem of the old Hanseatic trading city.',
+    wiki: 'Holsten Gate',
+  },
+  schoenbrunn: {
+    summary: 'Baroque summer residence of the Habsburgs in Vienna, with 1,441 rooms, formal gardens and the world’s oldest existing zoo.',
+    wiki: 'Schönbrunn Palace',
+  },
+  'st-stephens-cathedral': {
+    summary: 'Gothic cathedral in the heart of Vienna with a colourful tiled roof and a 136-metre south tower, the city’s emblem.',
+    wiki: 'St. Stephen\'s Cathedral, Vienna',
+  },
+  matterhorn: {
+    summary: 'Almost pyramid-shaped peak, 4,478 metres high, on the border between Switzerland and Italy, first climbed in 1865.',
+    wiki: 'Matterhorn',
+  },
+  'eiffel-tower': {
+    summary: 'Wrought-iron tower in Paris, built for the 1889 World’s Fair, about 330 metres tall and the symbol of France.',
+    wiki: 'Eiffel Tower',
+  },
+  louvre: {
+    summary: 'Former royal palace in Paris, now one of the world’s largest art museums, home of the Mona Lisa and a glass pyramid.',
+    wiki: 'Louvre',
+  },
+  'arc-de-triomphe': {
+    summary: 'Triumphal arch in Paris, commissioned by Napoleon in 1806, with the Tomb of the Unknown Soldier beneath it.',
+    wiki: 'Arc de Triomphe',
+  },
+  'sacre-coeur': {
+    summary: 'White basilica on Montmartre, the highest hill in Paris, completed in 1914.',
+    wiki: 'Sacré-Cœur, Paris',
+  },
+  'notre-dame': {
+    summary: 'Gothic cathedral on the Île de la Cité in Paris, begun in 1163, badly damaged by fire in 2019 and reopened in 2024.',
+    wiki: 'Notre-Dame de Paris',
+  },
+  versailles: {
+    summary: 'Lavish palace of Louis XIV outside Paris, the centre of absolute monarchy in France, with its Hall of Mirrors and vast gardens.',
+    wiki: 'Palace of Versailles',
+  },
+  'mont-saint-michel': {
+    summary: 'Rocky tidal island off the coast of Normandy, crowned by a Benedictine abbey and surrounded by the sea at high tide.',
+    wiki: 'Mont-Saint-Michel',
+  },
+  'mont-blanc': {
+    summary: 'At about 4,800 metres the highest mountain in the Alps, on the border between France and Italy.',
+    wiki: 'Mont Blanc',
+  },
+  'pont-du-gard': {
+    summary: 'Three-tiered Roman aqueduct bridge in southern France from the 1st century, which carried water to Nîmes.',
+    wiki: 'Pont du Gard',
+  },
+  'big-ben': {
+    summary: 'Clock tower of the Houses of Parliament in London, officially the Elizabeth Tower, named after its great bell.',
+    wiki: 'Big Ben',
+  },
+  'tower-bridge': {
+    summary: 'Bascule bridge over the Thames from 1894, whose Gothic Revival towers are often mistaken for London Bridge.',
+    wiki: 'Tower Bridge',
+  },
+  'buckingham-palace': {
+    summary: 'Official London residence of the British monarch, known for the Changing of the Guard in front of its gates.',
+    wiki: 'Buckingham Palace',
+  },
+  'london-eye': {
+    summary: 'Giant observation wheel on the South Bank of the Thames, opened for the millennium and 135 metres tall.',
+    wiki: 'London Eye',
+  },
+  stonehenge: {
+    summary: 'Stone circle in southern England, about 5,000 years old, with its stones aligned to the solstices.',
+    wiki: 'Stonehenge',
+  },
+  'edinburgh-castle': {
+    summary: 'Castle on an extinct volcanic rock above Edinburgh, for centuries a fortress and seat of Scottish kings.',
+    wiki: 'Edinburgh Castle',
+  },
+  'giants-causeway': {
+    summary: 'About 40,000 hexagonal basalt columns on the coast of Northern Ireland, formed by cooling lava.',
+    wiki: 'Giant\'s Causeway',
+  },
+  'cliffs-of-moher': {
+    summary: 'Sea cliffs up to 214 metres high on the west coast of Ireland, facing the Atlantic.',
+    wiki: 'Cliffs of Moher',
+  },
+  atomium: {
+    summary: 'Model of an iron crystal, magnified 165 billion times, built in Brussels for the 1958 World’s Fair.',
+    wiki: 'Atomium',
+  },
+  kinderdijk: {
+    summary: 'Group of 19 windmills from the 18th century that kept a Dutch polder dry, a UNESCO World Heritage Site.',
+    wiki: 'Kinderdijk',
+  },
+  'little-mermaid': {
+    summary: 'Small bronze statue in Copenhagen harbour based on the fairy tale by Hans Christian Andersen, the city’s emblem since 1913.',
+    wiki: 'The Little Mermaid',
+  },
+  preikestolen: {
+    summary: 'Flat-topped cliff that rises 604 metres straight above the Lysefjord in western Norway.',
+    wiki: 'Preikestolen',
+  },
+  'north-cape': {
+    summary: 'Cliff on the island of Magerøya, often called the northernmost point of Europe, with the midnight sun in summer.',
+    wiki: 'North Cape (Norway)',
+  },
+  hallgrimskirkja: {
+    summary: 'Iceland’s largest church, in Reykjavík, whose concrete tower recalls columns of cooled basalt.',
+    wiki: 'Hallgrímskirkja',
+  },
+  colosseum: {
+    summary: 'The largest amphitheatre of ancient Rome, opened in AD 80, where gladiators fought before up to 50,000 spectators.',
+    wiki: 'Colosseum',
+  },
+  'st-peters-basilica': {
+    summary: 'Renaissance church in the Vatican over the tomb of Saint Peter, crowned by Michelangelo’s dome and the main church of the popes.',
+    wiki: 'St. Peter\'s Basilica',
+  },
+  'sistine-chapel': {
+    summary: 'Chapel in the Vatican with Michelangelo’s ceiling frescoes, where the conclave elects the pope.',
+    wiki: 'Sistine Chapel',
+  },
+  'trevi-fountain': {
+    summary: 'Monumental Baroque fountain in Rome, into which visitors toss a coin to ensure their return.',
+    wiki: 'Trevi Fountain',
+  },
+  'leaning-tower-of-pisa': {
+    summary: 'Bell tower of Pisa Cathedral that began to tilt in the soft ground while it was still being built in the 12th century.',
+    wiki: 'Leaning Tower of Pisa',
+  },
+  'st-marks-square': {
+    summary: 'The main square of Venice, in front of St Mark’s Basilica and the Doge’s Palace, once the heart of the maritime republic.',
+    wiki: 'Piazza San Marco',
+  },
+  'rialto-bridge': {
+    summary: 'The oldest of the four bridges over the Grand Canal in Venice, a stone arch lined with shops, completed in 1591.',
+    wiki: 'Rialto Bridge',
+  },
+  pompeii: {
+    summary: 'Roman town buried and thereby preserved under ash when Mount Vesuvius erupted in AD 79.',
+    wiki: 'Pompeii',
+  },
+  vesuvius: {
+    summary: 'Active volcano above the Bay of Naples whose eruption in AD 79 buried Pompeii and Herculaneum.',
+    wiki: 'Mount Vesuvius',
+  },
+  etna: {
+    summary: 'Europe’s largest active volcano, on Sicily, about 3,300 metres high and one of the most active volcanoes in the world.',
+    wiki: 'Mount Etna',
+  },
+  'sagrada-familia': {
+    summary: 'Basilica by Antoni Gaudí in Barcelona, under construction since 1882 and still unfinished.',
+    wiki: 'Sagrada Família',
+  },
+  alhambra: {
+    summary: 'Moorish palace fortress of the Nasrid rulers in Granada, famous for its ornament, courtyards and gardens.',
+    wiki: 'Alhambra',
+  },
+  'guggenheim-bilbao': {
+    summary: 'Art museum by Frank Gehry, opened in 1997, whose curving titanium shell helped turn Bilbao into a cultural destination.',
+    wiki: 'Guggenheim Museum Bilbao',
+  },
+  'rock-of-gibraltar': {
+    summary: 'Limestone rock at the southern tip of the Iberian Peninsula, a British overseas territory and home to wild Barbary macaques.',
+    wiki: 'Rock of Gibraltar',
+  },
+  acropolis: {
+    summary: 'Citadel hill above Athens with the Parthenon and other temples from the 5th century BC, the emblem of classical antiquity.',
+    wiki: 'Acropolis of Athens',
+  },
+  meteora: {
+    summary: 'Orthodox monasteries in Thessaly perched on towering sandstone pillars since the 14th century.',
+    wiki: 'Meteora',
+  },
+  'mount-olympus': {
+    summary: 'At 2,918 metres the highest mountain in Greece, home of Zeus and the gods in Greek mythology.',
+    wiki: 'Mount Olympus',
+  },
+  'prague-castle': {
+    summary: 'Castle complex above the Vltava with St. Vitus Cathedral, once the seat of Bohemian kings and now of the Czech president.',
+    wiki: 'Prague Castle',
+  },
+  kremlin: {
+    summary: 'Fortress in the heart of Moscow with palaces and cathedrals, the seat of the Russian president.',
+    wiki: 'Kremlin',
+  },
+  chernobyl: {
+    summary: 'Nuclear power plant in northern Ukraine where a reactor exploded in 1986, the worst nuclear disaster in history.',
+    wiki: 'Chernobyl Nuclear Power Plant',
+  },
+  baikonur: {
+    summary: 'Spaceport on the steppe of Kazakhstan from which Sputnik was launched in 1957 and Yuri Gagarin in 1961.',
+    wiki: 'Baikonur Cosmodrome',
+  },
+  'bran-castle': {
+    summary: 'Castle in the Carpathian Mountains of Transylvania, marketed as Dracula’s castle.',
+    wiki: 'Bran Castle',
+  },
+  'red-square': {
+    summary: 'Central square of Moscow along the Kremlin wall, with colourful St. Basil’s Cathedral and Lenin’s Mausoleum.',
+    wiki: 'Red Square',
+  },
+  elbrus: {
+    summary: 'Dormant volcano in the Caucasus and, at 5,642 metres, the highest mountain in Europe.',
+    wiki: 'Mount Elbrus',
+  },
+  'hagia-sophia': {
+    summary: 'Church completed in 537 in Istanbul with a vast dome, later a mosque, then a museum and now a mosque again.',
+    wiki: 'Hagia Sophia',
+  },
+  'blue-mosque': {
+    summary: 'Sultan Ahmed Mosque in Istanbul from 1616, with six minarets, named for the blue tiles inside.',
+    wiki: 'Blue Mosque, Istanbul',
+  },
+  ephesus: {
+    summary: 'Ancient city on Turkey’s Aegean coast with the Library of Celsus and the Great Theatre.',
+    wiki: 'Ephesus',
+  },
+  cappadocia: {
+    summary: 'Region in central Anatolia with tuff rock “fairy chimneys”, cave churches and hot-air balloons.',
+    wiki: 'Cappadocia',
+  },
+  'mount-ararat': {
+    summary: 'Snow-capped volcano in eastern Turkey, 5,137 metres high, where Noah’s Ark came to rest according to the Bible.',
+    wiki: 'Mount Ararat',
+  },
+  'gobekli-tepe': {
+    summary: 'Hilltop sanctuary in south-eastern Turkey, about 11,000 years old, with carved stone pillars, among the oldest known monuments.',
+    wiki: 'Göbekli Tepe',
+  },
+  petra: {
+    summary: 'Rock-cut city of the Nabataeans in Jordan, with tomb façades carved out of red sandstone.',
+    wiki: 'Petra',
+  },
+  'dome-of-the-rock': {
+    summary: 'Islamic shrine with a golden dome on the Temple Mount in Jerusalem, completed around 691.',
+    wiki: 'Dome of the Rock',
+  },
+  kaaba: {
+    summary: 'Cube-shaped shrine in the courtyard of the Great Mosque of Mecca, the holiest site in Islam.',
+    wiki: 'Kaaba',
+  },
+  'burj-khalifa': {
+    summary: 'Skyscraper in Dubai, at 828 metres the tallest building in the world since 2010.',
+    wiki: 'Burj Khalifa',
+  },
+  'sheikh-zayed-mosque': {
+    summary: 'The largest mosque in the United Arab Emirates, opened in 2007, with more than 80 white marble domes.',
+    wiki: 'Sheikh Zayed Grand Mosque',
+  },
+  persepolis: {
+    summary: 'Ruins of the ceremonial capital of the Achaemenid kings of Persia in Iran, founded by Darius I around 518 BC.',
+    wiki: 'Persepolis',
+  },
+  'taj-mahal': {
+    summary: 'White marble mausoleum in Agra, built by the Mughal emperor Shah Jahan for his late wife.',
+    wiki: 'Taj Mahal',
+  },
+  sigiriya: {
+    summary: 'Rock in Sri Lanka, about 200 metres high, topped by the ruins of a 5th-century royal fortress.',
+    wiki: 'Sigiriya',
+  },
+  'gateway-of-india': {
+    summary: 'Triumphal arch on Mumbai’s waterfront from 1924, through which the last British troops left India in 1948.',
+    wiki: 'Gateway of India',
+  },
+  'harmandir-sahib': {
+    summary: 'The Golden Temple in Amritsar, set in a sacred pool, the holiest shrine of the Sikh faith.',
+    wiki: 'Golden Temple',
+  },
+  'mount-everest': {
+    summary: 'At 8,849 metres the highest mountain on Earth, in the Himalayas on the border of Nepal and China, first climbed in 1953.',
+    wiki: 'Mount Everest',
+  },
+  k2: {
+    summary: 'At 8,611 metres the second-highest mountain on Earth, in the Karakoram between Pakistan and China and notoriously hard to climb.',
+    wiki: 'K2',
+  },
+  'potala-palace': {
+    summary: 'Palace fortress in Lhasa, more than 3,600 metres above sea level, the winter home of the Dalai Lamas until 1959.',
+    wiki: 'Potala Palace',
+  },
+  'forbidden-city': {
+    summary: 'Imperial palace in Beijing, home of the Ming and Qing emperors for almost 500 years and now the Palace Museum.',
+    wiki: 'Forbidden City',
+  },
+  'tiananmen-square': {
+    summary: 'Vast square in the centre of Beijing in front of the Forbidden City, scene of the protests crushed in 1989.',
+    wiki: 'Tiananmen Square',
+  },
+  'terracotta-army': {
+    summary: 'Thousands of life-size clay soldiers guarding the tomb of China’s first emperor near Xi’an, discovered in 1974.',
+    wiki: 'Terracotta Army',
+  },
+  'mount-fuji': {
+    summary: 'Symmetrical volcanic cone and, at 3,776 metres, Japan’s highest mountain, a sacred peak depicted in countless artworks.',
+    wiki: 'Mount Fuji',
+  },
+  'tokyo-skytree': {
+    summary: 'Broadcasting tower in Tokyo, opened in 2012 and, at 634 metres, the tallest tower in the world.',
+    wiki: 'Tokyo Skytree',
+  },
+  'hiroshima-peace-memorial': {
+    summary: 'Ruined exhibition hall near the hypocentre of the 1945 atomic bomb, preserved as a memorial for peace.',
+    wiki: 'Hiroshima Peace Memorial',
+  },
+  'fushimi-inari': {
+    summary: 'Shinto shrine in Kyoto whose paths, lined with thousands of vermilion torii gates, climb Mount Inari.',
+    wiki: 'Fushimi Inari-taisha',
+  },
+  'angkor-wat': {
+    summary: 'Khmer temple complex in Cambodia from the 12th century, the largest religious monument in the world.',
+    wiki: 'Angkor Wat',
+  },
+  'ha-long-bay': {
+    summary: 'Bay in northern Vietnam with nearly 2,000 limestone islands rising steeply from emerald water.',
+    wiki: 'Hạ Long Bay',
+  },
+  'petronas-towers': {
+    summary: 'Twin skyscrapers in Kuala Lumpur, at 452 metres the tallest buildings in the world from 1998 to 2004.',
+    wiki: 'Petronas Towers',
+  },
+  'marina-bay-sands': {
+    summary: 'Resort in Singapore whose three towers are joined at the top by a ship-shaped sky park with a pool.',
+    wiki: 'Marina Bay Sands',
+  },
+  borobudur: {
+    summary: 'Buddhist stepped temple on Java from the 9th century, the largest Buddhist temple in the world.',
+    wiki: 'Borobudur',
+  },
+  bagan: {
+    summary: 'Ancient royal city in Myanmar whose plain on the Irrawaddy is dotted with more than 2,000 Buddhist temples and pagodas.',
+    wiki: 'Bagan',
+  },
+  'shwedagon-pagoda': {
+    summary: 'Gilded stupa in Yangon, about 100 metres tall, the most sacred Buddhist site in Myanmar.',
+    wiki: 'Shwedagon Pagoda',
+  },
+  'wat-arun': {
+    summary: 'Temple of Dawn on the bank of the Chao Phraya in Bangkok, its central tower decorated with pieces of porcelain.',
+    wiki: 'Wat Arun',
+  },
+  'puncak-jaya': {
+    summary: 'At 4,884 metres the highest mountain in Oceania and on any island, on New Guinea in Indonesia.',
+    wiki: 'Puncak Jaya',
+  },
+  'pyramids-of-giza': {
+    summary: 'Royal tombs near Cairo, about 4,500 years old, whose Great Pyramid is the only one of the Seven Wonders still standing.',
+    wiki: 'Giza pyramid complex',
+  },
+  sphinx: {
+    summary: 'Huge limestone statue with a lion’s body and a human head in front of the Pyramids of Giza, about 4,500 years old.',
+    wiki: 'Great Sphinx of Giza',
+  },
+  'abu-simbel': {
+    summary: 'Two rock temples of Ramesses II in southern Egypt, moved in the 1960s to save them from Lake Nasser.',
+    wiki: 'Abu Simbel',
+  },
+  karnak: {
+    summary: 'Vast temple complex at Luxor, extended over almost 2,000 years, with a hypostyle hall of 134 columns.',
+    wiki: 'Karnak',
+  },
+  'valley-of-the-kings': {
+    summary: 'Desert valley near Luxor with the rock-cut tombs of New Kingdom pharaohs, including that of Tutankhamun.',
+    wiki: 'Valley of the Kings',
+  },
+  kilimanjaro: {
+    summary: 'Free-standing volcanic massif in Tanzania with glaciers near the equator and, at 5,895 metres, Africa’s highest mountain.',
+    wiki: 'Mount Kilimanjaro',
+  },
+  ngorongoro: {
+    summary: 'Huge collapsed volcanic crater in Tanzania, its floor home to lions, elephants and rhinos.',
+    wiki: 'Ngorongoro Conservation Area',
+  },
+  lalibela: {
+    summary: 'Eleven medieval churches in Ethiopia carved down into the living rock and still in use today.',
+    wiki: 'Rock-Hewn Churches, Lalibela',
+  },
+  'great-mosque-of-djenne': {
+    summary: 'The largest mud-brick building in the world, in Mali, built in 1907 and replastered by the townspeople every year.',
+    wiki: 'Great Mosque of Djenné',
+  },
+  'victoria-falls': {
+    summary: 'Waterfall of the Zambezi on the border of Zambia and Zimbabwe, nearly 1,700 metres wide and more than 100 metres high.',
+    wiki: 'Victoria Falls',
+  },
+  'table-mountain': {
+    summary: 'Flat-topped mountain above Cape Town, often draped in a layer of cloud known as the tablecloth.',
+    wiki: 'Table Mountain',
+  },
+  'cape-of-good-hope': {
+    summary: 'Rocky headland at the south-western tip of Africa, rounded by sailors on the sea route to India since the 15th century.',
+    wiki: 'Cape of Good Hope',
+  },
+  'empire-state-building': {
+    summary: 'Art Deco skyscraper in Manhattan, opened in 1931 and the tallest building in the world for nearly 40 years.',
+    wiki: 'Empire State Building',
+  },
+  'times-square': {
+    summary: 'Square in Manhattan with giant illuminated billboards and Broadway theatres, famous for its New Year’s Eve ball drop.',
+    wiki: 'Times Square',
+  },
+  'brooklyn-bridge': {
+    summary: 'Suspension bridge over the East River from 1883, linking Manhattan and Brooklyn, the longest in the world at the time.',
+    wiki: 'Brooklyn Bridge',
+  },
+  'central-park': {
+    summary: 'Large landscaped park in the middle of Manhattan, opened in 1858 and one of the most visited parks in the United States.',
+    wiki: 'Central Park',
+  },
+  'white-house': {
+    summary: 'Official residence and workplace of the US president in Washington, D.C., occupied since 1800.',
+    wiki: 'White House',
+  },
+  'niagara-falls': {
+    summary: 'Three waterfalls of the Niagara River on the border between Canada and the United States, carrying an enormous volume of water.',
+    wiki: 'Niagara Falls',
+  },
+  'cn-tower': {
+    summary: 'TV tower in Toronto, about 553 metres tall, the tallest free-standing structure in the world from 1976 to 2007.',
+    wiki: 'CN Tower',
+  },
+  'golden-gate-bridge': {
+    summary: 'Red suspension bridge spanning the entrance to San Francisco Bay, opened in 1937.',
+    wiki: 'Golden Gate Bridge',
+  },
+  'hollywood-sign': {
+    summary: 'Giant white letters in the hills above Los Angeles, put up as an advertisement in 1923 and the symbol of the film industry.',
+    wiki: 'Hollywood Sign',
+  },
+  'space-needle': {
+    summary: 'Observation tower in Seattle with a saucer-shaped top, built for the 1962 World’s Fair.',
+    wiki: 'Space Needle',
+  },
+  'mount-rushmore': {
+    summary: 'The heads of US presidents Washington, Jefferson, Theodore Roosevelt and Lincoln carved into the granite of the Black Hills.',
+    wiki: 'Mount Rushmore',
+  },
+  'hoover-dam': {
+    summary: 'Arch dam on the Colorado River between Nevada and Arizona, completed in 1936, which holds back Lake Mead.',
+    wiki: 'Hoover Dam',
+  },
+  'area-51': {
+    summary: 'Secret US Air Force test site in the Nevada desert, the subject of many UFO conspiracy theories.',
+    wiki: 'Area 51',
+  },
+  'kennedy-space-center': {
+    summary: 'NASA spaceport in Florida from which the Apollo missions to the Moon and the Space Shuttles were launched.',
+    wiki: 'Kennedy Space Center',
+  },
+  'old-faithful': {
+    summary: 'Geyser in Yellowstone National Park that erupts reliably about every hour and a half.',
+    wiki: 'Old Faithful',
+  },
+  'half-dome': {
+    summary: 'Granite dome in Yosemite National Park, one side sheared off into a sheer face, a famous climbing goal.',
+    wiki: 'Half Dome',
+  },
+  'gateway-arch': {
+    summary: 'Stainless steel arch in St. Louis, 192 metres high, a monument to the westward expansion of the United States.',
+    wiki: 'Gateway Arch',
+  },
+  'las-vegas-strip': {
+    summary: 'Boulevard in Las Vegas lined with huge casino resorts, including replicas of the Eiffel Tower, Venice and a pyramid.',
+    wiki: 'Las Vegas Strip',
+  },
+  'monument-valley': {
+    summary: 'Valley in the Navajo Nation on the Utah–Arizona border with red sandstone buttes, famous from Western films.',
+    wiki: 'Monument Valley',
+  },
+  denali: {
+    summary: 'At 6,190 metres the highest mountain in North America, in Alaska.',
+    wiki: 'Denali',
+  },
+  'chichen-itza': {
+    summary: 'Maya city on the Yucatán with the stepped pyramid El Castillo, where a shadow serpent appears at the equinoxes.',
+    wiki: 'Chichen Itza',
+  },
+  teotihuacan: {
+    summary: 'Ruins of one of the largest cities of the ancient Americas near Mexico City, with the Pyramids of the Sun and Moon.',
+    wiki: 'Teotihuacan',
+  },
+  popocatepetl: {
+    summary: 'Active volcano about 70 kilometres south-east of Mexico City and, at 5,426 metres, Mexico’s second-highest peak.',
+    wiki: 'Popocatépetl',
+  },
+  tikal: {
+    summary: 'Major Maya city in the rainforest of Guatemala whose temple pyramids rise above the forest canopy.',
+    wiki: 'Tikal',
+  },
+  'machu-picchu': {
+    summary: 'Inca citadel from the 15th century on a mountain ridge in the Peruvian Andes, made world-famous in 1911.',
+    wiki: 'Machu Picchu',
+  },
+  'nazca-lines': {
+    summary: 'Huge lines and animal figures scraped into the desert floor of southern Peru, fully visible only from the air.',
+    wiki: 'Nazca lines',
+  },
+  'christ-the-redeemer': {
+    summary: 'Statue of Christ with outstretched arms, about 30 metres tall, on Corcovado mountain above Rio de Janeiro, unveiled in 1931.',
+    wiki: 'Christ the Redeemer (statue)',
+  },
+  'sugarloaf-mountain': {
+    summary: 'Granite peak at the mouth of Guanabara Bay in Rio de Janeiro, reached by cable car.',
+    wiki: 'Sugarloaf Mountain',
+  },
+  copacabana: {
+    summary: 'Beach about four kilometres long in Rio de Janeiro, with a promenade paved in a wave-patterned mosaic.',
+    wiki: 'Copacabana, Rio de Janeiro',
+  },
+  'iguazu-falls': {
+    summary: 'Hundreds of waterfalls spread over almost three kilometres on the border between Argentina and Brazil.',
+    wiki: 'Iguazu Falls',
+  },
+  'angel-falls': {
+    summary: 'At 979 metres the highest waterfall on Earth, plunging from a table mountain in Venezuela.',
+    wiki: 'Angel Falls',
+  },
+  'salar-de-uyuni': {
+    summary: 'The world’s largest salt flat, in the highlands of Bolivia, which turns into a vast mirror after rain.',
+    wiki: 'Salar de Uyuni',
+  },
+  aconcagua: {
+    summary: 'At 6,961 metres the highest mountain in the Americas, in the Argentine Andes.',
+    wiki: 'Aconcagua',
+  },
+  'perito-moreno': {
+    summary: 'Glacier in Patagonia whose ice front, up to 70 metres high, regularly calves icebergs into Lago Argentino.',
+    wiki: 'Perito Moreno Glacier',
+  },
+  vinicunca: {
+    summary: 'Rainbow Mountain in the Peruvian Andes, its slopes striped from red to turquoise by minerals.',
+    wiki: 'Vinicunca',
+  },
+  'ahu-tongariki': {
+    summary: 'The largest ceremonial platform on Easter Island, with 15 re-erected moai statues facing inland.',
+    wiki: 'Ahu Tongariki',
+  },
+  'sydney-opera-house': {
+    summary: 'Opera house on Sydney Harbour with sail-shaped roof shells, opened in 1973 and a UNESCO World Heritage Site.',
+    wiki: 'Sydney Opera House',
+  },
+  'sydney-harbour-bridge': {
+    summary: 'Steel arch bridge across Sydney Harbour, opened in 1932 and nicknamed the Coathanger by locals.',
+    wiki: 'Sydney Harbour Bridge',
+  },
+  uluru: {
+    summary: 'Massive sandstone monolith in the heart of Australia, sacred to the Anangu people, glowing red at sunset.',
+    wiki: 'Uluru',
+  },
+  kosciuszko: {
+    summary: 'At 2,228 metres the highest mountain on mainland Australia, in the Snowy Mountains.',
+    wiki: 'Mount Kosciuszko',
+  },
+  hobbiton: {
+    summary: 'The Shire film set from The Lord of the Rings and The Hobbit films, on a sheep farm in New Zealand.',
+    wiki: 'Hobbiton Movie Set',
+  },
+  'great-barrier-reef': {
+    summary: 'The world’s largest coral reef system, off the coast of Queensland, more than 2,300 kilometres long and visible from space.',
+    wiki: 'Great Barrier Reef',
+  },
+  'mount-vinson': {
+    summary: 'At 4,892 metres the highest mountain in Antarctica, in the Ellsworth Mountains, first climbed in 1966.',
+    wiki: 'Vinson Massif',
+  },
 }
