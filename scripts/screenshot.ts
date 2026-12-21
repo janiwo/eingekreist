@@ -12,6 +12,8 @@
  *   npm run screenshot -- --reveal --seed=1207 / fiji 178,-17,500 → another seed: another first place
  *   npm run screenshot -- --reveal --focus=2 / focus 2,47,300 → then click the 2nd result row (fly to its circle)
  *   npm run screenshot -- --reveal --collapsed / bar 2,47,300 → then collapse the result card into its bar
+ *   npm run screenshot -- --reveal --landmarks / sight 2,47,300 → landmarks only
+ *   npm run screenshot -- --reveal --info / info 2,47,300 → landmarks only, then unfold the sight info (ⓘ)
  *   npm run screenshot -- --end / end         → play a game to target score 1 and show the end screen
  *   npm run screenshot -- --help / help      → open the instructions (start screen; with --handover/--reveal: game bar)
  *   npm run screenshot -- "/?debug=places&place=france" france → show a place (view fits to it)
@@ -22,7 +24,7 @@ import { chromium, devices, type Page } from '@playwright/test'
 import { mkdirSync } from 'node:fs'
 import { createServer } from 'vite'
 import { webglArgs } from '../playwright.config.ts'
-import type { Circle, LngLat } from '../src/game/types.ts'
+import { CATEGORIES, type Circle, type LngLat } from '../src/game/types.ts'
 import { LOCALES, type Locale } from '../src/i18n/locale.ts'
 
 const args = process.argv.slice(2)
@@ -34,6 +36,10 @@ const reveal = end || args.includes('--reveal')
 const game = handover || reveal || args.includes('--game')
 const collapsed = args.includes('--collapsed')
 if (collapsed && !reveal) throw new Error('--collapsed needs --reveal (it folds the result card)')
+const info = args.includes('--info')
+if (info && (!reveal || end)) throw new Error('--info needs --reveal (it unfolds the sight info in the reveal)')
+const landmarksOnly = info || args.includes('--landmarks')
+if (landmarksOnly && !game) throw new Error('--landmarks needs a game (--game, --handover or --reveal)')
 const focus = Number(args.find((a) => a.startsWith('--focus='))?.slice('--focus='.length) ?? 0)
 if (focus && !reveal) throw new Error('--focus needs --reveal (it clicks a result row)')
 const lang = (args.find((a) => a.startsWith('--lang='))?.slice('--lang='.length) ?? 'de') as Locale
@@ -98,6 +104,12 @@ try {
       .catch(() => logs.push('timeout: globe not loaded'))
     // At --end, target score 1: the first round decides the game.
     const settings = end ? { targetScore: 1 } : undefined
+    // Landmarks only (they have the sight info): the other categories' chips off.
+    if (landmarksOnly) {
+      for (const c of CATEGORIES.filter((c) => c !== 'landmark')) {
+        await page.getByRole('button', { name: t.categories[c].plural }).click()
+      }
+    }
     if (game) await page.evaluate(({ seed, settings }) => window.__eingekreist!.startGame!(seed, settings), { seed, settings })
     if (reveal) {
       const [lng, lat, radiusKm] = circle!.split(',').map(Number)
@@ -133,6 +145,7 @@ try {
       await page.waitForFunction(() => !window.__eingekreist!.map.isMoving())
       await page.evaluate(() => new Promise((resolve) => window.__eingekreist!.map.once('idle', resolve)))
     }
+    if (info) await page.getByRole('button', { name: t.reveal.about }).click()
     if (collapsed) {
       await page.getByRole('button', { name: t.reveal.collapse }).click()
       // Past the fold's transition.
