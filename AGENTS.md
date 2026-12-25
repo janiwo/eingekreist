@@ -13,7 +13,7 @@ Hotseat geography game: players draw circles on a 3D globe, the smallest circle 
 - **SPEC.md is binding.** If the spec doesn't cover something, choose a sensible default and note it in the PR description under "Decisions". Don't stop to ask.
 - **Ask only real product decisions**: game rules, content, look and feel, anything public or costly. Collect questions and ask them together. While waiting, keep working on whatever doesn't depend on the answer.
 - **No hosting or deployment** until the user explicitly approves it.
-- **Place list**: build and maintain it yourself. No review by the user is needed.
+- **Place list**: build and maintain it yourself. No review by the user is needed. Don't propose places listed in [DECLINED_PLACES.md](DECLINED_PLACES.md), and add every place that is left out there, with its reason.
 - If the spec changes during a milestone, update SPEC.md in the same PR.
 - **Claude Code**: run milestones through the `/milestone` skill (`.claude/skills/milestone/`). A PostToolUse hook (`.claude/hooks/check-ts.sh`) typechecks and lints after every TS edit. Project permissions live in `.claude/settings.json`, which forbids `gh pr merge` and force-pushes.
 
