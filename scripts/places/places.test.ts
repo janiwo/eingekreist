@@ -380,6 +380,9 @@ describe('hit test on real places', () => {
     ['guangzhou', [113.264, 23.129]],
     ['hyderabad', [78.474, 17.385]],
     ['jaipur', [75.787, 26.912]],
+    ['luxor', [32.64, 25.687]],
+    ['zanzibar-city', [39.19, -6.162]],
+    ['puerto-vallarta', [-105.23, 20.653]],
   ])('finds the city %s at its center', (id, center) => {
     expect(hits(id, center, 1)).toBe(true)
   })

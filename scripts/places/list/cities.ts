@@ -191,6 +191,7 @@ export const cities: Entry[] = [
   city('male', 'Malé', [6599336]),
   city('cairo', 'Kairo', [5466227]),
   city('alexandria', 'Alexandria', [3061846]),
+  city('luxor', 'Luxor', [3726211]), // the governorate; OSM has no boundary for the city alone
   city('khartoum', 'Khartum', [3851428]),
   city('casablanca', 'Casablanca', [4072985]),
   city('rabat', 'Rabat', [2799215]),
@@ -231,6 +232,7 @@ export const cities: Entry[] = [
   city('maputo', 'Maputo', [3348644], [[32.88, -26.1, 33, -25.9]]), // without Inhaca
   city('cape-town', 'Kapstadt', [79604], [[37, -47.5, 38.5, -46]]), // without the Prince Edward Islands
   city('dar-es-salaam', 'Daressalam', [7202037]),
+  city('zanzibar-city', 'Sansibar-Stadt', [1614023]), // Mjini Magharibi region, around Stone Town
   city('port-louis', 'Port Louis', [3488099]),
   city('new-york', 'New York', [175905]),
   city('los-angeles', 'Los Angeles', [207359]),
@@ -263,6 +265,7 @@ export const cities: Entry[] = [
   city('ottawa', 'Ottawa', [4136816]),
   city('mexico-city', 'Mexiko-Stadt', [1376330]),
   city('guadalajara', 'Guadalajara', [5605820]),
+  city('puerto-vallarta', 'Puerto Vallarta', [18522440]), // the municipality
   city('monterrey', 'Monterrey', [5606060]),
   city('tijuana', 'Tijuana', [5606504], [[-117.35, 32.38, -117.2, 32.48]]), // without the Coronado Islands
   city('cancun', 'Cancún', [17611454]), // the city, not all of Benito Juárez municipality
