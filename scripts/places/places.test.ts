@@ -343,6 +343,33 @@ describe('hit test on real places', () => {
     ['christchurch', [172.636, -43.532]],
     ['port-moresby', [147.18, -9.444]],
     ['port-louis', [57.502, -20.162]],
+    ['liverpool', [-2.983, 53.408]],
+    ['glasgow', [-4.251, 55.861]],
+    ['cardiff', [-3.179, 51.481]],
+    ['belfast', [-5.93, 54.597]],
+    ['the-hague', [4.3, 52.08]],
+    ['antwerp', [4.402, 51.219]],
+    ['bruges', [3.225, 51.209]],
+    ['toulouse', [1.444, 43.604]],
+    ['nice', [7.262, 43.703]],
+    ['strasbourg', [7.75, 48.584]],
+    ['granada', [-3.599, 37.177]],
+    ['malaga', [-4.421, 36.721]],
+    ['genoa', [8.934, 44.407]],
+    ['bologna', [11.343, 44.494]],
+    ['bergen', [5.324, 60.393]],
+    ['gothenburg', [11.967, 57.707]],
+    ['wroclaw', [17.032, 51.11]],
+    ['split', [16.44, 43.508]],
+    ['kharkiv', [36.231, 49.993]],
+    ['sochi', [39.723, 43.585]],
+    ['san-diego', [-117.161, 32.716]],
+    ['detroit', [-83.046, 42.331]],
+    ['orlando', [-81.379, 28.538]],
+    ['phoenix', [-112.074, 33.448]],
+    ['nashville', [-86.781, 36.163]],
+    ['tijuana', [-117.038, 32.515]],
+    ['acapulco', [-99.886, 16.853]],
   ])('finds the city %s at its center', (id, center) => {
     expect(hits(id, center, 1)).toBe(true)
   })
@@ -355,6 +382,7 @@ describe('hit test on real places', () => {
     expect(hits('perth', [115.72, -32.53], 2)).toBe(false) // Mandurah, outside the metro area
     expect(hits('abidjan', [-4.0, 5.27], 1)).toBe(true) // Treichville and Marcory
     expect(hits('xian', [108.94, 34.07], 3)).toBe(false) // Chang’an, outside the central districts
+    expect(hits('tijuana', [-117.245, 32.405], 2)).toBe(false) // Coronado Islands
   })
 
   describe('fitted to the coast drawn on the globe', () => {
