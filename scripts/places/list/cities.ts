@@ -120,17 +120,25 @@ export const cities: Entry[] = [
   city('riga', 'Riga', [13048688]),
   city('tallinn', 'Tallinn', [2164745]),
   city('tokyo', 'Tokio', [1543125], [[135, 20, 155, 35.3]]), // without the Izu and Ogasawara islands
+  city('yokohama', 'Yokohama', [2689482]),
   city('osaka', 'Osaka', [358674]),
   city('sapporo', 'Sapporo', [4085749]),
   city('kyoto', 'Kyoto', [357794]),
+  city('hiroshima', 'Hiroshima', [4097196]),
+  city('nagasaki', 'Nagasaki', [4011885]),
   city('seoul', 'Seoul', [2297418]),
   city('busan', 'Busan', [2396450]),
   city('pyongyang', 'Pjöngjang', [356443]),
   city('beijing', 'Peking', [912940]),
+  city('wuhan', 'Wuhan', [3077255, 3077256, 3077257, 3076295, 3076297, 3079613, 3080399]), // the seven central districts; the prefecture covers 8,600 km²
+  city('chengdu', 'Chengdu', [4734760, 4734707, 3579975, 4734743, 4734807]), // the five central districts; the prefecture covers 14,300 km²
   city('xian', 'Xi’an', [3226096, 3226088, 3226093, 3226098, 3226095, 3226087]), // the six central districts; the prefecture covers 10,000 km²
   city('lhasa', 'Lhasa', [2745212]), // Chengguan District; the prefecture covers 30,000 km²
   city('shanghai', 'Shanghai', [913067]),
   city('hong-kong', 'Hongkong', [913110]),
+  city('macau', 'Macau', [1867188]),
+  city('shenzhen', 'Shenzhen', [3464353]),
+  city('guangzhou', 'Guangzhou', [3987394, 3287617, 3287615, 3987435, 3987393, 3987437]), // the six central districts; the prefecture covers 7,400 km²
   city('taipei', 'Taipeh', [1293250]),
   city('manila', 'Manila', [103703]),
   city('hanoi', 'Hanoi', [1903516]),
@@ -146,6 +154,8 @@ export const cities: Entry[] = [
   city('kolkata', 'Kalkutta', [9381363]),
   city('chennai', 'Chennai', [1766358]),
   city('bengaluru', 'Bangalore', [7902476]),
+  city('hyderabad', 'Hyderabad', [7868535]), // Greater Hyderabad
+  city('jaipur', 'Jaipur', [7923743]), // the municipal corporation
   city('karachi', 'Karatschi', [6080948]),
   city('lahore', 'Lahore', [16117666]),
   city('islamabad', 'Islamabad', [358002]),

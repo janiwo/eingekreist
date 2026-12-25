@@ -370,6 +370,16 @@ describe('hit test on real places', () => {
     ['nashville', [-86.781, 36.163]],
     ['tijuana', [-117.038, 32.515]],
     ['acapulco', [-99.886, 16.853]],
+    ['yokohama', [139.638, 35.444]],
+    ['hiroshima', [132.455, 34.385]],
+    ['nagasaki', [129.873, 32.75]],
+    ['wuhan', [114.305, 30.593]],
+    ['chengdu', [104.066, 30.573]],
+    ['macau', [113.543, 22.199]],
+    ['shenzhen', [114.058, 22.543]],
+    ['guangzhou', [113.264, 23.129]],
+    ['hyderabad', [78.474, 17.385]],
+    ['jaipur', [75.787, 26.912]],
   ])('finds the city %s at its center', (id, center) => {
     expect(hits(id, center, 1)).toBe(true)
   })
