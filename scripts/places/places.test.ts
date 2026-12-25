@@ -319,6 +319,85 @@ describe('hit test on real places', () => {
     expect(hits('rio-de-la-plata', [-57.5, -35.0], 1)).toBe(true)
   })
 
+  it.each<[string, LngLat]>([
+    ['sapporo', [141.354, 43.062]],
+    ['xian', [108.94, 34.26]],
+    ['lhasa', [91.117, 29.658]], // the Potala Palace
+    ['ho-chi-minh-city', [106.7, 10.776]],
+    ['chennai', [80.27, 13.083]],
+    ['kuwait-city', [47.978, 29.376]],
+    ['male', [73.509, 4.175]],
+    ['abidjan', [-4.017, 5.32]],
+    ['freetown', [-13.23, 8.484]],
+    ['nouakchott', [-15.978, 18.086]],
+    ['djibouti-city', [43.145, 11.588]],
+    ['durban', [31.022, -29.859]],
+    ['atlanta', [-84.388, 33.749]],
+    ['honolulu', [-157.858, 21.307]],
+    ['calgary', [-114.07, 51.045]],
+    ['nuuk', [-51.694, 64.181]],
+    ['nassau', [-77.345, 25.06]],
+    ['iquitos', [-73.25, -3.749]],
+    ['salvador', [-38.51, -12.971]],
+    ['perth', [115.861, -31.952]],
+    ['christchurch', [172.636, -43.532]],
+    ['port-moresby', [147.18, -9.444]],
+    ['port-louis', [57.502, -20.162]],
+    ['liverpool', [-2.983, 53.408]],
+    ['glasgow', [-4.251, 55.861]],
+    ['cardiff', [-3.179, 51.481]],
+    ['belfast', [-5.93, 54.597]],
+    ['the-hague', [4.3, 52.08]],
+    ['antwerp', [4.402, 51.219]],
+    ['bruges', [3.225, 51.209]],
+    ['toulouse', [1.444, 43.604]],
+    ['nice', [7.262, 43.703]],
+    ['strasbourg', [7.75, 48.584]],
+    ['granada', [-3.599, 37.177]],
+    ['malaga', [-4.421, 36.721]],
+    ['genoa', [8.934, 44.407]],
+    ['bologna', [11.343, 44.494]],
+    ['bergen', [5.324, 60.393]],
+    ['gothenburg', [11.967, 57.707]],
+    ['wroclaw', [17.032, 51.11]],
+    ['split', [16.44, 43.508]],
+    ['kharkiv', [36.231, 49.993]],
+    ['sochi', [39.723, 43.585]],
+    ['san-diego', [-117.161, 32.716]],
+    ['detroit', [-83.046, 42.331]],
+    ['orlando', [-81.379, 28.538]],
+    ['phoenix', [-112.074, 33.448]],
+    ['nashville', [-86.781, 36.163]],
+    ['tijuana', [-117.038, 32.515]],
+    ['acapulco', [-99.886, 16.853]],
+    ['yokohama', [139.638, 35.444]],
+    ['hiroshima', [132.455, 34.385]],
+    ['nagasaki', [129.873, 32.75]],
+    ['wuhan', [114.305, 30.593]],
+    ['chengdu', [104.066, 30.573]],
+    ['macau', [113.543, 22.199]],
+    ['shenzhen', [114.058, 22.543]],
+    ['guangzhou', [113.264, 23.129]],
+    ['hyderabad', [78.474, 17.385]],
+    ['jaipur', [75.787, 26.912]],
+    ['luxor', [32.64, 25.687]],
+    ['zanzibar-city', [39.19, -6.162]],
+    ['puerto-vallarta', [-105.23, 20.653]],
+  ])('finds the city %s at its center', (id, center) => {
+    expect(hits(id, center, 1)).toBe(true)
+  })
+
+  it('keeps the new cities to their outlines', () => {
+    expect(hits('ho-chi-minh-city', [106.606, 8.69], 5)).toBe(false) // Côn Sơn, far offshore
+    expect(hits('kuwait-city', [48.33, 29.44], 3)).toBe(false) // Failaka
+    expect(hits('honolulu', [-177.37, 28.21], 20)).toBe(false) // Midway, Northwestern Hawaiian Islands
+    expect(hits('perth', [115.75, -32.055], 1)).toBe(true) // Fremantle, a merged LGA
+    expect(hits('perth', [115.72, -32.53], 2)).toBe(false) // Mandurah, outside the metro area
+    expect(hits('abidjan', [-4.0, 5.27], 1)).toBe(true) // Treichville and Marcory
+    expect(hits('xian', [108.94, 34.07], 3)).toBe(false) // Chang’an, outside the central districts
+    expect(hits('tijuana', [-117.245, 32.405], 2)).toBe(false) // Coronado Islands
+  })
+
   describe('fitted to the coast drawn on the globe', () => {
     // Points on drawn land that OSM calls sea: the globe's coast lies further out than OSM's.
     it('fills the strip between OSM coast and drawn coast', () => {

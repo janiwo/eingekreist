@@ -196,8 +196,8 @@ function snap(polys: Polys, f: number): Polys {
   })
 }
 
-/** Grids to snap to when polyclip fails: ~1 m, then ~10 m; both far below COORD_DECIMALS. */
-const SNAP_RETRIES = [1e5, 1e4]
+/** Grids to snap to when polyclip fails: ~1 m, ~10 m, then ~100 m, which is COORD_DECIMALS itself. */
+const SNAP_RETRIES = [1e5, 1e4, 1e3]
 
 /**
  * Runs a polyclip operation. Nearly coincident edges can make polyclip fail ("Unable to complete
