@@ -29,18 +29,27 @@ Each entry has exactly one reason. If more than one applies, pick the first one 
 | United States | Country | Excluded by spec | Too easy to find and very large (spec §4.1). Still drawn on the globe. | #27 |
 | Ankara | City | Boundary too large | The OSM boundary is the whole province. | #2 |
 | Antananarivo | City | No OSM boundary | The smallest area is the Analamanga region. | #13, #29, #43 |
+| Bangui | City | Owner's decision | Not well known enough. | #43 |
+| Bissau | City | Owner's decision | Not well known enough. | #43 |
 | Bulawayo | City | Owner's decision | Not well known enough. | #43 |
 | Cebu City | City | Owner's decision | | #43 |
 | Chongqing | City | Boundary too large | The municipality is about 82,000 km². | #2 |
 | Córdoba (Argentina) | City | Owner's decision | Easily confused with Córdoba in Spain. | #34, #43 |
+| Cotonou | City | Owner's decision | Not well known enough. | #43 |
+| Douala | City | Owner's decision | Not well known enough. | #43 |
 | Fès | City | Owner's decision | Not well known enough. | #43 |
+| Honiara | City | Owner's decision | Not well known enough. | #43 |
 | Isfahan | City | Owner's decision | | #43 |
+| Libreville | City | Owner's decision | Not well known enough. | #43 |
 | Lilongwe | City | No OSM boundary | The only boundary is Lilongwe District (6,200 km²). | #43 |
+| Lomé | City | Owner's decision | Not well known enough. | #43 |
 | Mendoza | City | Owner's decision | | #34 |
 | Nouméa | City | Owner's decision | Not well known enough. | #43 |
+| Papeete | City | Owner's decision | Not well known enough. | #43 |
 | Riyadh | City | Boundary too large | The OSM boundary is the whole province. | #2 |
 | Singapore (city) | City | Duplicate | Already a country; the city-state is the country. | #43 |
 | Suva | City | No OSM boundary | The only boundary is Rewa Province (about 2,800 km²). | #43 |
+| Tangier | City | Owner's decision | Not well known enough. | #43 |
 | Timbuktu | City | No OSM boundary | The smallest boundary is the Timbuktu Cercle. | #43 |
 | Ushuaia | City | Owner's decision | | #43 |
 | Valletta | City | Too small | Under 1 km²; shrinks to a 0.3 km² triangle. | #29 |
