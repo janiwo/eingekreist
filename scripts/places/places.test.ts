@@ -342,6 +342,7 @@ describe('hit test on real places', () => {
     ['perth', [115.861, -31.952]],
     ['christchurch', [172.636, -43.532]],
     ['port-moresby', [147.18, -9.444]],
+    ['port-louis', [57.502, -20.162]],
   ])('finds the city %s at its center', (id, center) => {
     expect(hits(id, center, 1)).toBe(true)
   })

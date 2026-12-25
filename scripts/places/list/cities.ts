@@ -201,6 +201,7 @@ export const cities: Entry[] = [
   city('maputo', 'Maputo', [3348644], [[32.88, -26.1, 33, -25.9]]), // without Inhaca
   city('cape-town', 'Kapstadt', [79604], [[37, -47.5, 38.5, -46]]), // without the Prince Edward Islands
   city('dar-es-salaam', 'Daressalam', [7202037]),
+  city('port-louis', 'Port Louis', [3488099]),
   city('new-york', 'New York', [175905]),
   city('los-angeles', 'Los Angeles', [207359]),
   city('chicago', 'Chicago', [122604]),

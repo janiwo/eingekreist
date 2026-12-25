@@ -391,6 +391,7 @@ export const english: Record<string, Translation> = {
   maputo: 'Maputo',
   'cape-town': 'Cape Town',
   'dar-es-salaam': 'Dar es Salaam',
+  'port-louis': 'Port Louis',
   'new-york': 'New York',
   'los-angeles': 'Los Angeles',
   chicago: 'Chicago',
