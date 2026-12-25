@@ -160,7 +160,7 @@ export const landmarks: Entry[] = [
   }),
   at('little-mermaid', 'Kleine Meerjungfrau', [12.5993, 55.6929], {
     summary: 'Kleine Bronzefigur im Hafen von Kopenhagen nach dem Märchen von Hans Christian Andersen, seit 1913 Wahrzeichen der Stadt.',
-    wiki: 'Die kleine Meerjungfrau (Märchen)',
+    wiki: 'Kleine Meerjungfrau',
   }),
   at('preikestolen', 'Preikestolen', [6.1902, 58.9864], {
     summary: 'Felsplateau, das 604 Meter senkrecht über dem Lysefjord in Westnorwegen aufragt.',

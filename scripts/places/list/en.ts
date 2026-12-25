@@ -950,7 +950,7 @@ export const englishInfo: Record<string, EnglishInfo> = {
   },
   'little-mermaid': {
     summary: 'Small bronze statue in Copenhagen harbour based on the fairy tale by Hans Christian Andersen, the city’s emblem since 1913.',
-    wiki: 'The Little Mermaid',
+    wiki: 'The Little Mermaid (statue)',
   },
   preikestolen: {
     summary: 'Flat-topped cliff that rises 604 metres straight above the Lysefjord in western Norway.',
