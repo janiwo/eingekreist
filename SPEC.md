@@ -126,7 +126,7 @@ Last updated: 2026-12-05
   - geometry (simplified, buffer already applied)
 - The curated list stores per place the source reference (Natural Earth feature, OSM relation, coordinate), the optional buffer size and excluded parts; the build script applies them.
 - A **build script** fetches the geometries from Natural Earth and OSM and generates the dataset.
-- A separate check script (`npm run check:wiki`, not part of the build) confirms that every landmark's Wikipedia articles exist and are neither redirects nor disambiguation pages.
+- A separate check script (`npm run check:wiki`, not part of the build) confirms that every landmark's Wikipedia articles exist, are neither redirects nor disambiguation pages, and are about the sight itself: the article's coordinates, or else its Wikidata item's, lie near the landmark.
 - The initial list is proposed by Claude and maintained manually afterwards.
 - Every place must be **visible on the globe**: the globe is drawn from the same Natural Earth 1:10m data and simplification as the places. A place on land must touch drawn land; a sea or strait must be one coherent shape, not slivers. Entries whose source data fails this are **left out**, not patched by hand.
 
