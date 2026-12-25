@@ -319,6 +319,43 @@ describe('hit test on real places', () => {
     expect(hits('rio-de-la-plata', [-57.5, -35.0], 1)).toBe(true)
   })
 
+  it.each<[string, LngLat]>([
+    ['sapporo', [141.354, 43.062]],
+    ['xian', [108.94, 34.26]],
+    ['lhasa', [91.117, 29.658]], // the Potala Palace
+    ['ho-chi-minh-city', [106.7, 10.776]],
+    ['chennai', [80.27, 13.083]],
+    ['kuwait-city', [47.978, 29.376]],
+    ['male', [73.509, 4.175]],
+    ['abidjan', [-4.017, 5.32]],
+    ['freetown', [-13.23, 8.484]],
+    ['nouakchott', [-15.978, 18.086]],
+    ['djibouti-city', [43.145, 11.588]],
+    ['durban', [31.022, -29.859]],
+    ['atlanta', [-84.388, 33.749]],
+    ['honolulu', [-157.858, 21.307]],
+    ['calgary', [-114.07, 51.045]],
+    ['nuuk', [-51.694, 64.181]],
+    ['nassau', [-77.345, 25.06]],
+    ['iquitos', [-73.25, -3.749]],
+    ['salvador', [-38.51, -12.971]],
+    ['perth', [115.861, -31.952]],
+    ['christchurch', [172.636, -43.532]],
+    ['port-moresby', [147.18, -9.444]],
+  ])('finds the city %s at its center', (id, center) => {
+    expect(hits(id, center, 1)).toBe(true)
+  })
+
+  it('keeps the new cities to their outlines', () => {
+    expect(hits('ho-chi-minh-city', [106.606, 8.69], 5)).toBe(false) // Côn Sơn, far offshore
+    expect(hits('kuwait-city', [48.33, 29.44], 3)).toBe(false) // Failaka
+    expect(hits('honolulu', [-177.37, 28.21], 20)).toBe(false) // Midway, Northwestern Hawaiian Islands
+    expect(hits('perth', [115.75, -32.055], 1)).toBe(true) // Fremantle, a merged LGA
+    expect(hits('perth', [115.72, -32.53], 2)).toBe(false) // Mandurah, outside the metro area
+    expect(hits('abidjan', [-4.0, 5.27], 1)).toBe(true) // Treichville and Marcory
+    expect(hits('xian', [108.94, 34.07], 3)).toBe(false) // Chang’an, outside the central districts
+  })
+
   describe('fitted to the coast drawn on the globe', () => {
     // Points on drawn land that OSM calls sea: the globe's coast lies further out than OSM's.
     it('fills the strip between OSM coast and drawn coast', () => {

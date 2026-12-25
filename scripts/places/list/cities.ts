@@ -101,16 +101,20 @@ export const cities: Entry[] = [
   city('tallinn', 'Tallinn', [2164745]),
   city('tokyo', 'Tokio', [1543125], [[135, 20, 155, 35.3]]), // without the Izu and Ogasawara islands
   city('osaka', 'Osaka', [358674]),
+  city('sapporo', 'Sapporo', [4085749]),
   city('kyoto', 'Kyoto', [357794]),
   city('seoul', 'Seoul', [2297418]),
   city('busan', 'Busan', [2396450]),
   city('pyongyang', 'Pjöngjang', [356443]),
   city('beijing', 'Peking', [912940]),
+  city('xian', 'Xi’an', [3226096, 3226088, 3226093, 3226098, 3226095, 3226087]), // the six central districts; the prefecture covers 10,000 km²
+  city('lhasa', 'Lhasa', [2745212]), // Chengguan District; the prefecture covers 30,000 km²
   city('shanghai', 'Shanghai', [913067]),
   city('hong-kong', 'Hongkong', [913110]),
   city('taipei', 'Taipeh', [1293250]),
   city('manila', 'Manila', [103703]),
   city('hanoi', 'Hanoi', [1903516]),
+  city('ho-chi-minh-city', 'Ho-Chi-Minh-Stadt', [1973756], [[106, 8, 107, 9.5]]), // without the Côn Đảo islands
   city('vientiane', 'Vientiane', [6979808]),
   city('phnom-penh', 'Phnom Penh', [2199033]),
   city('bangkok', 'Bangkok', [92277]),
@@ -120,6 +124,7 @@ export const cities: Entry[] = [
   city('delhi', 'Delhi', [1942586]),
   city('mumbai', 'Mumbai', [7964376, 7964375]),
   city('kolkata', 'Kalkutta', [9381363]),
+  city('chennai', 'Chennai', [1766358]),
   city('bengaluru', 'Bangalore', [7902476]),
   city('karachi', 'Karatschi', [6080948]),
   city('lahore', 'Lahore', [16117666]),
@@ -133,6 +138,7 @@ export const cities: Entry[] = [
   city('muscat', 'Maskat', [19164110, 19164055, 19164013, 19163878]), // Muscat, Muttrah, Bawshar and Seeb, without the rural provinces
   city('sanaa', 'Sanaa', [8894341]),
   city('doha', 'Doha', [27332]),
+  city('kuwait-city', 'Kuwait-Stadt', [4579478], [[48, 29.2, 48.6, 29.6]]), // Capital Governorate, without Failaka and the smaller islands
   city('jerusalem', 'Jerusalem', [1381350]),
   city('tel-aviv', 'Tel Aviv', [1382494]),
   city('beirut', 'Beirut', [316552]),
@@ -152,6 +158,7 @@ export const cities: Entry[] = [
   city('kathmandu', 'Kathmandu', [12394677]),
   city('dhaka', 'Dhaka', [4773565]),
   city('colombo', 'Colombo', [16132]),
+  city('male', 'Malé', [6599336]),
   city('cairo', 'Kairo', [5466227]),
   city('alexandria', 'Alexandria', [3061846]),
   city('khartoum', 'Khartum', [3851428]),
@@ -163,7 +170,10 @@ export const cities: Entry[] = [
   city('tripoli', 'Tripolis', [5466235]),
   city('lagos', 'Lagos', [3718182]),
   city('accra', 'Accra', [12803764]),
+  city('abidjan', 'Abidjan', [3377895, 3377835, 3377820, 3363950, 3377741, 3308780, 3308306, 3377873, 3308305, 3377881]), // the ten communes, not the whole district
+  city('freetown', 'Freetown', [3242456]), // Western Area Urban
   city('dakar', 'Dakar', [12982139]),
+  city('nouakchott', 'Nouakchott', [3395130, 16510636, 16510635]), // the three Nouakchott regions
   city('bamako', 'Bamako', [2105525]),
   city('ouagadougou', 'Ouagadougou', [5675756]),
   city('niamey', 'Niamey', [3218804]),
@@ -178,11 +188,13 @@ export const cities: Entry[] = [
   city('kigali', 'Kigali', [1708283]),
   city('addis-ababa', 'Addis Abeba', [1707699]),
   city('mogadishu', 'Mogadischu', [1720053]),
+  city('djibouti-city', 'Dschibuti-Stadt', [3725245]),
   city('kinshasa', 'Kinshasa', [5646651]),
   city('luanda', 'Luanda', [11704226]), // the former municipality, not the province
   city('windhoek', 'Windhoek', [8650326]),
   city('gaborone', 'Gaborone', [17349208]),
   city('johannesburg', 'Johannesburg', [594508]),
+  city('durban', 'Durban', [610720]), // eThekwini
   city('pretoria', 'Pretoria', [594484]), // City of Tshwane
   city('harare', 'Harare', [13877660]),
   city('lusaka', 'Lusaka', [10663254]),
@@ -197,10 +209,12 @@ export const cities: Entry[] = [
   city('boston', 'Boston', [2315704]),
   city('philadelphia', 'Philadelphia', [188022]),
   city('miami', 'Miami', [1216769]),
+  city('atlanta', 'Atlanta', [119557]),
   city('las-vegas', 'Las Vegas', [170117]),
   city('denver', 'Denver', [1411339]),
   city('seattle', 'Seattle', [237385]),
   city('anchorage', 'Anchorage', [2605259]),
+  city('honolulu', 'Honolulu', [3861844], [[-179, 22.5, -159, 29]]), // the City and County, all of Oʻahu, without the Northwestern Hawaiian Islands
   city('houston', 'Houston', [2688911]),
   city('dallas', 'Dallas', [6571629]),
   city('new-orleans', 'New Orleans', [131885]),
@@ -208,6 +222,8 @@ export const cities: Entry[] = [
   city('montreal', 'Montreal', [8508277]), // the agglomeration: the whole island, with the towns that left the city
   city('quebec-city', 'Québec', [2319206]),
   city('vancouver', 'Vancouver', [1852574]),
+  city('calgary', 'Calgary', [3227127]),
+  city('nuuk', 'Nuuk', [16207523]),
   city('ottawa', 'Ottawa', [4136816]),
   city('mexico-city', 'Mexiko-Stadt', [1376330]),
   city('guadalajara', 'Guadalajara', [5605820]),
@@ -221,6 +237,7 @@ export const cities: Entry[] = [
   city('managua', 'Managua', [5835475]),
   city('san-jose', 'San José', [4069041]),
   city('havana', 'Havanna', [1854615]),
+  city('nassau', 'Nassau', [3776660]), // New Providence, the island the city covers
   city('kingston', 'Kingston', [319355], [[-76.85, 17.92, -76.72, 17.955]]), // with Saint Andrew (one municipality), without slivers of the Palisadoes spit
   city('port-au-prince', 'Port-au-Prince', [387039]),
   city('santo-domingo', 'Santo Domingo', [7407678]),
@@ -232,6 +249,7 @@ export const cities: Entry[] = [
   city('cartagena', 'Cartagena', [1343457], [[-76.3, 9.3, -75.62, 10.3]]), // without the Rosario and San Bernardo islands
   city('lima', 'Lima', [1944670]),
   city('cusco', 'Cusco', [1923702]),
+  city('iquitos', 'Iquitos', [1994100]),
   // Cercado and the eleven urban districts around it; the province covers 10,000 km²
   city('arequipa', 'Arequipa', [
     1887796, 1887795, 1887797, 1887798, 1887801, 1887802, 1887804, 1887805, 1887807, 1887812, 1887817, 1887821,
@@ -243,6 +261,7 @@ export const cities: Entry[] = [
   city('sao-paulo', 'São Paulo', [298285]),
   city('brasilia', 'Brasília', [421151]),
   city('recife', 'Recife', [303585]),
+  city('salvador', 'Salvador', [362362]),
   city('manaus', 'Manaus', [332493]),
   city('porto-alegre', 'Porto Alegre', [242397]),
   city('caracas', 'Caracas', [2444378]),
@@ -258,7 +277,11 @@ export const cities: Entry[] = [
   city('sydney', 'Sydney', [5750005]),
   city('melbourne', 'Melbourne', [4246124]),
   city('brisbane', 'Brisbane', [11677792]),
+  // the 30 local government areas of metropolitan Perth; the City of Perth alone is 16 km²
+  city('perth', 'Perth', [11689426, 11689280, 11689261, 11311129, 11689232, 11689373, 11343562, 11689175, 11343559, 11689397, 11346296, 11689370, 11689618, 11689431, 11689145, 11689377, 11343560, 11689676, 11343563, 11343561, 11343564, 11689408, 11689420, 11334981, 11689256, 11349414, 11689336, 11318562, 11689220, 11689642]),
   city('canberra', 'Canberra', [2354197]),
   city('auckland', 'Auckland', [2094141]),
   city('wellington', 'Wellington', [4266321]),
+  city('christchurch', 'Christchurch', [1640161]),
+  city('port-moresby', 'Port Moresby', [269423]), // National Capital District
 ]

@@ -169,10 +169,12 @@ async function osmArea(src: PlaceSource, osm: OsmAreas): Promise<Polys> {
   const land = drawnLandWithin(box)
   const onLand = intersect(outline, land)
   const sea = difference([[[[w - marginLng, s - marginLat], [e + marginLng, s - marginLat], [e + marginLng, n + marginLat], [w - marginLng, n + marginLat], [w - marginLng, s - marginLat]]]], land)
-  if (sea.length === 0 || intersect(fine(bufferPolys(onLand, REACH_KM)), sea).length === 0) return fitted.write(src.id, key, onLand)
+  // Excluded boxes apply again on land: a boundary drawn out to sea is one polygon until clipped.
+  const keep = (p: Polys) => excludeParts(p, src.exclude)
+  if (sea.length === 0 || intersect(fine(bufferPolys(onLand, REACH_KM)), sea).length === 0) return fitted.write(src.id, key, keep(onLand))
   // OSM's land, from its coastline: whatever of it isn't the place is someone else's.
   const osmLand = union(clipTo(box, await osmLandIndex()))
-  return fitted.write(src.id, key, dropPinholes(finalize(fitToCoast({ raw, outline, land, osmLand }))))
+  return fitted.write(src.id, key, keep(dropPinholes(finalize(fitToCoast({ raw, outline, land, osmLand })))))
 }
 
 /**
