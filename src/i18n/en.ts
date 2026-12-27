@@ -182,11 +182,6 @@ export const en: Strings = {
     description:
       'Go small and you might miss. Go big and someone braver wins. Circle places on a globe against your friends. Free geography game, no sign-up.',
     tagline: 'How small do you dare to circle?',
-    about: [
-      'A place is named: a country, a city, an island, a landscape, a body of water or a landmark. One after another, everyone draws a circle on the globe. The smallest circle that touches the place scores the point.',
-      'So how small do you dare to go? Draw tight and you might miss. Play it safe and someone braver takes the point.',
-      `${MIN_PLAYERS}–${MAX_PLAYERS} players on one device. Free, no sign-up, in the browser on phone, tablet or computer.`,
-    ],
     /** The share image's line under the tagline. */
     imageCaption: `Free geography game · ${MIN_PLAYERS}–${MAX_PLAYERS} players`,
     imageAlt: 'Four circles around Denmark on a globe, one of them a miss',

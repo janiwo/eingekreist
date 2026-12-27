@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import { de } from '../i18n/de'
 import { en } from '../i18n/en'
-import { DESCRIPTION_MAX_LENGTH, escapeHtml, headTags, renderIndexHtml, SITE_URL, staticAbout } from './html'
+import { DESCRIPTION_MAX_LENGTH, escapeHtml, headTags, noscriptNote, renderIndexHtml, SITE_URL } from './html'
 
 const INDEX = '<html><head><title>Eingekreist</title></head><body><div id="root"></div></body></html>'
 
@@ -39,29 +39,21 @@ describe('headTags', () => {
   })
 })
 
-describe('staticAbout', () => {
-  const about = staticAbout()
-
-  it('has the English text with the tagline, then a German section', () => {
-    expect(about).toContain(en.meta.tagline)
-    for (const p of en.meta.about) expect(about).toContain(escapeHtml(p))
-    const german = about.indexOf('<section lang="de">')
-    expect(german).toBeGreaterThan(about.indexOf(escapeHtml(en.meta.about[0])))
-    for (const p of de.meta.about) expect(about.slice(german)).toContain(escapeHtml(p))
-  })
-
-  it('leaves out a tagline the language has none of', () => {
-    expect(de.meta.tagline).toBeNull()
-    expect(about.match(/about__tagline/g)).toHaveLength(1)
+describe('noscriptNote', () => {
+  it('shows only without JavaScript, in English and German', () => {
+    const note = noscriptNote()
+    expect(note).toMatch(/^<noscript>.*<\/noscript>$/)
+    expect(note).toContain(escapeHtml(en.meta.noscript))
+    expect(note).toContain(`<span lang="de">${escapeHtml(de.meta.noscript)}</span>`)
   })
 })
 
 describe('renderIndexHtml', () => {
-  it('replaces the title and fills #root', () => {
+  it('replaces the title and puts nothing visible into #root', () => {
     const html = renderIndexHtml(INDEX)
     expect(html).not.toContain('<title>Eingekreist</title>')
     expect(html).toContain(`<title>${escapeHtml(en.meta.title)}</title>`)
-    expect(html).toContain('<div id="root"><main class="about">')
+    expect(html).toContain(`<div id="root">${noscriptNote()}</div>`)
   })
 
   it('fails loudly when index.html changed shape', () => {
