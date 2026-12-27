@@ -1,6 +1,6 @@
 # Eingekreist
 
-**Play it: https://janiwo.github.io/eingekreist/**
+**Play it: https://eingekreist.my-apps-playground.workers.dev/**
 
 Geography party game for 2–8 players on one device: whoever hits the named place with the smallest circle scores. Details in [SPEC.md](SPEC.md), work plan in [MILESTONES.md](MILESTONES.md). The app's UI is German and English; everything else is English.
 
