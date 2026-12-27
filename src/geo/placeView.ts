@@ -1,5 +1,7 @@
 import type { MultiLineString, MultiPolygon, Polygon, Position } from 'geojson'
+import type { LngLat } from '../game/types'
 import { polygonsOf } from './polygons'
+import { distanceKm, normalizeLng } from './sphere'
 
 /** An edge running along ±180°: where Natural Earth cuts areas at the antimeridian. */
 const onSeam = (a: Position, b: Position) => Math.abs(a[0]) === 180 && a[0] === b[0]
@@ -51,4 +53,24 @@ export function placeBounds(geometry: Polygon | MultiPolygon): Bounds {
   return eastShifted - westShifted < east - west
     ? [westShifted, south, eastShifted, north]
     : [west, south, east, north]
+}
+
+/**
+ * The middle of the place: the centre of its bounding box (across the antimeridian where the
+ * box runs across it). For a landmark, a circle around its point, that is the point itself.
+ */
+export function placeCenter(geometry: Polygon | MultiPolygon): LngLat {
+  const [west, south, east, north] = placeBounds(geometry)
+  return [normalizeLng((west + east) / 2), (south + north) / 2]
+}
+
+/** How far the place reaches from `center`: the distance to its farthest vertex, in km. */
+export function placeRadiusKm(geometry: Polygon | MultiPolygon, center: LngLat): number {
+  let radius = 0
+  for (const rings of polygonsOf(geometry)) {
+    for (const ring of rings) {
+      for (const [lng, lat] of ring) radius = Math.max(radius, distanceKm(center, [lng, lat]))
+    }
+  }
+  return radius
 }

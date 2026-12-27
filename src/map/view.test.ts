@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest'
-import { CIRCLE_MAX_ZOOM, circleCamera, zoomForRadius } from './view'
+import { distanceKm } from '../geo/sphere'
+import { CIRCLE_MAX_ZOOM, circleCamera, REVEAL_MIN_SPAN_KM, revealZoom, zoomForRadius } from './view'
 
 describe('zoomForRadius', () => {
   it('puts 1 km on 32 px at the equator around zoom 11.3', () => {
@@ -57,5 +58,40 @@ describe('circleCamera', () => {
   it('stays finite with no free space', () => {
     const camera = circleCamera([0, 90], 500, { top: 500, bottom: 500, left: 0, right: 0 }, 400, 400)
     expect(Number.isFinite(camera.zoom)).toBe(true)
+  })
+})
+
+describe('revealZoom', () => {
+  const paris: [number, number] = [2.2945, 48.8584]
+  const side = 400
+  const limit = zoomForRadius(REVEAL_MIN_SPAN_KM / 2, side / 2, paris[1])
+
+  it("keeps the place's own view without circles", () => {
+    expect(revealZoom(7, paris, [], side)).toBe(7)
+  })
+
+  it("never zooms in closer than the place's own view, however close the circles", () => {
+    expect(revealZoom(7, paris, [{ center: paris, radiusKm: 2 }], side)).toBe(7)
+  })
+
+  it('zooms out until the farthest circle fits around the place', () => {
+    const circle = { center: [3.5, 49.6] as [number, number], radiusKm: 180 }
+    const zoom = revealZoom(7, paris, [{ center: paris, radiusKm: 2 }, circle], side)
+    const reachKm = distanceKm(paris, circle.center) + circle.radiusKm
+    expect(zoom).toBeCloseTo(zoomForRadius(reachKm, side / 2, paris[1]), 6)
+    expect(zoom).toBeGreaterThan(limit)
+  })
+
+  it(`stops at ${REVEAL_MIN_SPAN_KM} km across for a small place`, () => {
+    expect(revealZoom(7, paris, [{ center: [-80, 38], radiusKm: 900 }], side)).toBeCloseTo(limit, 6)
+  })
+
+  it("shows up to 1.5 times a large place's own view", () => {
+    // A place whose own view is already wider than the minimum span.
+    const placeZoom = limit - 2
+    expect(revealZoom(placeZoom, paris, [{ center: [100, 0], radiusKm: 4000 }], side)).toBeCloseTo(
+      placeZoom - Math.log2(1.5),
+      6,
+    )
   })
 })

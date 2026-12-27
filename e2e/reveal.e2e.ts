@@ -1,5 +1,6 @@
 import { expect, test, type Page } from '@playwright/test'
-import { CIRCLES_LAYER_ID, PLACE_LAYER_ID } from '../src/map/RevealLayers'
+import { placeCenter } from '../src/geo/placeView'
+import { CIRCLES_LAYER_ID, MARKER_LAYER_ID, PLACE_LAYER_ID } from '../src/map/RevealLayers'
 import { wikipediaLink } from '../src/game/wikipedia'
 import { HIT, MISS, nameInput, openGlobe, places, playTurn, setUpGame, startTurn, stored } from './helpers'
 
@@ -121,6 +122,8 @@ test('flies to a player\'s circle and back to the place', async ({ page }) => {
   await expect(reveal(page)).toHaveAttribute('data-ready', 'true', { timeout: 15_000 })
   await expect(page.locator('header')).toContainText('Australien')
   const placeView = await settledCamera(page)
+  // Australia is large enough to see: no pin.
+  expect(await page.evaluate((id) => window.__eingekreist!.map.getLayer(id) !== undefined, MARKER_LAYER_ID)).toBe(false)
 
   // At the place, there is no way back to show.
   const target = reveal(page).getByRole('button', { name: /^Zum Ziel: / })
@@ -270,5 +273,55 @@ test('has no sight info for places other than landmarks', async ({ page }) => {
   await expect(reveal(page)).toBeVisible()
   await expect(page.getByTestId('prompt')).toContainText('Land')
   await expect(page.getByRole('button', { name: 'Was ist das?' })).toHaveCount(0)
+  expectNoErrors()
+})
+
+test('pins a landmark in the middle of the view, with every circle around it', async ({ page }) => {
+  test.setTimeout(60_000)
+  const { expectNoErrors } = await openGlobe(page)
+  for (const c of ['Länder', 'Städte', 'Inseln', 'Landschaften', 'Gewässer']) {
+    await page.getByRole('button', { name: c }).click()
+  }
+  await setUpGame(page, ['Anna', 'Ben'], { noTimer: true })
+  await playTurn(page, 'Anna', HIT)
+  // A wide miss next to the place: the view zooms out to show it.
+  const { placeId } = (await stored(page)).round
+  const center = placeCenter(places.find((p) => p.id === placeId)!.geometry)
+  const wide = { center: [center[0] + 2, center[1]] as [number, number], radiusKm: 100 }
+  await playTurn(page, 'Ben', wide)
+  await expect(reveal(page)).toHaveAttribute('data-ready', 'true', { timeout: 15_000 })
+  await settledCamera(page)
+
+  // The pin's needle tip sits on the place's centre, in the middle of the area above the card.
+  const { x, y, pinned, edge } = await page.evaluate(
+    ({ id, center, wide }) => {
+      const map = window.__eingekreist!.map
+      const { x, y } = map.project(center)
+      const pinned = map.queryRenderedFeatures([x, y - 20], { layers: [id] }).length > 0
+      // The wide circle's far edge is in view.
+      const far = map.project([
+        wide.center[0] + wide.radiusKm / (111.32 * Math.cos((wide.center[1] * Math.PI) / 180)),
+        wide.center[1],
+      ])
+      return { x, y, pinned, edge: far.x }
+    },
+    { id: MARKER_LAYER_ID, center, wide },
+  )
+  expect(pinned).toBe(true)
+  const card = (await reveal(page).boundingBox())!
+  const { width } = page.viewportSize()!
+  if (card.y > 200) {
+    // Card at the bottom: the place is centred horizontally, above the card.
+    expect(Math.abs(x - width / 2)).toBeLessThan(2)
+    expect(y).toBeLessThan(card.y)
+  } else {
+    expect(x).toBeLessThan(card.x)
+  }
+  expect(edge).toBeLessThan(card.y > 200 ? width : card.x)
+
+  // Gone with the reveal.
+  await page.getByRole('button', { name: 'Nächste Runde' }).click()
+  await expect(handover(page)).toBeVisible()
+  expect(await page.evaluate((id) => window.__eingekreist!.map.getLayer(id) !== undefined, MARKER_LAYER_ID)).toBe(false)
   expectNoErrors()
 })

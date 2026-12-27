@@ -39,10 +39,12 @@ Last updated: 2026-12-05
 5. **Reveal**, after all players have had their turn:
    - All circles appear at once in player colors.
    - The place's outline is shown, and the globe flies to the place.
+   - **Place view**: centred on the place, in the free area above the result card. It fits the place itself (zoom 7 at most, so it never zooms in closer) and zooms out further until every circle fits. It stops when the free area's shorter side spans 1000 km, or 1.5 times the place's own view, whichever is wider. Circles beyond that are cut off; their row still flies to them.
+   - **Pin**: while the place is smaller than 16 px across on screen, a red 📍-style pin marks it. The needle's tip sits on the place's centre (for a landmark, its point). The pin fades out as the place grows and is gone at 28 px, when the outline shows it. It is only shown in the reveal, and it can't be clicked.
    - Each player's radius in km is shown, plus the round winner.
    - Then the standings and "Next round".
    - Clicking a player's row in the results flies the globe to their circle, as large as fits above the card (zoom 14 at most, so even 1 km circles show clearly). Rows without a circle are not clickable. Nothing on the globe is highlighted or dimmed.
-   - Once the globe has left the place's view (a row was clicked, or the globe was moved by hand), a „📍 <place>“ button appears above the results. It flies back to the place's view and disappears. Its space is always reserved, so the card never shifts.
+   - Once the globe has left the place's view (a row was clicked, or the globe was moved by hand), a „📍 <place>“ button appears above the results. It flies back to the place's view (the same view as above) and disappears. Its space is always reserved, so the card never shifts.
    - These flights take as long as the zoom of the minimum-radius button (1 s) and interrupt any running flight.
    - A chevron button (▾) collapses the card into a slim bar, so the whole map shows. It is in the card's top right corner, or next to the „📍“ button on short landscape screens. The bar shows the winner line, the „📍 <place>“ button (when the globe has left the place's view), "Next round" and a ▴ button. Tapping anywhere on the bar except its buttons expands the card again. This works on every screen size, and every reveal starts expanded.
    - Collapsing and expanding never move the globe. Flights always keep clear of the expanded card, whether it is open or not, so they land on the same view either way.
