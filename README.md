@@ -2,7 +2,7 @@
 
 **Play it: https://janiwo.github.io/eingekreist/**
 
-Geography party game for 2–8 players on one device: whoever hits the named place with the smallest circle scores. Details in [SPEC.md](SPEC.md), work plan in [MILESTONES.md](MILESTONES.md). The app's UI is German and English; everything else is English.
+Geography party game for 2–8 players on one device: whoever hits the named place with the smallest circle scores. Details in [SPEC.md](SPEC.md), planned features as [GitHub issues](https://github.com/janiwo/eingekreist/issues?q=is%3Aissue%20type%3AFeature). The app's UI is German and English; everything else is English.
 
 ## Development
 
