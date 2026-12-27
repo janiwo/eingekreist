@@ -145,6 +145,7 @@ Last updated: 2026-12-05
 
 - Static web app **without a backend**: TypeScript, React (Vite), MapLibre GL JS in globe mode, Turf.js.
 - Hosting as a static site on GitHub Pages (https://janiwo.github.io/eingekreist/), deployed automatically from `main`.
+- **Search and link previews**: search engines see the page in English. `index.html` carries the English title and description, Open Graph and Twitter card tags with a share image, structured data (schema.org `WebApplication`) and a plain-text description of the game, English first with a German paragraph, which the app replaces as soon as it starts. All these texts live in the i18n files (`meta`), and every place that uses the tagline reads it from there; German has no tagline yet. The share image (`public/og-image.jpg`) shows a real round around Denmark. No sitemap and no Search Console for now.
 - **Analytics**: cookieless visitor statistics with GoatCounter (https://eingekreist.goatcounter.com/), on the live site only. Besides page views it counts two events, `game-started` and `game-finished`, without further details. Every game counts, even several in one visit. No consent banner and no privacy note yet; both may come later.
 - **Circle size**: true radius on the Earth's surface in km. The circle is rendered as a geodesic circle.
 - **Hit test**: a circle hits if and only if

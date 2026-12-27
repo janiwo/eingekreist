@@ -1,5 +1,7 @@
 # Eingekreist
 
+**Play it: https://janiwo.github.io/eingekreist/**
+
 Geography party game for 2–8 players on one device: whoever hits the named place with the smallest circle scores. Details in [SPEC.md](SPEC.md), work plan in [MILESTONES.md](MILESTONES.md). The app's UI is German and English; everything else is English.
 
 ## Development
@@ -15,6 +17,7 @@ npm run screenshot                      # → screenshots/desktop.png, mobile.pn
 npm run screenshot -- / arctic 0,80,2   # camera at lng,lat,zoom
 npm run screenshot -- --game / game     # game screen (seed 1), first turn started
 npm run screenshot -- --handover / ho   # game screen, handover before the first turn
+npm run build:og                        # rebuild the share image (link previews)
 npm run fetch:basemap                   # rebuild the base map from Natural Earth
 ```
 
