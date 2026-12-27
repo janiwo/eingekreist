@@ -1,6 +1,6 @@
 import { useEffect, useRef } from 'react'
 import { onlineGameEvent, trackEvent } from '../../analytics/goatcounter'
-import type { Place } from '../../game/types'
+import { MIN_PLAYERS, type Place } from '../../game/types'
 import { useI18n } from '../../i18n/context'
 import type { Map as MapLibreMap } from '../../map/maplibre'
 import type { Profile } from '../../online/session'
@@ -100,7 +100,7 @@ export function OnlineRoom({ code, profile, map, placesById, placesFailed, onRet
                 className="button button--primary"
                 title={t.end.playAgainHint}
                 autoFocus
-                disabled={view.members.length < 2}
+                disabled={view.members.length < MIN_PLAYERS}
                 onClick={() => send({ type: 'playAgain' })}
               >
                 {t.end.playAgain}
@@ -128,7 +128,6 @@ export function OnlineRoom({ code, profile, map, placesById, placesFailed, onRet
       <OnlineGameScreen
         key={game.round.number}
         view={view}
-        game={game}
         place={placesById.get(game.round.placeId)}
         placesFailed={placesFailed}
         onRetry={onRetry}

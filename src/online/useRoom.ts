@@ -1,12 +1,8 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
-import { roomSocketPath, type ClientMessage, type RoomError, type ServerMessage } from './protocol'
+import { CLOSE, isFinalClose, roomSocketPath, type ClientMessage, type RoomError, type ServerMessage } from './protocol'
 import type { RoomView } from './room'
 import { deviceToken, type Profile } from './session'
 
-/** Close codes of the room server (worker/room.ts) after which reconnecting is pointless. */
-const CLOSE_REMOVED = 4000
-const CLOSE_REPLACED = 4001
-const CLOSE_REFUSED = 4002
 /** Waits before reconnecting: quickly at first, then every few seconds. */
 const RETRY_MS = [500, 1000, 2000, 4000]
 
@@ -69,8 +65,8 @@ export function useRoom(code: string, profile: Profile): RoomConnection {
       ws.onclose = (e) => {
         if (socketRef.current === ws) socketRef.current = null
         setConnected(false)
-        if (e.code === CLOSE_REPLACED) setEnded('replaced')
-        if (stopped || e.code === CLOSE_REMOVED || e.code === CLOSE_REPLACED || e.code === CLOSE_REFUSED) return
+        if (e.code === CLOSE.replaced) setEnded('replaced')
+        if (stopped || isFinalClose(e.code)) return
         retry = setTimeout(connect, RETRY_MS[Math.min(attempt++, RETRY_MS.length - 1)])
       }
     }

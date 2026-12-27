@@ -1,6 +1,6 @@
 import { DurableObject } from 'cloudflare:workers'
 import { randomSeed } from '../src/game/rng'
-import { parseClientMessage, type ClientMessage, type ServerMessage } from '../src/online/protocol'
+import { CLOSE, parseClientMessage, type ClientMessage, type RoomError, type ServerMessage } from '../src/online/protocol'
 import { createRoom, join, nextTick, reduceRoom, roomView, type RoomAction, type RoomContext, type RoomState } from '../src/online/room'
 import { placeData } from './places'
 
@@ -14,11 +14,6 @@ interface Attachment {
   memberId: string | null
 }
 
-/** Close codes (4000–4999 are free for applications). The client stops reconnecting on these. */
-export const CLOSE_REMOVED = 4000
-export const CLOSE_REPLACED = 4001
-export const CLOSE_REFUSED = 4002
-
 const send = (ws: WebSocket, msg: ServerMessage) => {
   try {
     ws.send(JSON.stringify(msg))
@@ -27,6 +22,11 @@ const send = (ws: WebSocket, msg: ServerMessage) => {
   }
 }
 const attachment = (ws: WebSocket) => (ws.deserializeAttachment() as Attachment | null) ?? { memberId: null }
+/** Tells the device why it can't be in the room and closes the connection for good. */
+const refuse = (ws: WebSocket, error: RoomError) => {
+  send(ws, { type: 'error', error })
+  ws.close(CLOSE.refused, error)
+}
 
 function toAction(msg: Exclude<ClientMessage, { type: 'join' }>, memberId: string, now: number): RoomAction {
   switch (msg.type) {
@@ -58,6 +58,8 @@ function toAction(msg: Exclude<ClientMessage, { type: 'join' }>, memberId: strin
  */
 export class Room extends DurableObject<Env> {
   private state: RoomState | null = null
+  /** The alarm as last set by this instance; `undefined` until then (e.g. after hibernation). */
+  private alarmAt: number | null | undefined
 
   constructor(ctx: DurableObjectState, env: Env) {
     super(ctx, env)
@@ -76,7 +78,8 @@ export class Room extends DurableObject<Env> {
     if (this.state) return false
     this.state = createRoom(code)
     await this.ctx.storage.put('room', this.state)
-    await this.ctx.storage.setAlarm(Date.now() + UNUSED_ROOM_MS)
+    this.alarmAt = Date.now() + UNUSED_ROOM_MS
+    await this.ctx.storage.setAlarm(this.alarmAt)
     return true
   }
 
@@ -85,10 +88,7 @@ export class Room extends DurableObject<Env> {
     const { 0: client, 1: server } = new WebSocketPair()
     this.ctx.acceptWebSocket(server)
     server.serializeAttachment({ memberId: null } satisfies Attachment)
-    if (!this.state) {
-      send(server, { type: 'error', error: 'notFound' })
-      server.close(CLOSE_REFUSED, 'not found')
-    }
+    if (!this.state) refuse(server, 'notFound')
     return new Response(null, { status: 101, webSocket: client })
   }
 
@@ -96,26 +96,18 @@ export class Room extends DurableObject<Env> {
     if (typeof data !== 'string' || data.length > MAX_MESSAGE_LENGTH) return
     const msg = parseClientMessage(data)
     if (!msg) return
-    if (!this.state) {
-      send(ws, { type: 'error', error: 'notFound' })
-      ws.close(CLOSE_REFUSED, 'not found')
-      return
-    }
+    if (!this.state) return refuse(ws, 'notFound')
     const { memberId } = attachment(ws)
     const now = Date.now()
     if (msg.type === 'join') {
       if (memberId) return
       const joined = join(this.state, { ...msg, now })
-      if ('error' in joined) {
-        send(ws, { type: 'error', error: joined.error })
-        ws.close(CLOSE_REFUSED, joined.error)
-        return
-      }
+      if ('error' in joined) return refuse(ws, joined.error)
       // One connection per member: a reload or second tab takes over.
       for (const other of this.ctx.getWebSockets()) {
         if (other !== ws && attachment(other).memberId === joined.memberId) {
           other.serializeAttachment({ memberId: null } satisfies Attachment)
-          other.close(CLOSE_REPLACED, 'replaced')
+          other.close(CLOSE.replaced, 'replaced')
         }
       }
       ws.serializeAttachment({ memberId: joined.memberId } satisfies Attachment)
@@ -123,7 +115,8 @@ export class Room extends DurableObject<Env> {
       return
     }
     if (!memberId) return
-    await this.commit(reduceRoom(this.state, toAction(msg, memberId, now), this.rules))
+    // A draft changes only the drafter's own view: only they hear back.
+    await this.commit(reduceRoom(this.state, toAction(msg, memberId, now), this.rules), msg.type === 'draft' ? memberId : undefined)
   }
 
   async webSocketClose(ws: WebSocket) {
@@ -146,39 +139,53 @@ export class Room extends DurableObject<Env> {
   async alarm() {
     if (!this.state) return
     if (this.state.members.length === 0) return this.delete()
+    this.alarmAt = null // it has fired
     await this.commit(reduceRoom(this.state, { type: 'tick', now: Date.now() }, this.rules))
   }
 
-  /** Stores the new state, tells removed members, schedules the next tick and sends everyone their view. */
-  private async commit(next: RoomState) {
+  /**
+   * Stores the new state, schedules the next tick, tells removed members and sends everyone (or
+   * only `onlyTo`) their view. Nothing happens if the rules left the state unchanged.
+   */
+  private async commit(next: RoomState, onlyTo?: string) {
     const prev = this.state
-    const sockets = this.ctx.getWebSockets()
-    for (const ws of sockets) {
-      const { memberId } = attachment(ws)
-      if (memberId && !next.members.some((m) => m.id === memberId)) {
-        ws.serializeAttachment({ memberId: null } satisfies Attachment)
-        send(ws, { type: 'removed' })
-        ws.close(CLOSE_REMOVED, 'removed')
-      }
+    if (next === prev) return
+    if (next.members.length === 0 && prev && prev.members.length > 0) {
+      for (const ws of this.ctx.getWebSockets()) if (attachment(ws).memberId) this.closeRemoved(ws)
+      return this.delete()
     }
-    if (next.members.length === 0 && prev && prev.members.length > 0) return this.delete()
 
     this.state = next
     await this.ctx.storage.put('room', next)
     const tick = nextTick(next)
-    if (tick !== null) await this.ctx.storage.setAlarm(tick)
-    else if (next.members.length > 0) await this.ctx.storage.deleteAlarm()
+    // An empty room keeps the alarm that deletes it when nobody joins.
+    if (tick !== this.alarmAt && (tick !== null || next.members.length > 0)) {
+      this.alarmAt = tick
+      if (tick !== null) await this.ctx.storage.setAlarm(tick)
+      else await this.ctx.storage.deleteAlarm()
+    }
 
     const now = Date.now()
+    const members = new Set(next.members.map((m) => m.id))
     for (const ws of this.ctx.getWebSockets()) {
       const { memberId } = attachment(ws)
-      if (memberId) send(ws, { type: 'state', view: roomView(next, memberId), now })
+      if (!memberId) continue
+      if (!members.has(memberId)) this.closeRemoved(ws)
+      else if (!onlyTo || memberId === onlyTo) send(ws, { type: 'state', view: roomView(next, memberId), now })
     }
+  }
+
+  /** Tells a removed member's connection and closes it for good. */
+  private closeRemoved(ws: WebSocket) {
+    ws.serializeAttachment({ memberId: null } satisfies Attachment)
+    send(ws, { type: 'removed' })
+    ws.close(CLOSE.removed, 'removed')
   }
 
   /** The room is empty: it is gone for good, and its code free again. */
   private async delete() {
     this.state = null
+    this.alarmAt = null
     await this.ctx.storage.deleteAlarm()
     await this.ctx.storage.deleteAll()
   }

@@ -16,11 +16,10 @@ const GAP = 16
 /** Never let the padding squeeze the place below this many pixels. */
 const MIN_VIEW = 80
 
-/** Online: everyone taps „Ready“ before the next round starts (spec §1.1). */
-export interface ReadyCheck {
-  readyIds: string[]
-  /** Whether this device's player takes part in the check (not if out in sudden death). */
-  canReady: boolean
+/** The button that moves on, if the caller words it differently (online: „Ready“, spec §1.1). */
+export interface NextButton {
+  label: string
+  disabled: boolean
 }
 
 interface RevealProps {
@@ -34,10 +33,10 @@ interface RevealProps {
   headerRef: RefObject<HTMLElement | null>
   /** „Next round“, or online „Ready“. */
   onNext: () => void
-  /** Online: „Next round“ becomes „Ready“, and ✓ marks who is. */
-  readyCheck?: ReadyCheck
-  /** This device's player online, whose ✓ counts as „I'm ready“. */
-  me?: string
+  /** Replaces „Next round“ / „To the results“. */
+  next?: NextButton
+  /** Online: who has tapped „Ready“, marked with ✓. */
+  readyIds?: string[]
 }
 
 /** Turn result in words: the radius, or why there is no circle. */
@@ -47,7 +46,7 @@ function circleText(turn: Turn | undefined, t: Strings): string {
 }
 
 /** After every turn: all circles and the place on the globe, plus the round's result and the standings. */
-export function Reveal({ players, round, targetScore, result, place, map, headerRef, onNext, readyCheck, me }: RevealProps) {
+export function Reveal({ players, round, targetScore, result, place, map, headerRef, onNext, next, readyIds }: RevealProps) {
   const { t, locale } = useI18n()
   const placeName = place.name[locale]
   const cardRef = useRef<HTMLElement>(null)
@@ -146,17 +145,8 @@ export function Reveal({ players, round, targetScore, result, place, map, header
   const suddenDeath = !result.gameOver && isSuddenDeath(players, targetScore)
   const top = leaders(players)
   const winnerText = winners.length > 0 ? t.reveal.winners(winners.map((p) => p.name)) : t.reveal.noWinner
-  const meReady = readyCheck !== undefined && me !== undefined && readyCheck.readyIds.includes(me)
-  const nextText = readyCheck
-    ? !readyCheck.canReady
-      ? t.online.watching
-      : meReady
-        ? t.online.waitingForOthers
-        : t.online.ready
-    : result.gameOver
-      ? t.reveal.toResults
-      : t.reveal.nextRound
-  const nextDisabled = readyCheck !== undefined && (!readyCheck.canReady || meReady)
+  const nextText = next?.label ?? (result.gameOver ? t.reveal.toResults : t.reveal.nextRound)
+  const nextDisabled = next?.disabled ?? false
   const targetButton = (extraClass: string) => (
     <button
       type="button"
@@ -243,7 +233,7 @@ export function Reveal({ players, round, targetScore, result, place, map, header
                       ) : (
                         <span className="player-tag">{player.name}</span>
                       )}
-                      {readyCheck?.readyIds.includes(player.id) && (
+                      {readyIds?.includes(player.id) && (
                         <span className="ready-mark" role="img" aria-label={t.online.isReady} title={t.online.isReady}>
                           ✓
                         </span>

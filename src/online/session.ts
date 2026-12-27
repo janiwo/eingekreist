@@ -1,4 +1,4 @@
-import { PLAYER_COLORS } from '../game/state'
+import { isPlayerColor, PLAYER_COLORS } from '../game/state'
 import { normalizeCode } from './code'
 
 /**
@@ -51,7 +51,7 @@ export interface Profile {
 export function loadProfile(store = local()): Profile {
   try {
     const p = JSON.parse(read(PROFILE_KEY, store) ?? 'null') as Partial<Profile> | null
-    const color = (PLAYER_COLORS as readonly string[]).includes(p?.color ?? '') ? p!.color! : PLAYER_COLORS[4]
+    const color = p?.color && isPlayerColor(p.color) ? p.color : PLAYER_COLORS[4]
     return { name: typeof p?.name === 'string' ? p.name : '', color }
   } catch {
     return { name: '', color: PLAYER_COLORS[4] }

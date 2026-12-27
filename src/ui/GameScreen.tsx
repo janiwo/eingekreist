@@ -34,14 +34,7 @@ export function GameScreen({ state, place, placesFailed, onRetry, map, dispatch,
   const player = playerOnTurn(state)
   const headerRef = useRef<HTMLElement>(null)
   const playing = player !== null && round.turnStartedAt !== null
-  const loadError = !place && placesFailed && (
-    <span className="load-error" role="alert">
-      {t.game.loadError}{' '}
-      <button type="button" className="link-button" onClick={onRetry}>
-        {t.game.retry}
-      </button>
-    </span>
-  )
+  const loadError = !place && placesFailed && <LoadError onRetry={onRetry} />
 
   let body: ReactNode
   if (!player) {
@@ -293,12 +286,11 @@ interface TurnControlsProps {
 /** One player's turn: the circle editor on the globe, the radius, the timer and „Submit“. */
 export function TurnControls({ map, circle, color, deadline, onChange, onTimeUp, onSubmit }: TurnControlsProps) {
   const { t } = useI18n()
-  const setCircle = onChange
 
   // Shrinks the circle to the minimum radius and zooms in (never out) until its handles separate.
   const shrinkToMin = () => {
     if (!circle) return
-    setCircle({ ...circle, radiusKm: MIN_RADIUS_KM })
+    onChange({ ...circle, radiusKm: MIN_RADIUS_KM })
     if (!map) return
     const zoom = Math.min(map.getMaxZoom(), zoomForRadius(MIN_RADIUS_KM, MIN_RADIUS_HANDLE_GAP_PX, circle.center[1]))
     // flyTo, not easeTo: easeTo blends center and zoom linearly, so most of the visible panning
@@ -317,15 +309,15 @@ export function TurnControls({ map, circle, color, deadline, onChange, onTimeUp,
 
   useEffect(() => {
     if (!import.meta.env.DEV || !window.__eingekreist) return
-    window.__eingekreist.setCircle = setCircle
+    window.__eingekreist.setCircle = onChange
     return () => {
       if (window.__eingekreist) delete window.__eingekreist.setCircle
     }
-  }, [map, setCircle])
+  }, [map, onChange])
 
   return (
     <>
-      {map && <CircleEditor map={map} circle={circle} onChange={setCircle} color={color} />}
+      {map && <CircleEditor map={map} circle={circle} onChange={onChange} color={color} />}
 
       <footer className="turn-bar">
         <div className="radius-row">
@@ -388,7 +380,21 @@ function TargetIcon() {
 }
 
 /** Every player has had a turn; the round is being scored (the prompt shows a load error, if any). */
-function Evaluating() {
+/** The place data didn't load; with a retry. */
+export function LoadError({ onRetry }: { onRetry: () => void }) {
+  const { t } = useI18n()
+  return (
+    <span className="load-error" role="alert">
+      {t.game.loadError}{' '}
+      <button type="button" className="link-button" onClick={onRetry}>
+        {t.game.retry}
+      </button>
+    </span>
+  )
+}
+
+/** While the round's place is still loading. */
+export function Evaluating() {
   const { t } = useI18n()
   return (
     <div className="screen screen--opaque">

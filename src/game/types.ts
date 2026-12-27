@@ -77,3 +77,5 @@ export const MIN_RADIUS_KM = 1
 export const MAX_RADIUS_KM = 4000
 export const MIN_PLAYERS = 2
 export const MAX_PLAYERS = 8
+/** Longest player name. */
+export const MAX_NAME_LENGTH = 20

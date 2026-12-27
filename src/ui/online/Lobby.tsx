@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
-import { MIN_PLAYERS } from '../../game/types'
+import { withSettings } from '../../game/state'
+import { MIN_PLAYERS, type Settings } from '../../game/types'
 import { useI18n } from '../../i18n/context'
 import type { ClientMessage } from '../../online/protocol'
 import type { RoomView } from '../../online/room'
@@ -21,8 +22,8 @@ export function Lobby({ view, send, onLeave }: LobbyProps) {
   const { t } = useI18n()
   const isHost = view.you === view.hostId
   const host = view.members.find((m) => m.id === view.hostId)
-  const me = view.members.find((m) => m.id === view.you)
   const [pickColor, setPickColor] = useState(false)
+  const settings = useHostSettings(view.settings, isHost, send)
   const canStart = view.members.length >= MIN_PLAYERS
 
   return (
@@ -64,10 +65,10 @@ export function Lobby({ view, send, onLeave }: LobbyProps) {
                     {mine && <span className="badge">{t.online.you}</span>}
                   </span>
                   {!m.connected && <span className="hint">{t.online.offline}</span>}
-                  {mine && pickColor && me && (
+                  {mine && pickColor && (
                     <Swatches
                       label={t.online.chooseColor}
-                      value={me.color}
+                      value={m.color}
                       taken={view.members.map((o) => o.color)}
                       onPick={(color) => {
                         send({ type: 'setColor', color })
@@ -82,9 +83,9 @@ export function Lobby({ view, send, onLeave }: LobbyProps) {
         </section>
 
         <SettingsFields
-          settings={view.settings}
+          settings={settings.shown}
           readOnly={!isHost}
-          onChange={(settings) => send({ type: 'updateSettings', settings })}
+          onChange={settings.change}
           onToggleCategory={(category) => send({ type: 'toggleCategory', category })}
         />
 
@@ -209,4 +210,30 @@ function QrIcon() {
       <path d="M14 14h3v3h-3zM18 18h3v3h-3z" />
     </svg>
   )
+}
+
+type SettingChanges = Partial<Omit<Settings, 'categories'>>
+
+/**
+ * The host's settings as shown: the host's own changes count right away, until the room confirms
+ * them. Otherwise quick clicks (e.g. „Fewer“ twice) would each start from the last confirmed value
+ * and one of them would be lost.
+ */
+function useHostSettings(confirmed: Settings, isHost: boolean, send: (msg: ClientMessage) => void) {
+  const [pending, setPending] = useState<SettingChanges>({})
+  const [seen, setSeen] = useState({ confirmed, isHost })
+  if (seen.confirmed !== confirmed || seen.isHost !== isHost) {
+    // A new state from the room: drop what it has confirmed (or everything, if no longer host).
+    setSeen({ confirmed, isHost })
+    const open = Object.entries(pending).filter(([key, value]) => isHost && confirmed[key as keyof SettingChanges] !== value)
+    setPending(Object.fromEntries(open) as SettingChanges)
+  }
+  const shown = withSettings(confirmed, pending)
+  const change = (changes: SettingChanges) => {
+    const next = withSettings(shown, changes)
+    const changed = Object.fromEntries(Object.keys(changes).map((key) => [key, next[key as keyof SettingChanges]])) as SettingChanges
+    setPending((p) => ({ ...p, ...changed }))
+    send({ type: 'updateSettings', settings: changed })
+  }
+  return { shown, change }
 }

@@ -27,6 +27,8 @@ export const PLAYER_COLORS = [
   '#212121',
 ] as const
 
+export const isPlayerColor = (color: string): boolean => (PLAYER_COLORS as readonly string[]).includes(color)
+
 export const MIN_TARGET_SCORE = 1
 export const MAX_TARGET_SCORE = 99
 
@@ -229,7 +231,7 @@ function reduceSetup(state: SetupState, action: GameAction, defaultName: Default
 
     case 'setPlayerColor': {
       const me = state.players.find((p) => p.id === action.id)
-      if (!me || !(PLAYER_COLORS as readonly string[]).includes(action.color)) return state
+      if (!me || !isPlayerColor(action.color)) return state
       // Colors stay unique: whoever had the color gets the old one.
       return {
         ...state,

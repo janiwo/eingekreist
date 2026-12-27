@@ -66,7 +66,11 @@ export const HIT = 'hit'
  * (a unit test in hitTest.test.ts checks this for every place).
  */
 export async function hitCircle(page: Page): Promise<Circle> {
-  const { placeId } = (await stored(page)).round
+  return hitCircleFor((await stored(page)).round.placeId)
+}
+
+/** A 100 km circle on the first point of the place's outline: it hits the place. */
+export function hitCircleFor(placeId: string): Circle {
   const place = places.find((p) => p.id === placeId)
   if (!place) throw new Error(`unknown place ${placeId}`)
   const [[[[lng, lat]]]] = polygonsOf(place.geometry)

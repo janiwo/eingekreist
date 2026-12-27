@@ -44,9 +44,8 @@ export default function App() {
   const { t } = useI18n()
   const [state, dispatch] = useReducer(gameReducer, undefined, initialState)
   // Online: the room this device is in (kept across reloads), and what it joins with.
-  const linkCode = LINK_CODE
   const [roomCode, setRoomCode] = useState(loadRoomCode)
-  const [mode, setMode] = useState<PlayMode>(() => (linkCode || roomCode ? 'online' : 'local'))
+  const [mode, setMode] = useState<PlayMode>(() => (LINK_CODE || roomCode ? 'online' : 'local'))
   const [profile, setProfile] = useState(loadProfile)
   const [onlineNotice, setOnlineNotice] = useState<string | null>(null)
   const [onlineBorders, setOnlineBorders] = useState(true)
@@ -154,7 +153,7 @@ export default function App() {
           <OnlineStart
             profile={profile}
             onProfileChange={changeProfile}
-            initialCode={linkCode}
+            initialCode={LINK_CODE}
             notice={onlineNotice}
             onEnter={enterRoom}
           />

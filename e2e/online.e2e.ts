@@ -1,8 +1,7 @@
 import { expect, test, type Browser, type Page, type TestInfo } from '@playwright/test'
 import type { Circle } from '../src/game/types'
-import { polygonsOf } from '../src/geo/polygons'
 import type { RoomView } from '../src/online/room'
-import { MISS, openGlobe, places, readout } from './helpers'
+import { hitCircleFor, MISS, openGlobe, readout } from './helpers'
 
 /**
  * Online play: every test runs two devices (browser contexts) against the room server, which the
@@ -21,10 +20,7 @@ const room = (page: Page) => page.evaluate(() => window.__eingekreist!.room as R
 /** A 100 km circle on the current place's outline: it hits. */
 async function hitCircle(page: Page): Promise<Circle> {
   await expect(page.locator('[data-testid="prompt"][data-ready="true"]')).toBeVisible()
-  const { placeId } = (await room(page)).game!.round
-  const place = places.find((p) => p.id === placeId)!
-  const [[[[lng, lat]]]] = polygonsOf(place.geometry)
-  return { center: [lng, lat], radiusKm: 100 }
+  return hitCircleFor((await room(page)).game!.round.placeId)
 }
 
 async function submit(page: Page, circle: Circle) {

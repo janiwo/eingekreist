@@ -5,8 +5,8 @@ import { gameWinner } from '../game/scoring'
 import {
   defaultPlayerName,
   firstFreeColor,
+  isPlayerColor,
   nextPlayerIds,
-  PLAYER_COLORS,
   scoreTurns,
   validCircle,
   withCategoryToggled,
@@ -16,6 +16,7 @@ import {
 } from '../game/state'
 import {
   DEFAULT_SETTINGS,
+  MAX_NAME_LENGTH,
   MAX_PLAYERS,
   MIN_PLAYERS,
   type Category,
@@ -34,8 +35,6 @@ import {
 export const REMOVE_AFTER_MS = 60_000
 /** A host offline this long hands the role to the next member. */
 export const HOST_HANDOVER_MS = 30_000
-/** Longest name a member can choose; the same as in the hotseat setup. */
-export const MAX_NAME_LENGTH = 20
 
 export interface Member {
   /** Public ID, shown to everyone: `p1`, `p2` … in join order. */
@@ -149,7 +148,7 @@ export function join(state: RoomState, action: Extract<RoomAction, { type: 'join
   if (state.members.length >= MAX_PLAYERS) return { error: 'full' }
   const name = memberName(action.name, state.members)
   if (state.members.some((m) => m.name.toLowerCase() === name.toLowerCase())) return { error: 'nameTaken' }
-  const colorFree = (PLAYER_COLORS as readonly string[]).includes(action.color) && !state.members.some((m) => m.color === action.color)
+  const colorFree = isPlayerColor(action.color) && !state.members.some((m) => m.color === action.color)
   const member: Member = {
     id: `p${state.nextMemberNumber}`,
     token: action.token,
@@ -317,6 +316,8 @@ export function reduceRoom(state: RoomState, action: RoomAction, ctx: RoomContex
   const isHost = member.id === state.hostId
   const game = state.game
   const round = game?.round
+  /** Whether the member may still place a circle this round. */
+  const drawing = state.phase === 'playing' && !!round && !round.result && round.playerIds.includes(member.id) && !round.submitted[member.id]
 
   switch (action.type) {
     case 'disconnect': {
@@ -329,7 +330,7 @@ export function reduceRoom(state: RoomState, action: RoomAction, ctx: RoomContex
       return removeMember(state, member.id, ctx, action.now)
 
     case 'setColor': {
-      if (state.phase !== 'lobby' || !(PLAYER_COLORS as readonly string[]).includes(action.color)) return state
+      if (state.phase !== 'lobby' || !isPlayerColor(action.color)) return state
       if (state.members.some((m) => m.color === action.color)) return state
       return { ...state, members: state.members.map((m) => (m === member ? { ...m, color: action.color } : m)) }
     }
@@ -349,18 +350,14 @@ export function reduceRoom(state: RoomState, action: RoomAction, ctx: RoomContex
       return startGame(state, ctx, action.now)
 
     case 'draft': {
-      if (state.phase !== 'playing' || !game || !round || round.result) return state
-      if (!round.playerIds.includes(member.id) || round.submitted[member.id]) return state
       const circle = validCircle(action.circle)
-      if (!circle) return state
+      if (!drawing || !game || !round || !circle) return state
       return { ...state, game: { ...game, round: { ...round, drafts: { ...round.drafts, [member.id]: circle } } } }
     }
 
     case 'submit': {
-      if (state.phase !== 'playing' || !game || !round || round.result) return state
-      if (!round.playerIds.includes(member.id) || round.submitted[member.id]) return state
       const circle = validCircle(action.circle)
-      if (!circle) return state
+      if (!drawing || !game || !round || !circle) return state
       const next = { ...state, game: { ...game, round: { ...round, submitted: { ...round.submitted, [member.id]: circle } } } }
       return scoreIfDone(next, ctx, action.now)
     }

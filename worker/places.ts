@@ -1,12 +1,9 @@
-import type { MultiPolygon, Polygon } from 'geojson'
 import placeFile from '../src/data/places.json'
 import { decodePlaces, type PlaceFile } from '../src/data/placeCodec'
-import { poolOf, type PlacePool } from '../src/game/draw'
+import { poolOf } from '../src/game/draw'
+import type { RoomContext } from '../src/online/room'
 
-interface PlaceData {
-  pool: PlacePool
-  geometry: (placeId: string) => Polygon | MultiPolygon | undefined
-}
+type PlaceData = Omit<RoomContext, 'seed'>
 
 let data: PlaceData | undefined
 

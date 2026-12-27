@@ -2,7 +2,7 @@ import { useId, useState, type FormEvent } from 'react'
 import { useI18n } from '../../i18n/context'
 import { CODE_LENGTH, normalizeCode } from '../../online/code'
 import { API_ROOMS } from '../../online/protocol'
-import { MAX_NAME_LENGTH } from '../../online/room'
+import { MAX_NAME_LENGTH } from '../../game/types'
 import type { Profile } from '../../online/session'
 import { Swatches } from '../Swatches'
 

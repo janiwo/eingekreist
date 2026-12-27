@@ -1,6 +1,6 @@
 import { Fragment, useState, type Dispatch, type ReactNode } from 'react'
 import { defaultPlayerName, playerName, setupProblems, type GameAction, type SetupState } from '../game/state'
-import { MAX_PLAYERS, MIN_PLAYERS } from '../game/types'
+import { MAX_NAME_LENGTH, MAX_PLAYERS, MIN_PLAYERS } from '../game/types'
 import { useI18n } from '../i18n/context'
 import { dataSources } from '../map/dataSources'
 import { HowToPlay } from './HowToPlay'
@@ -120,7 +120,7 @@ function LocalSetup({ state, dispatch, onStart }: Pick<SetupScreenProps, 'state'
                   aria-label={t.setup.playerName(i + 1)}
                   value={p.name}
                   placeholder={defaultPlayerName(i + 1)}
-                  maxLength={20}
+                  maxLength={MAX_NAME_LENGTH}
                   autoComplete="off"
                   onChange={(e) => dispatch({ type: 'renamePlayer', id: p.id, name: e.target.value })}
                 />

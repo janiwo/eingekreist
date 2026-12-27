@@ -4,7 +4,7 @@ import { useI18n } from '../../i18n/context'
 import type { Map as MapLibreMap } from '../../map/maplibre'
 import type { ClientMessage } from '../../online/protocol'
 import type { RoomView, RoundView } from '../../online/room'
-import { ConfirmButton, Prompt, TurnControls } from '../GameScreen'
+import { ConfirmButton, Evaluating, LoadError, Prompt, TurnControls } from '../GameScreen'
 import { HowToPlay } from '../HowToPlay'
 import { Reveal } from '../Reveal'
 import { TurnTimer } from '../TurnTimer'
@@ -13,8 +13,8 @@ import { TurnTimer } from '../TurnTimer'
 const DRAFT_INTERVAL_MS = 300
 
 interface OnlineGameScreenProps {
+  /** A view with a game. */
   view: RoomView
-  game: NonNullable<RoomView['game']>
   place: Place | undefined
   placesFailed: boolean
   onRetry: () => void
@@ -26,9 +26,9 @@ interface OnlineGameScreenProps {
 }
 
 /** One round of an online game: everyone draws at once, then the reveal and the ready check. */
-export function OnlineGameScreen({ view, game, place, placesFailed, onRetry, map, clockOffset, send, onLeave }: OnlineGameScreenProps) {
+export function OnlineGameScreen({ view, place, placesFailed, onRetry, map, clockOffset, send, onLeave }: OnlineGameScreenProps) {
   const { t } = useI18n()
-  const { round, players } = game
+  const { round, players } = view.game!
   const me = view.you
   const headerRef = useRef<HTMLElement>(null)
   // Shown as submitted right away; the room's confirmation follows.
@@ -36,17 +36,16 @@ export function OnlineGameScreen({ view, game, place, placesFailed, onRetry, map
   const submitted = submittedHere || round.submittedIds.includes(me)
   const drawing = !round.result && round.playerIds.includes(me) && !submitted
   const deadline = round.deadline === null ? null : round.deadline - clockOffset
-  const loadError = !place && placesFailed && (
-    <span className="load-error" role="alert">
-      {t.game.loadError}{' '}
-      <button type="button" className="link-button" onClick={onRetry}>
-        {t.game.retry}
-      </button>
-    </span>
-  )
+  const loadError = !place && placesFailed && <LoadError onRetry={onRetry} />
 
   let body: ReactNode
   if (round.result) {
+    const canReady = round.readyRequired.includes(me)
+    const ready = round.readyIds.includes(me)
+    const next = {
+      label: !canReady ? t.online.watching : ready ? t.online.waitingForOthers : t.online.ready,
+      disabled: !canReady || ready,
+    }
     body = place ? (
       <Reveal
         players={players}
@@ -57,15 +56,11 @@ export function OnlineGameScreen({ view, game, place, placesFailed, onRetry, map
         map={map}
         headerRef={headerRef}
         onNext={() => send({ type: 'ready' })}
-        readyCheck={{ readyIds: round.readyIds, canReady: round.readyRequired.includes(me) }}
-        me={me}
+        next={next}
+        readyIds={round.readyIds}
       />
     ) : (
-      <div className="screen screen--opaque">
-        <p className="hint" data-ready="false">
-          {t.reveal.evaluating}
-        </p>
-      </div>
+      <Evaluating />
     )
   } else if (drawing) {
     body = (

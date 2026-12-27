@@ -32,6 +32,12 @@ export type ServerMessage =
   /** The member left or was removed for being offline too long; the connection closes. */
   | { type: 'removed' }
 
+/** Close codes of the room's WebSocket (4000–4999 are free for applications). After these the device stays out. */
+export const CLOSE = { removed: 4000, replaced: 4001, refused: 4002 } as const
+const FINAL_CLOSE_CODES: readonly number[] = Object.values(CLOSE)
+/** Whether reconnecting after this close code is pointless. */
+export const isFinalClose = (code: number) => FINAL_CLOSE_CODES.includes(code)
+
 export const API_ROOMS = '/api/rooms'
 export const roomSocketPath = (code: string) => `${API_ROOMS}/${code}/ws`
 
