@@ -9,30 +9,40 @@ import { HowToPlay } from '../HowToPlay'
 import { Reveal } from '../Reveal'
 import { TurnTimer } from '../TurnTimer'
 
-/** Placed circles go to the room at most this often while the player drags. */
-const DRAFT_INTERVAL_MS = 300
+/**
+ * A placed circle goes to the room once it has stayed put this long (and when time runs out): it
+ * is stored with the room, and every drag step would be a write.
+ */
+const DRAFT_SETTLE_MS = 500
 
 interface OnlineGameScreenProps {
   /** A view with a game. */
   view: RoomView
+  connected: boolean
   place: Place | undefined
   placesFailed: boolean
   onRetry: () => void
   map: MapLibreMap | null
   /** Server clock minus this device's clock (ms). */
   clockOffset: number
-  send: (msg: ClientMessage) => void
+  send: (msg: ClientMessage) => boolean
   onLeave: () => void
 }
 
 /** One round of an online game: everyone draws at once, then the reveal and the ready check. */
-export function OnlineGameScreen({ view, place, placesFailed, onRetry, map, clockOffset, send, onLeave }: OnlineGameScreenProps) {
+export function OnlineGameScreen({ view, connected, place, placesFailed, onRetry, map, clockOffset, send, onLeave }: OnlineGameScreenProps) {
   const { t } = useI18n()
   const { round, players } = view.game!
   const me = view.you
   const headerRef = useRef<HTMLElement>(null)
-  // Shown as submitted right away; the room's confirmation follows.
+  // Shown as submitted right away; the room's confirmation follows. After a reconnect only the
+  // room's word counts: the circle may have been lost on the way.
   const [submittedHere, setSubmittedHere] = useState(false)
+  const [wasConnected, setWasConnected] = useState(connected)
+  if (connected !== wasConnected) {
+    setWasConnected(connected)
+    if (connected) setSubmittedHere(false)
+  }
   const submitted = submittedHere || round.submittedIds.includes(me)
   const drawing = !round.result && round.playerIds.includes(me) && !submitted
   const deadline = round.deadline === null ? null : round.deadline - clockOffset
@@ -110,7 +120,7 @@ interface OnlineTurnProps {
   color: string
   map: MapLibreMap | null
   deadline: number | null
-  send: (msg: ClientMessage) => void
+  send: (msg: ClientMessage) => boolean
   onSubmitted: () => void
 }
 
@@ -136,7 +146,8 @@ function OnlineTurn({ round, color, map, deadline, send, onSubmitted }: OnlineTu
     (c: Circle) => {
       setCircle(c)
       pending.current = c
-      timer.current ??= setTimeout(flush, DRAFT_INTERVAL_MS)
+      clearTimeout(timer.current)
+      timer.current = setTimeout(flush, DRAFT_SETTLE_MS)
     },
     [flush],
   )
@@ -150,10 +161,9 @@ function OnlineTurn({ round, color, map, deadline, send, onSubmitted }: OnlineTu
       onChange={onChange}
       onTimeUp={flush}
       onSubmit={() => {
-        if (!circle) return
+        if (!circle || !send({ type: 'submit', circle })) return
         pending.current = null
         clearTimeout(timer.current)
-        send({ type: 'submit', circle })
         onSubmitted()
       }}
     />

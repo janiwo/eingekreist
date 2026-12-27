@@ -18,7 +18,8 @@ export interface RoomConnection {
   ended: RoomEnd | null
   /** Server clock minus this device's clock, in ms: turns the server's deadlines into local time. */
   clockOffset: number
-  send: (msg: ClientMessage) => void
+  /** Sends to the room; `false` if the connection is down and the message was dropped. */
+  send: (msg: ClientMessage) => boolean
 }
 
 /**
@@ -46,6 +47,8 @@ export function useRoom(code: string, profile: Profile): RoomConnection {
       const scheme = location.protocol === 'https:' ? 'wss' : 'ws'
       const ws = new WebSocket(`${scheme}://${location.host}${roomSocketPath(code)}`)
       socketRef.current = ws
+      // Every message took a while, so each sample underestimates the offset: the largest is closest.
+      let offset = -Infinity
       ws.onopen = () => {
         attempt = 0
         const { name, color } = profileRef.current
@@ -55,7 +58,8 @@ export function useRoom(code: string, profile: Profile): RoomConnection {
         const msg = JSON.parse(e.data) as ServerMessage
         if (msg.type === 'state') {
           setView(msg.view)
-          setClockOffset(msg.now - Date.now())
+          offset = Math.max(offset, msg.now - Date.now())
+          setClockOffset(offset)
           setConnected(true)
         } else {
           stopped = true
@@ -82,7 +86,9 @@ export function useRoom(code: string, profile: Profile): RoomConnection {
 
   const send = useCallback((msg: ClientMessage) => {
     const ws = socketRef.current
-    if (ws?.readyState === WebSocket.OPEN) ws.send(JSON.stringify(msg))
+    if (ws?.readyState !== WebSocket.OPEN) return false
+    ws.send(JSON.stringify(msg))
+    return true
   }, [])
 
   return { view, connected, ended, clockOffset, send }

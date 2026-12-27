@@ -13,17 +13,19 @@ import { QrCode } from './QrCode'
 
 interface LobbyProps {
   view: RoomView
-  send: (msg: ClientMessage) => void
+  /** Whether the connection is up; a reconnect brings the room's state as it is. */
+  connected: boolean
+  send: (msg: ClientMessage) => boolean
   onLeave: () => void
 }
 
 /** Before the game: the room code to invite others, who has joined, and the host's settings. */
-export function Lobby({ view, send, onLeave }: LobbyProps) {
+export function Lobby({ view, connected, send, onLeave }: LobbyProps) {
   const { t } = useI18n()
   const isHost = view.you === view.hostId
   const host = view.members.find((m) => m.id === view.hostId)
   const [pickColor, setPickColor] = useState(false)
-  const settings = useHostSettings(view.settings, isHost, send)
+  const settings = useHostSettings(view.settings, isHost && connected, send)
   const canStart = view.members.length >= MIN_PLAYERS
 
   return (
@@ -219,11 +221,12 @@ type SettingChanges = Partial<Omit<Settings, 'categories'>>
  * them. Otherwise quick clicks (e.g. „Fewer“ twice) would each start from the last confirmed value
  * and one of them would be lost.
  */
-function useHostSettings(confirmed: Settings, isHost: boolean, send: (msg: ClientMessage) => void) {
+function useHostSettings(confirmed: Settings, isHost: boolean, send: (msg: ClientMessage) => boolean) {
   const [pending, setPending] = useState<SettingChanges>({})
   const [seen, setSeen] = useState({ confirmed, isHost })
   if (seen.confirmed !== confirmed || seen.isHost !== isHost) {
-    // A new state from the room: drop what it has confirmed (or everything, if no longer host).
+    // A new state from the room: drop what it has confirmed (or everything, if no longer host or
+    // offline: whatever was on its way may be lost, and a reconnect brings the room's values).
     setSeen({ confirmed, isHost })
     const open = Object.entries(pending).filter(([key, value]) => isHost && confirmed[key as keyof SettingChanges] !== value)
     setPending(Object.fromEntries(open) as SettingChanges)
@@ -232,8 +235,7 @@ function useHostSettings(confirmed: Settings, isHost: boolean, send: (msg: Clien
   const change = (changes: SettingChanges) => {
     const next = withSettings(shown, changes)
     const changed = Object.fromEntries(Object.keys(changes).map((key) => [key, next[key as keyof SettingChanges]])) as SettingChanges
-    setPending((p) => ({ ...p, ...changed }))
-    send({ type: 'updateSettings', settings: changed })
+    if (send({ type: 'updateSettings', settings: changed })) setPending((p) => ({ ...p, ...changed }))
   }
   return { shown, change }
 }

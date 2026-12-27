@@ -80,7 +80,7 @@ export function OnlineRoom({ code, profile, map, placesById, placesFailed, onRet
   if (view.phase === 'lobby') {
     return (
       <>
-        <Lobby view={view} send={send} onLeave={leave} />
+        <Lobby view={view} connected={connected} send={send} onLeave={leave} />
         {banner}
       </>
     )
@@ -128,6 +128,7 @@ export function OnlineRoom({ code, profile, map, placesById, placesFailed, onRet
       <OnlineGameScreen
         key={game.round.number}
         view={view}
+        connected={connected}
         place={placesById.get(game.round.placeId)}
         placesFailed={placesFailed}
         onRetry={onRetry}

@@ -33,6 +33,11 @@ import {
 
 /** A member offline this long is removed from the room for good. */
 export const REMOVE_AFTER_MS = 60_000
+/**
+ * The room scores this long after the deadline: a device's timer ends a little after the room's
+ * (the message with the room's clock took a while), and its last circle is still on its way.
+ */
+export const DEADLINE_GRACE_MS = 1000
 /** A host offline this long hands the role to the next member. */
 export const HOST_HANDOVER_MS = 30_000
 
@@ -197,7 +202,7 @@ function scoreIfDone(state: RoomState, ctx: RoomContext, now: number): RoomState
   const game = state.game
   if (state.phase !== 'playing' || !game || game.round.result) return state
   const { round } = game
-  const timeUp = round.deadline !== null && now >= round.deadline
+  const timeUp = round.deadline !== null && now >= round.deadline + DEADLINE_GRACE_MS
   if (!timeUp && !round.playerIds.every((id) => round.submitted[id])) return state
   const geometry = ctx.geometry(round.placeId)
   if (!geometry) return state
@@ -261,6 +266,11 @@ function removeMember(state: RoomState, memberId: string, ctx: RoomContext, now:
   if (state.phase === 'playing' && game) {
     const { round } = game
     const players = game.players.filter((p) => p.id !== memberId)
+    // Without the leaver, someone may now lead alone at the target: then the reveal ends the game.
+    const result =
+      round.result && !round.result.gameOver && gameWinner(players, state.settings.targetScore) !== null
+        ? { ...round.result, gameOver: true }
+        : round.result
     next = {
       ...next,
       game: {
@@ -272,6 +282,7 @@ function removeMember(state: RoomState, memberId: string, ctx: RoomContext, now:
           drafts: omit(round.drafts, memberId),
           submitted: omit(round.submitted, memberId),
           readyIds: round.readyIds.filter((id) => id !== memberId),
+          result,
         },
       },
     }
@@ -388,7 +399,7 @@ export function nextTick(state: RoomState): number | null {
     if (m.id === state.hostId && state.members.some((o) => o.connected)) times.push(m.offlineSince + HOST_HANDOVER_MS)
   }
   const round = state.game?.round
-  if (state.phase === 'playing' && round && !round.result && round.deadline !== null) times.push(round.deadline)
+  if (state.phase === 'playing' && round && !round.result && round.deadline !== null) times.push(round.deadline + DEADLINE_GRACE_MS)
   return times.length > 0 ? Math.min(...times) : null
 }
 

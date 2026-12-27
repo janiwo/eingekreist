@@ -7,6 +7,12 @@
 import { mkdirSync, writeFileSync } from 'node:fs'
 import { SITE_URL } from '../src/meta/site.ts'
 
+// The redirect is served from GitHub Pages: pointing it there would reload it forever.
+if (new URL(SITE_URL).hostname.endsWith('github.io')) {
+  console.error(`✗ SITE_URL (${SITE_URL}) is still the GitHub Pages address; set it to the Cloudflare address first.`)
+  process.exit(1)
+}
+
 const url = JSON.stringify(SITE_URL)
 const html = `<!doctype html>
 <html lang="en">

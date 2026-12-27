@@ -3,6 +3,7 @@ import { describe, expect, it } from 'vitest'
 import type { Circle } from '../game/types'
 import {
   createRoom,
+  DEADLINE_GRACE_MS,
   HOST_HANDOVER_MS,
   join,
   nextTick,
@@ -130,10 +131,12 @@ describe('a round', () => {
 
   it('submits placed circles when time runs out; without one the turn counts as not submitted', () => {
     let s = started(60)
-    s = run(s, { type: 'draft', memberId: 'p1', circle: hitOf(s) }, submit('p2', MISS))
-    expect(nextTick(s)).toBe(T0 + 60_000)
-    expect(run(s, { type: 'tick', now: T0 + 59_999 }).game!.round.result).toBeNull()
-    s = run(s, { type: 'tick', now: T0 + 60_000 })
+    s = run(s, { type: 'draft', memberId: 'p1', circle: MISS }, submit('p2', MISS))
+    const scoredAt = T0 + 60_000 + DEADLINE_GRACE_MS
+    expect(nextTick(s)).toBe(scoredAt)
+    expect(run(s, { type: 'tick', now: scoredAt - 1 }).game!.round.result).toBeNull()
+    // A circle still on its way when the device's timer ran out counts.
+    s = run(s, { type: 'draft', memberId: 'p1', circle: hitOf(s) }, { type: 'tick', now: scoredAt })
     expect(s.game!.round.result!.turns.map((t) => t.outcome)).toEqual(['submitted', 'submitted', 'timedOut'])
     expect(s.game!.round.result!.winnerIds).toEqual(['p1'])
   })
@@ -202,6 +205,17 @@ describe('connections', () => {
     s = run(s, submit('p1', hitOf(s)), submit('p2', MISS), { type: 'disconnect', memberId: 'p3', now: T0 })
     s = run(s, { type: 'tick', now: T0 + REMOVE_AFTER_MS })
     expect(s.game!.round.result!.winnerIds).toEqual(['p1'])
+  })
+
+  it('ends the game at the reveal when a leaver in sudden death leaves one leader', () => {
+    // Target 1: Anna and Ben tie on top, Cleo is out. Ben leaves at the reveal: Anna has won.
+    let s = run(lobby(), { type: 'updateSettings', memberId: 'p1', settings: { targetScore: 1, turnSeconds: null } }, { type: 'start', memberId: 'p1', now: T0 })
+    s = run(s, submit('p1', hitOf(s)), submit('p2', hitOf(s)), submit('p3', MISS))
+    s = run(s, { type: 'leave', memberId: 'p2', now: T0 })
+    expect(s.game!.round.result!.gameOver).toBe(true)
+    expect(readyRequired(s)).toEqual(['p1', 'p3'])
+    s = run(s, ready('p1'), ready('p3'))
+    expect(s.phase).toBe('finished')
   })
 
   it('ends the game when fewer than two players are left', () => {

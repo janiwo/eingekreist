@@ -140,7 +140,14 @@ export class Room extends DurableObject<Env> {
     if (!this.state) return
     if (this.state.members.length === 0) return this.delete()
     this.alarmAt = null // it has fired
-    await this.commit(reduceRoom(this.state, { type: 'tick', now: Date.now() }, this.rules))
+    const prev = this.state
+    await this.commit(reduceRoom(prev, { type: 'tick', now: Date.now() }, this.rules))
+    // Nothing changed (commit did nothing): still keep the clock running, without firing in a loop.
+    const tick = this.state === prev ? nextTick(prev) : null
+    if (tick !== null) {
+      this.alarmAt = Math.max(tick, Date.now() + 1000)
+      await this.ctx.storage.setAlarm(this.alarmAt)
+    }
   }
 
   /**

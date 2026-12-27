@@ -112,7 +112,8 @@ export default function App() {
   }
   const exitRoom = useCallback(
     (reason: RoomEnd | null) => {
-      saveRoomCode(null)
+      // Replaced: the seat lives on in another tab, which a reload should return to.
+      if (reason !== 'replaced') saveRoomCode(null)
       setRoomCode(null)
       setMode('online')
       setOnlineNotice(reason && t.online.errors[reason])
