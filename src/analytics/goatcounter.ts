@@ -1,4 +1,5 @@
 import type { GameState } from '../game/state'
+import { SITE_URL } from '../meta/site'
 import type { RoomView } from '../online/room'
 
 /**
@@ -9,7 +10,7 @@ import type { RoomView } from '../online/room'
 const ENDPOINT = 'https://eingekreist.goatcounter.com/count'
 const SCRIPT_URL = 'https://gc.zgo.at/count.js'
 /** Only the live site counts: never dev, e2e tests, screenshots or `npm run preview`. */
-const LIVE_HOST = 'janiwo.github.io'
+const LIVE_HOST = new URL(SITE_URL).hostname
 
 interface GoatCounter {
   count(vars: { path: string; title?: string; event?: boolean; no_session?: boolean }): void

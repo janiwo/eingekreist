@@ -1,5 +1,6 @@
-# Checks every PR; on main it also deploys the build to GitHub Pages.
-name: Build and deploy
+# Checks every PR. On main it also publishes the old GitHub Pages address, which now only
+# redirects to the app on Cloudflare (cloudflare.yml deploys the app itself).
+name: Check and redirect
 
 on:
   push:
@@ -27,12 +28,14 @@ jobs:
       - run: npm test
       - run: npm run lint
       - run: npm run build
+      - run: node scripts/build-redirect.ts
+        if: github.ref == 'refs/heads/main'
       - uses: actions/configure-pages@v6
         if: github.ref == 'refs/heads/main'
       - uses: actions/upload-pages-artifact@v5
         if: github.ref == 'refs/heads/main'
         with:
-          path: dist
+          path: redirect
 
   deploy:
     if: github.ref == 'refs/heads/main'

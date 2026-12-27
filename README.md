@@ -8,7 +8,7 @@ Geography party game for 2–8 players on one device: whoever hits the named pla
 
 ```sh
 npm install
-npm run dev      # dev server
+npm run dev      # dev server, with the room server for online play
 npm test         # unit tests (Vitest)
 npm run lint     # oxlint
 npm run build    # typecheck + production build to dist/
@@ -17,23 +17,31 @@ npm run screenshot                      # → screenshots/desktop.png, mobile.pn
 npm run screenshot -- / arctic 0,80,2   # camera at lng,lat,zoom
 npm run screenshot -- --game / game     # game screen (seed 1), first turn started
 npm run screenshot -- --handover / ho   # game screen, handover before the first turn
+npm run screenshot -- --online=lobby / lobby  # online: lobby as host (also start, guest, waiting, reveal, end)
 npm run build:og                        # rebuild the share image (link previews)
 npm run fetch:basemap                   # rebuild the base map from Natural Earth
 ```
 
 One-time setup for browser tests and screenshots: `npx playwright install chromium`.
 
-Browser tests and screenshots run in headless Chromium with software WebGL (SwiftShader). In the dev server, the MapLibre instance is available to tests as `window.__eingekreist.map`.
+Browser tests and screenshots run in headless Chromium with software WebGL (SwiftShader). In the dev server, the MapLibre instance is available to tests as `window.__eingekreist.map`, and online the room as `window.__eingekreist.room`.
+
+Online play needs the room server ([worker/](worker/), a Cloudflare Worker with Durable Objects). The Cloudflare Vite plugin runs it inside `npm run dev` and `vite preview`, so no separate process is needed; its local state lives in `.wrangler/`.
 
 ## Deployment
 
-Live at https://janiwo.github.io/eingekreist/. The workflow [.github/workflows/pages.yml](.github/workflows/pages.yml) runs unit tests, lint and build on every PR; on `main` it also deploys `dist/` to GitHub Pages. Production builds use the base path `/eingekreist/` (see [vite.config.ts](vite.config.ts)); `npm run preview` serves the build the same way at http://localhost:4173/eingekreist/. The Node version for CI is pinned in `.node-version`.
+The app and the room server run on Cloudflare Workers ([wrangler.jsonc](wrangler.jsonc)); the address is in [src/meta/site.ts](src/meta/site.ts). [.github/workflows/cloudflare.yml](.github/workflows/cloudflare.yml) runs unit tests, lint and build and then `wrangler deploy`, on every push to `main` (and to the online feature branch while it is open). It needs the repository secrets `CLOUDFLARE_API_TOKEN` (template "Edit Cloudflare Workers") and `CLOUDFLARE_ACCOUNT_ID`. `npm run deploy` does the same from a machine logged in with `npx wrangler login`.
+
+[.github/workflows/pages.yml](.github/workflows/pages.yml) runs the checks on every PR; on `main` it publishes the old GitHub Pages address, which only redirects to the app (`npm run build:redirect`). The Node version for CI is pinned in `.node-version`.
 
 ## Structure
 
 ```
 src/
   game/types.ts     data model (place, player, circle, settings)
+  game/state.ts     hotseat game: the state machine (reducer)
+  online/room.ts    online room: the state machine the room server runs, and each device's view
+  online/useRoom.ts a device's WebSocket connection to its room
   geo/hitTest.ts    hit test: geodesic distance from circle center to outline
   map/Globe.tsx     MapLibre globe (land, sea, toggleable country borders)
   map/baseData.ts   base map (land, borders) from src/data/basemap/
@@ -43,6 +51,7 @@ src/
   i18n/context.ts   useI18n(): current language and its strings
   ui/categoryTheme.ts category icons and colors
   data/basemap/     Natural Earth 1:10m as compact GeoJSON
+worker/             room server: Worker (creates rooms) and one Durable Object per room
 e2e/                Playwright tests (*.e2e.ts)
 scripts/            screenshot.ts, fetch-basemap.ts
 ```

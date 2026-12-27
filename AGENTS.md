@@ -48,6 +48,7 @@ npm run build
 
 - **Geometry**: GeoJSON `[lng, lat]` throughout. Distances in km on the sphere. Hit test lives in `src/geo/hitTest.ts`.
 - **MapLibre**: import from `src/map/maplibre.ts`, never from `maplibre-gl` directly, because of the worker setup. In dev, the map is exposed as `window.__eingekreist.map` for tests.
+- **Online rooms**: the rules live in `src/online/room.ts` as a pure state machine with unit tests; the Durable Object (`worker/room.ts`) only feeds it messages and the clock, stores the state and sends each member `roomView()`. Never put a secret (tokens, other players' circles before the reveal) into a view. Messages from devices are untrusted: parse them with `parseClientMessage`.
 - **Generated data**: don't edit it by hand. Change the script that generates it and re-run that.
   - `src/data/basemap/`: `npm run fetch:basemap`
   - place data: its build script (see M2)
