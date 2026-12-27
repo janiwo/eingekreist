@@ -52,6 +52,7 @@ npm run build
   - `src/data/basemap/`: `npm run fetch:basemap`
   - place data: its build script (see M2)
   - app icons in `public/` (favicon, apple-touch-icon, manifest icons): `npm run build:icons`
+  - share image `public/og-image.jpg` (link previews): `npm run build:og`. Re-run it after changing the tagline, the icon or the map style.
 - **External data sources**: Natural Earth (public domain) and OpenStreetMap (ODbL, attribution required in the UI). Respect the usage policies (rate limits, generic User-Agent without personal data).
 - **Randomness**: game logic must accept an injectable RNG/seed, so tests are deterministic.
 - **Dependencies**: keep them few. Prefer individual `@turf/*` packages over the full `@turf/turf`.

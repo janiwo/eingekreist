@@ -15,7 +15,8 @@
     "fetch:basemap": "node scripts/fetch-basemap.ts",
     "build:places": "node scripts/places/build.ts",
     "validate:places": "node scripts/places/validate.ts",
-    "check:wiki": "node scripts/places/check-wiki.ts"
+    "check:wiki": "node scripts/places/check-wiki.ts",
+    "build:og": "node scripts/build-og.ts"
   },
   "dependencies": {
     "@turf/boolean-point-in-polygon": "^7.4.0",

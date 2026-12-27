@@ -1,4 +1,4 @@
-import { MAX_RADIUS_KM, MIN_RADIUS_KM, type Category } from '../game/types'
+import { MAX_PLAYERS, MAX_RADIUS_KM, MIN_PLAYERS, MIN_RADIUS_KM, type Category } from '../game/types'
 import type { Locale } from './locale'
 
 const kmFormat = new Intl.NumberFormat('de-DE', { maximumFractionDigits: 1 })
@@ -195,6 +195,27 @@ export const de = {
     notFound: 'Kein Ort gefunden',
     count: (n: number) => `${n} Orte`,
     vertices: (n: number) => `${n} Punkte`,
+  },
+  /**
+   * How the page presents itself to search engines, link previews and browsers without JavaScript
+   * (src/meta/html.ts writes it into index.html; the share image takes the tagline). English is
+   * the language search engines see; German adds the short paragraph of the page's plain text.
+   */
+  meta: {
+    title: 'Eingekreist – das Geografiespiel, bei dem der kleinste Kreis gewinnt',
+    description:
+      'Zu klein, und du triffst nicht. Zu groß, und jemand Mutigeres gewinnt. Kreise Orte auf dem Globus ein, gegen deine Freunde. Kostenlos, ohne Anmeldung.',
+    /** None in German yet: the page's German paragraph starts without one. */
+    tagline: null as string | null,
+    about: [
+      'Ein Ort wird genannt: ein Land, eine Stadt, eine Insel, eine Landschaft, ein Gewässer oder eine Sehenswürdigkeit. Alle ziehen nacheinander einen Kreis auf dem Globus. Der kleinste Kreis, der den Ort berührt, holt den Punkt.',
+      'Wer zu knapp zieht, verfehlt ihn – wer auf Nummer sicher geht, wird überboten.',
+      `${MIN_PLAYERS}–${MAX_PLAYERS} Spieler an einem Gerät. Kostenlos, ohne Anmeldung, im Browser auf Handy, Tablet und Computer.`,
+    ],
+    /** The share image's line under the tagline (the image is English for now). */
+    imageCaption: `Kostenloses Geografiespiel · ${MIN_PLAYERS}–${MAX_PLAYERS} Spieler`,
+    imageAlt: 'Vier Kreise um Dänemark auf dem Globus, einer verfehlt',
+    noscript: 'Eingekreist braucht JavaScript.',
   },
   categories: {
     country: { label: 'Land', plural: 'Länder' },

@@ -3,9 +3,13 @@ import { STRINGS } from './context'
 import { de } from './de'
 import { en } from './en'
 
-/** Every key path of a string table; functions and arrays count as leaves. */
+/**
+ * Every key path of a string table; functions and arrays count as leaves. `null` counts as a string:
+ * a text a language doesn't have yet (the German tagline).
+ */
 function shape(value: unknown, path = ''): string[] {
-  if (typeof value !== 'object' || value === null || Array.isArray(value)) {
+  if (value === null) return [`${path}:string`]
+  if (typeof value !== 'object' || Array.isArray(value)) {
     return [`${path}:${typeof value === 'function' ? `fn${value.length}` : Array.isArray(value) ? `array${value.length}` : typeof value}`]
   }
   return Object.entries(value).flatMap(([k, v]) => shape(v, path ? `${path}.${k}` : k))
