@@ -1,11 +1,11 @@
 /**
  * What search engines, link previews and browsers without JavaScript see of the page: the head tags
- * and a plain-text description inside #root, which React replaces as soon as the app starts.
- * vite.config.ts applies it to index.html; the texts live in the i18n files (`meta`).
+ * and, without JavaScript, a short note inside #root. Nothing visible goes into #root otherwise, so
+ * the page doesn't flash text before the start screen. vite.config.ts applies it to index.html; the
+ * texts live in the i18n files (`meta`).
  */
 import { de } from '../i18n/de'
 import { en } from '../i18n/en'
-import { LANGUAGE_NAMES } from '../i18n/locale'
 
 /** Where the production build is served (vite.config.ts `base`). Link previews need absolute URLs. */
 export const SITE_URL = 'https://janiwo.github.io/eingekreist/'
@@ -65,40 +65,20 @@ export function headTags(): string {
   ].join('\n    ')
 }
 
-const paragraphs = (texts: readonly string[]) => texts.map((t) => `<p>${escapeHtml(t)}</p>`).join('')
-
-/** The plain-text description: English first, then German, and a note for browsers without JavaScript. */
-export function staticAbout(): string {
-  const tagline = (t: string | null) => (t ? `<p class="about__tagline">${escapeHtml(t)}</p>` : '')
-  return [
-    '<main class="about">',
-    `<h1>${escapeHtml(en.appName)}</h1>`,
-    tagline(en.meta.tagline),
-    paragraphs(en.meta.about),
-    `<section lang="de"><h2>${escapeHtml(LANGUAGE_NAMES.de.name)}</h2>${tagline(de.meta.tagline)}${paragraphs(de.meta.about)}</section>`,
-    `<noscript><p class="about__noscript">${escapeHtml(en.meta.noscript)} · <span lang="de">${escapeHtml(de.meta.noscript)}</span></p></noscript>`,
-    '</main>',
-  ].join('')
+/** The note for browsers without JavaScript, in English and German. */
+export function noscriptNote(): string {
+  return `<noscript><p class="noscript">${escapeHtml(en.meta.noscript)} · <span lang="de">${escapeHtml(de.meta.noscript)}</span></p></noscript>`
 }
 
-/**
- * Styles for the plain-text description, shown until the app starts or without JavaScript, and the
- * app's background, which otherwise only comes with the app's CSS.
- */
-const ABOUT_CSS = [
+/** The app's background, which otherwise only comes with the app's CSS, and the noscript note's style. */
+const PAGE_CSS = [
   'html{background:#0b1020}',
-  '.about{box-sizing:border-box;width:calc(100% - 32px);max-width:480px;margin:40px auto;padding:28px;border:1px solid #232a40;border-radius:16px;background:#10172b;color:#d5d9e3;font:16px/1.5 system-ui,sans-serif}',
-  '.about h1{margin:0 0 4px;text-align:center;color:#f2efe8}',
-  '.about h2{margin:22px 0 6px;font-size:13px;letter-spacing:.1em;text-transform:uppercase;color:#9aa3b8}',
-  '.about p{margin:0 0 10px}',
-  '.about .about__tagline{text-align:center;color:#f2b544;margin-bottom:16px}',
-  '.about section{border-top:1px solid #232a40;margin-top:20px;padding-top:4px}',
-  '.about .about__noscript{margin-top:16px;color:#f2b544;font-size:14px}',
+  '.noscript{margin:40px 16px;text-align:center;color:#f2b544;font:16px/1.5 system-ui,sans-serif}',
 ].join('')
 
 /**
- * index.html with the head tags in place of its `<title>`, and the plain-text description in its
- * empty #root. Throws if either is missing, so a changed index.html can't silently lose them.
+ * index.html with the head tags in place of its `<title>`, and the noscript note in its empty
+ * #root. Throws if either is missing, so a changed index.html can't silently lose them.
  */
 export function renderIndexHtml(html: string): string {
   const title = /<title>[^<]*<\/title>/
@@ -106,6 +86,6 @@ export function renderIndexHtml(html: string): string {
   if (!title.test(html)) throw new Error('index.html: no <title> to replace')
   if (!html.includes(root)) throw new Error(`index.html: no empty ${root}`)
   return html
-    .replace(title, () => `${headTags()}\n    <style>${ABOUT_CSS}</style>`)
-    .replace(root, () => `<div id="root">${staticAbout()}</div>`)
+    .replace(title, () => `${headTags()}\n    <style>${PAGE_CSS}</style>`)
+    .replace(root, () => `<div id="root">${noscriptNote()}</div>`)
 }
