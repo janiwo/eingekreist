@@ -120,7 +120,7 @@ export const en: Strings = {
     code: 'Room code',
     codePlaceholder: 'CODE',
     join: 'Join',
-    joinHint: 'The host gives you the code. A shared link fills it in for you.',
+    joinHint: 'The host gives you the code. A shared link or QR code takes you straight into the room.',
     invalidCode: (length: number) => `A room code has ${length} characters.`,
     errors: {
       notFound: "This room doesn't exist (any more).",

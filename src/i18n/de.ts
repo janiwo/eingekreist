@@ -130,7 +130,7 @@ export const de = {
     code: 'Raumcode',
     codePlaceholder: 'CODE',
     join: 'Beitreten',
-    joinHint: 'Den Code bekommst du vom Host. Ein geteilter Link füllt ihn automatisch aus.',
+    joinHint: 'Den Code bekommst du vom Host. Über einen geteilten Link oder QR-Code kommst du direkt in den Raum.',
     invalidCode: (length: number) => `Ein Raumcode hat ${length} Zeichen.`,
     /** Why this device isn't (or is no longer) in the room. */
     errors: {
