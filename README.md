@@ -30,7 +30,7 @@ Online play needs the room server ([worker/](worker/), a Cloudflare Worker with 
 
 ## Deployment
 
-The app and the room server run on Cloudflare Workers ([wrangler.jsonc](wrangler.jsonc)); the address is in [src/meta/site.ts](src/meta/site.ts). [.github/workflows/cloudflare.yml](.github/workflows/cloudflare.yml) runs unit tests, lint and build and then `wrangler deploy`, on every push to `main` (and to the online feature branch while it is open). It needs the repository secrets `CLOUDFLARE_API_TOKEN` (template "Edit Cloudflare Workers") and `CLOUDFLARE_ACCOUNT_ID`. `npm run deploy` does the same from a machine logged in with `npx wrangler login`.
+The app and the room server run on Cloudflare Workers ([wrangler.jsonc](wrangler.jsonc)); the address is in [src/meta/site.ts](src/meta/site.ts). Cloudflare's Git integration (Workers Builds) builds and deploys every push to the production branch set in the Cloudflare dashboard (`main`; the online feature branch while it is open): `npm run build`, then `npx wrangler deploy`. `npm run deploy` does the same from a machine logged in with `npx wrangler login`.
 
 [.github/workflows/pages.yml](.github/workflows/pages.yml) runs the checks on every PR; on `main` it publishes the old GitHub Pages address, which only redirects to the app (`npm run build:redirect`). The Node version for CI is pinned in `.node-version`.
 

@@ -1,5 +1,5 @@
 # Checks every PR. On main it also publishes the old GitHub Pages address, which now only
-# redirects to the app on Cloudflare (cloudflare.yml deploys the app itself).
+# redirects to the app on Cloudflare (Cloudflare's Git integration deploys the app itself).
 name: Check and redirect
 
 on:
