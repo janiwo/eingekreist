@@ -108,7 +108,7 @@ export function Reveal({ state, result, place, map, headerRef, onNext }: RevealP
     if (document.activeElement === e.currentTarget) {
       ;(collapsed ? barNextRef : nextRef).current?.focus({ preventScroll: true })
     }
-    if (map) flyToPlace(map, place, padding(), FOCUS_FLIGHT_MS)
+    if (map) flyToPlace(map, place, circles.map((c) => c.circle), padding(), FOCUS_FLIGHT_MS)
   }
 
   // Collapsing or expanding never moves the globe. Focus follows to the other toggle.

@@ -1,4 +1,5 @@
-import { HALF_CIRCUMFERENCE_KM } from '../geo/sphere'
+import type { Circle, LngLat } from '../game/types'
+import { distanceKm, HALF_CIRCUMFERENCE_KM } from '../geo/sphere'
 
 /** Start view for every turn (spec §2). */
 export const START_VIEW = { center: [10, 20] as [number, number], zoom: 1.4, bearing: 0, pitch: 0 }
@@ -61,11 +62,37 @@ export function circleCamera(
   width: number,
   height: number,
 ): { center: [number, number]; zoom: number; offset: [number, number] } {
-  const free = Math.max(1, Math.min(width - padding.left - padding.right, height - padding.top - padding.bottom))
-  const zoom = zoomForRadius(radiusKm, (free * CIRCLE_FILL) / 2, center[1])
+  const zoom = zoomForRadius(radiusKm, (freeSide(padding, width, height) * CIRCLE_FILL) / 2, center[1])
   return {
     center,
     zoom: Math.min(CIRCLE_MAX_ZOOM, Math.max(CIRCLE_MIN_ZOOM + latitudeZoomShift(center[1]), zoom)),
     offset: [(padding.left - padding.right) / 2, (padding.top - padding.bottom) / 2],
   }
+}
+
+/** The reveal's view reaches out this far at least, for the circles around a small place. */
+export const REVEAL_MIN_SPAN_KM = 1000
+/** Around a large place, the reveal's view may show this many times the place's own view. */
+const REVEAL_PLACE_SPAN_FACTOR = 1.5
+
+/** The free area's shorter side, in px. */
+export function freeSide(padding: Padding, width: number, height: number): number {
+  return Math.max(1, Math.min(width - padding.left - padding.right, height - padding.top - padding.bottom))
+}
+
+/**
+ * Zoom of the reveal's view, centered on the place: zoomed out from `placeZoom` (the place's
+ * own fit) until every circle fits into the free area's shorter side `freePx`. It stops at
+ * REVEAL_MIN_SPAN_KM across that side, or at REVEAL_PLACE_SPAN_FACTOR times the place's own
+ * view, whichever is wider; circles beyond that are cut off.
+ */
+export function revealZoom(placeZoom: number, center: LngLat, circles: Circle[], freePx: number): number {
+  if (circles.length === 0) return placeZoom
+  const reachKm = Math.max(...circles.map((c) => distanceKm(center, c.center) + c.radiusKm))
+  const circlesZoom = zoomForRadius(reachKm, freePx / 2, center[1])
+  const limitZoom = Math.min(
+    zoomForRadius(REVEAL_MIN_SPAN_KM / 2, freePx / 2, center[1]),
+    placeZoom - Math.log2(REVEAL_PLACE_SPAN_FACTOR),
+  )
+  return Math.min(placeZoom, Math.max(circlesZoom, limitZoom))
 }
