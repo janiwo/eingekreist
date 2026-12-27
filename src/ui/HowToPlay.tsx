@@ -62,6 +62,7 @@ export function HowToPlay({ compact = false }: HowToPlayProps) {
               <p className="how-to-play__tip">{t.howToPlay.tip}</p>
             </Section>
             <Section {...t.howToPlay.end} />
+            <Section {...t.howToPlay.online} />
             <div className="dialog__actions">
               <button className="button button--primary">{t.howToPlay.done}</button>
             </div>

@@ -30,3 +30,6 @@ screenshots
 
 # Raw downloads of the place build
 .cache
+
+# Local state of the room server (wrangler / the Cloudflare Vite plugin)
+.wrangler

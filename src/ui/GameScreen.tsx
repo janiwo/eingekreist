@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useRef, useState, type CSSProperties, type Dispatch, type ReactNode } from 'react'
+import { useCallback, useEffect, useId, useRef, useState, type CSSProperties, type Dispatch, type ReactNode } from 'react'
 import { playerOnTurn, turnDeadline, type GameAction, type PlayingState } from '../game/state'
 import { MAX_RADIUS_KM, MIN_RADIUS_KM, type Circle, type Place, type Player } from '../game/types'
 import { wikipediaLink } from '../game/wikipedia'
@@ -47,7 +47,16 @@ export function GameScreen({ state, place, placesFailed, onRetry, map, dispatch,
   if (!player) {
     // The app scores the round as soon as the place is there.
     body = round.result && place ? (
-      <Reveal state={state} result={round.result} place={place} map={map} headerRef={headerRef} onNext={onNextRound} />
+      <Reveal
+        players={state.players}
+        round={round}
+        targetScore={state.settings.targetScore}
+        result={round.result}
+        place={place}
+        map={map}
+        headerRef={headerRef}
+        onNext={onNextRound}
+      />
     ) : (
       <Evaluating />
     )
@@ -72,11 +81,27 @@ export function GameScreen({ state, place, placesFailed, onRetry, map, dispatch,
       {body}
       {/* Always rendered in the same place, so an open dialog survives the end of a turn. */}
       <header ref={headerRef} className="game-bar">
-        {(playing || !player) && <Prompt state={state} player={player} place={place} loadError={loadError} />}
+        {(playing || !player) && (
+          <Prompt
+            round={round}
+            targetScore={state.settings.targetScore}
+            player={player}
+            revealed={!player}
+            place={place}
+            loadError={loadError}
+          />
+        )}
         <div className="game-bar__actions">
           {/* Not during a turn: the timer runs, and the dialog would hide the globe. */}
           {!playing && <HowToPlay compact />}
-          <NewGameButton onConfirm={() => dispatch({ type: 'newGame' })} />
+          <ConfirmButton
+            label={t.game.newGame}
+            symbol={t.game.newGameSymbol}
+            question={t.game.confirmNewGame}
+            confirm={t.game.confirm}
+            cancel={t.game.cancel}
+            onConfirm={() => dispatch({ type: 'newGame' })}
+          />
         </div>
       </header>
     </>
@@ -127,21 +152,24 @@ function Handover({ round, player, ready, loadError, onStart }: HandoverProps) {
 }
 
 interface PromptProps {
-  state: PlayingState
-  /** The player on turn; `null` during the reveal. */
+  round: Pick<PlayingState['round'], 'number' | 'category'>
+  targetScore: number
+  /** The player on turn, shown in the meta line; `null` when nobody is (reveal, online play). */
   player: Player | null
+  /** During the reveal: a landmark's ⓘ shows. */
+  revealed: boolean
   place: Place | undefined
   loadError: ReactNode
 }
 
-function Prompt({ state, player, place, loadError }: PromptProps) {
+/** The round's place with its category, plus round and target score: the top of the game bar. */
+export function Prompt({ round, targetScore, player, revealed, place, loadError }: PromptProps) {
   const { t, locale } = useI18n()
-  const { round, settings } = state
   const category = t.categories[round.category]
   const theme = CATEGORY_THEME[round.category]
-  // A landmark's info, only during the reveal (no player on turn), only on request. The prompt
-  // unmounts on the handover screen, so every reveal starts folded.
-  const info = player === null ? place?.info : undefined
+  // A landmark's info, only during the reveal, only on request. The prompt remounts every round
+  // (the screens are keyed by round), so every reveal starts folded.
+  const info = revealed ? place?.info : undefined
   const [infoOpen, setInfoOpen] = useState(false)
   const infoButtonRef = useRef<HTMLButtonElement>(null)
   const infoRef = useRef<HTMLDivElement>(null)
@@ -207,7 +235,7 @@ function Prompt({ state, player, place, loadError }: PromptProps) {
             </>
           )}
           <span className="nowrap">{t.game.round(round.number)}</span> ·{' '}
-          <span className="nowrap">{t.game.targetScore(settings.targetScore)}</span>
+          <span className="nowrap">{t.game.targetScore(targetScore)}</span>
         </span>
         {loadError}
       </div>
@@ -236,10 +264,36 @@ interface TurnProps {
 }
 
 function Turn({ state, player, map, dispatch }: TurnProps) {
-  const { t } = useI18n()
-  const circle = state.round.draft
-  const deadline = turnDeadline(state)
   const setCircle = useCallback((c: Circle) => dispatch({ type: 'setDraft', circle: c }), [dispatch])
+  return (
+    <TurnControls
+      map={map}
+      circle={state.round.draft}
+      color={player.color}
+      deadline={turnDeadline(state)}
+      onChange={setCircle}
+      onTimeUp={(now) => dispatch({ type: 'timeUp', now })}
+      onSubmit={() => dispatch({ type: 'submitTurn' })}
+    />
+  )
+}
+
+interface TurnControlsProps {
+  map: MapLibreMap | null
+  /** The circle placed so far. */
+  circle: Circle | null
+  color: string
+  /** When time runs out (ms since the epoch, this device's clock); `null` without a time limit. */
+  deadline: number | null
+  onChange: (circle: Circle) => void
+  onTimeUp: (now: number) => void
+  onSubmit: () => void
+}
+
+/** One player's turn: the circle editor on the globe, the radius, the timer and „Submit“. */
+export function TurnControls({ map, circle, color, deadline, onChange, onTimeUp, onSubmit }: TurnControlsProps) {
+  const { t } = useI18n()
+  const setCircle = onChange
 
   // Shrinks the circle to the minimum radius and zooms in (never out) until its handles separate.
   const shrinkToMin = () => {
@@ -271,7 +325,7 @@ function Turn({ state, player, map, dispatch }: TurnProps) {
 
   return (
     <>
-      {map && <CircleEditor map={map} circle={circle} onChange={setCircle} color={player.color} />}
+      {map && <CircleEditor map={map} circle={circle} onChange={setCircle} color={color} />}
 
       <footer className="turn-bar">
         <div className="radius-row">
@@ -297,15 +351,8 @@ function Turn({ state, player, map, dispatch }: TurnProps) {
           </button>
         </div>
         <div className="turn-actions">
-          {deadline !== null && (
-            <TurnTimer deadline={deadline} onTimeUp={(now) => dispatch({ type: 'timeUp', now })} />
-          )}
-          <button
-            type="button"
-            className="button button--primary"
-            disabled={!circle}
-            onClick={() => dispatch({ type: 'submitTurn' })}
-          >
+          {deadline !== null && <TurnTimer deadline={deadline} onTimeUp={onTimeUp} />}
+          <button type="button" className="button button--primary" disabled={!circle} onClick={onSubmit}>
             {t.game.submit}
           </button>
         </div>
@@ -352,32 +399,43 @@ function Evaluating() {
   )
 }
 
-function NewGameButton({ onConfirm }: { onConfirm: () => void }) {
-  const { t } = useI18n()
+interface ConfirmButtonProps {
+  label: string
+  /** In place of the label on narrow screens. */
+  symbol: string
+  question: string
+  confirm: string
+  cancel: string
+  onConfirm: () => void
+}
+
+/** A game bar button that asks first: „New game“, or „Leave room“ online. */
+export function ConfirmButton({ label, symbol, question, confirm, cancel, onConfirm }: ConfirmButtonProps) {
   const dialogRef = useRef<HTMLDialogElement>(null)
+  const questionId = useId()
   return (
     <>
       <button
         type="button"
         className="button button--secondary button--panel button--small new-game-button"
         // The label shrinks to a symbol on narrow screens; the name stays.
-        aria-label={t.game.newGame}
+        aria-label={label}
         onClick={() => dialogRef.current?.showModal()}
       >
-        <span className="new-game-button__label">{t.game.newGame}</span>
+        <span className="new-game-button__label">{label}</span>
         <span className="new-game-button__symbol" aria-hidden="true">
-          {t.game.newGameSymbol}
+          {symbol}
         </span>
       </button>
       {/* Native modal: focus trap, Escape and backdrop come for free. */}
-      <dialog ref={dialogRef} className="card dialog" aria-labelledby="confirm-new-game">
-        <p id="confirm-new-game">{t.game.confirmNewGame}</p>
+      <dialog ref={dialogRef} className="card dialog" aria-labelledby={questionId}>
+        <p id={questionId}>{question}</p>
         <form method="dialog" className="dialog__actions">
           <button className="button button--secondary" autoFocus>
-            {t.game.cancel}
+            {cancel}
           </button>
           <button type="button" className="button button--primary" onClick={onConfirm}>
-            {t.game.confirm}
+            {confirm}
           </button>
         </form>
       </dialog>

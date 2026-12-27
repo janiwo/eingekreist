@@ -6,6 +6,7 @@ import type { Circle, Settings } from '../game/types'
 import { useI18n } from '../i18n/context'
 import { attributionHtml } from './dataSources'
 import { START_VIEW } from './view'
+import type { RoomView } from '../online/room'
 
 const COLORS = {
   space: '#0b1020',
@@ -43,6 +44,8 @@ declare global {
       setCircle?: (circle: Circle) => void
       /** Starts a game with the current setup (optionally with a fixed seed and changed settings). */
       startGame?: (seed?: number, settings?: Partial<Omit<Settings, 'categories'>>) => Promise<void>
+      /** Online: the room as this device sees it. */
+      room?: RoomView
     }
   }
 }

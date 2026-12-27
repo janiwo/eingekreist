@@ -1,4 +1,5 @@
 import type { GameState } from '../game/state'
+import type { RoomView } from '../online/room'
 
 /**
  * Privacy-friendly visitor statistics via GoatCounter (no cookies, no device storage).
@@ -45,5 +46,15 @@ export function trackEvent(path: string) {
 export function gameEvent(prev: GameState['phase'], next: GameState): string | null {
   if (prev !== 'playing' && next.phase === 'playing') return 'game-started'
   if (prev === 'playing' && next.phase === 'finished') return 'game-finished'
+  return null
+}
+
+/**
+ * The same for an online room, as seen by this device: its own event names, so online games can
+ * be told apart. `prev` is `null` before the first state (a reload sends nothing).
+ */
+export function onlineGameEvent(prev: RoomView['phase'] | null, next: RoomView['phase']): string | null {
+  if (prev !== null && prev !== 'playing' && next === 'playing') return 'game-started/online'
+  if (prev === 'playing' && next === 'finished') return 'game-finished/online'
   return null
 }

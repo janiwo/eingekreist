@@ -6,11 +6,16 @@ import { loadGame, saveGame } from './game/persistence'
 import { randomSeed } from './game/rng'
 import { createGameReducer, createSetup, defaultPlayerName, playerOnTurn, type GameState } from './game/state'
 import type { Settings } from './game/types'
+import { useI18n } from './i18n/context'
 import { Globe } from './map/Globe'
 import type { Map as MapLibreMap } from './map/maplibre'
+import { codeFromUrl, loadProfile, loadRoomCode, ROOM_PARAM, saveProfile, saveRoomCode, type Profile } from './online/session'
+import type { RoomEnd } from './online/useRoom'
 import { EndScreen } from './ui/EndScreen'
 import { GameScreen } from './ui/GameScreen'
-import { SetupScreen } from './ui/SetupScreen'
+import { OnlineRoom } from './ui/online/OnlineRoom'
+import { OnlineStart } from './ui/online/OnlineStart'
+import { SetupScreen, type PlayMode } from './ui/SetupScreen'
 
 // Dev-only place inspector; the import is dropped from production builds.
 const PlaceDebug =
@@ -21,8 +26,30 @@ const PlaceDebug =
 const gameReducer = createGameReducer(defaultPlayerName)
 const initialState = (): GameState => loadGame() ?? createSetup()
 
+/**
+ * The room code of a shared link (`?room=K7QX`), taken off the address so a reload doesn't reuse
+ * it. Read once, when the app loads.
+ */
+const LINK_CODE = (() => {
+  const code = codeFromUrl()
+  if (code) {
+    const url = new URL(location.href)
+    url.searchParams.delete(ROOM_PARAM)
+    history.replaceState(history.state, '', url)
+  }
+  return code
+})()
+
 export default function App() {
+  const { t } = useI18n()
   const [state, dispatch] = useReducer(gameReducer, undefined, initialState)
+  // Online: the room this device is in (kept across reloads), and what it joins with.
+  const linkCode = LINK_CODE
+  const [roomCode, setRoomCode] = useState(loadRoomCode)
+  const [mode, setMode] = useState<PlayMode>(() => (linkCode || roomCode ? 'online' : 'local'))
+  const [profile, setProfile] = useState(loadProfile)
+  const [onlineNotice, setOnlineNotice] = useState<string | null>(null)
+  const [onlineBorders, setOnlineBorders] = useState(true)
   const [map, setMap] = useState<MapLibreMap | null>(null)
   // Loaded right away, so it is usually ready before the setup is done.
   const { places, failed: placesFailed, load: loadPlaces } = usePlaces()
@@ -75,6 +102,25 @@ export default function App() {
     if (import.meta.env.DEV && map && window.__eingekreist) window.__eingekreist.startGame = startGame
   }, [map, startGame])
 
+  const changeProfile = (p: Profile) => {
+    setProfile(p)
+    saveProfile(p)
+  }
+  const enterRoom = (code: string) => {
+    setOnlineNotice(null)
+    saveRoomCode(code)
+    setRoomCode(code)
+  }
+  const exitRoom = useCallback(
+    (reason: RoomEnd | null) => {
+      saveRoomCode(null)
+      setRoomCode(null)
+      setMode('online')
+      setOnlineNotice(reason && t.online.errors[reason])
+    },
+    [t],
+  )
+
   let screen: ReactNode
   if (PlaceDebug) {
     screen = map && (
@@ -83,16 +129,55 @@ export default function App() {
         <PlaceDebug map={map} />
       </Suspense>
     )
+  } else if (roomCode) {
+    screen = (
+      <OnlineRoom
+        code={roomCode}
+        profile={profile}
+        map={map}
+        placesById={placesById}
+        placesFailed={placesFailed}
+        onRetry={() => loadPlaces().catch((e: unknown) => console.warn(e))}
+        onShowBorders={setOnlineBorders}
+        onExit={exitRoom}
+      />
+    )
   } else if (state.phase === 'setup') {
-    screen = <SetupScreen state={state} dispatch={dispatch} onStart={() => startGame()} />
+    screen = (
+      <SetupScreen
+        state={state}
+        dispatch={dispatch}
+        onStart={() => startGame()}
+        mode={mode}
+        onModeChange={setMode}
+        online={
+          <OnlineStart
+            profile={profile}
+            onProfileChange={changeProfile}
+            initialCode={linkCode}
+            notice={onlineNotice}
+            onEnter={enterRoom}
+          />
+        }
+      />
+    )
   } else if (state.phase === 'finished') {
     screen = (
-      <EndScreen
-        state={state}
-        loadFailed={placesFailed}
-        onPlayAgain={playAgain}
-        onNewGame={() => dispatch({ type: 'newGame' })}
-      />
+      <EndScreen players={state.players} rounds={state.rounds}>
+        <div className="end__actions">
+          <button type="button" className="button button--primary" title={t.end.playAgainHint} autoFocus onClick={playAgain}>
+            {t.end.playAgain}
+          </button>
+          <button type="button" className="button button--secondary" onClick={() => dispatch({ type: 'newGame' })}>
+            {t.end.newGame}
+          </button>
+        </div>
+        {placesFailed && (
+          <p className="hint hint--error" role="alert">
+            {t.setup.loadError}
+          </p>
+        )}
+      </EndScreen>
     )
   } else {
     screen = (
@@ -111,7 +196,7 @@ export default function App() {
 
   return (
     <div className="app">
-      <Globe showBorders={state.settings.showBorders} onMapReady={setMap} />
+      <Globe showBorders={roomCode ? onlineBorders : state.settings.showBorders} onMapReady={setMap} />
       {screen}
     </div>
   )
