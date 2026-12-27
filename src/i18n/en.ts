@@ -1,4 +1,4 @@
-import { MAX_RADIUS_KM, MIN_RADIUS_KM } from '../game/types'
+import { MAX_PLAYERS, MAX_RADIUS_KM, MIN_PLAYERS, MIN_RADIUS_KM } from '../game/types'
 import type { Strings } from './de'
 
 const kmFormat = new Intl.NumberFormat('en', { maximumFractionDigits: 1 })
@@ -176,6 +176,21 @@ export const en: Strings = {
     notFound: 'No place found',
     count: (n: number) => `${n} places`,
     vertices: (n: number) => `${n} points`,
+  },
+  meta: {
+    title: 'Eingekreist – the geography game where the smallest circle wins',
+    description:
+      'Go small and you might miss. Go big and someone braver wins. Circle places on a globe against your friends. Free geography game, no sign-up.',
+    tagline: 'How small do you dare to circle?',
+    about: [
+      'A place is named: a country, a city, an island, a landscape, a body of water or a landmark. One after another, everyone draws a circle on the globe. The smallest circle that touches the place scores the point.',
+      'So how small do you dare to go? Draw tight and you might miss. Play it safe and someone braver takes the point.',
+      `${MIN_PLAYERS}–${MAX_PLAYERS} players on one device. Free, no sign-up, in the browser on phone, tablet or computer.`,
+    ],
+    /** The share image's line under the tagline. */
+    imageCaption: `Free geography game · ${MIN_PLAYERS}–${MAX_PLAYERS} players`,
+    imageAlt: 'Four circles around Denmark on a globe, one of them a miss',
+    noscript: 'Eingekreist needs JavaScript.',
   },
   categories: {
     country: { label: 'Country', plural: 'Countries' },
