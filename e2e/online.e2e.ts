@@ -38,10 +38,10 @@ async function createRoom(page: Page, name: string): Promise<string> {
   return (await page.getByTestId('room-code').textContent())!
 }
 
-/** Opens the shared link, enters the name and joins. */
+/** On the join screen of a shared link (a device without a name): enters the name and joins. */
 async function joinByLink(page: Page, code: string, name: string) {
+  await expect(page.getByRole('heading', { name: `Raum ${code} beitreten` })).toBeVisible()
   await page.getByLabel('Dein Name').fill(name)
-  await expect(page.getByLabel('Raum beitreten')).toHaveValue(code)
   await page.getByRole('button', { name: 'Beitreten' }).click()
   await expect(page.getByTestId('lobby')).toBeVisible()
 }
@@ -54,8 +54,7 @@ test('plays an online game on two devices: lobby, a simultaneous round, ready ch
 
   const ben = await secondDevice(browser, testInfo)
   const guest = await openGlobe(ben, `/?room=${code}`)
-  // A shared link opens the online tab with the code filled in, and leaves the address.
-  await expect(ben.getByRole('tab', { name: 'Online' })).toHaveAttribute('aria-selected', 'true')
+  // A shared link on a device without a name asks for one, and leaves the address.
   await joinByLink(ben, code, 'Ben')
   await expect(ben).toHaveURL(/\/$/)
 
@@ -116,6 +115,25 @@ test('a reload mid-round returns to the same seat, with the placed circle', asyn
   expect((await room(ben)).you).toBe('p2')
   await submit(ben, MISS)
   await expect(page.getByRole('button', { name: 'Abgeben' })).toBeVisible()
+})
+
+test('a shared link joins right away on a device with a name; a taken name is asked again', async ({ page, browser }, testInfo) => {
+  await openGlobe(page)
+  const code = await createRoom(page, 'Anna')
+
+  const ben = await secondDevice(browser, testInfo)
+  await ben.addInitScript(() => localStorage.setItem('eingekreist.profile', JSON.stringify({ name: 'Ben', color: '#43a047' })))
+  await openGlobe(ben, `/?room=${code}`)
+  await expect(ben.getByTestId('lobby')).toBeVisible()
+  await expect(page.getByText('Spieler (2/8)')).toBeVisible()
+
+  const anna2 = await secondDevice(browser, testInfo)
+  await openGlobe(anna2, `/?room=${code}`)
+  await anna2.getByLabel('Dein Name').fill('anna')
+  await anna2.getByRole('button', { name: 'Beitreten' }).click()
+  await expect(anna2.getByTestId('join-screen').getByRole('alert')).toHaveText('Diesen Namen gibt es im Raum schon. Wähle einen anderen.')
+  await joinByLink(anna2, code, 'Cleo')
+  await expect(page.getByText('Spieler (3/8)')).toBeVisible()
 })
 
 test('says so when the room code is unknown', async ({ page }) => {

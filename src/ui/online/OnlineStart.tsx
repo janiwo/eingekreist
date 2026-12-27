@@ -21,7 +21,6 @@ interface OnlineStartProps {
 export function OnlineStart({ profile, onProfileChange, initialCode, notice, onEnter }: OnlineStartProps) {
   const { t } = useI18n()
   const id = useId()
-  const [pickColor, setPickColor] = useState(false)
   const [code, setCode] = useState(initialCode ?? '')
   const [creating, setCreating] = useState(false)
   const [error, setError] = useState<string | null>(null)
@@ -58,42 +57,7 @@ export function OnlineStart({ profile, onProfileChange, initialCode, notice, onE
         </p>
       )}
 
-      <section>
-        <h2>
-          <label htmlFor={`${id}-name-input`}>
-            {t.online.yourName}
-          </label>
-        </h2>
-        <div className="player-row">
-          <button
-            type="button"
-            className="color-dot"
-            style={{ background: profile.color }}
-            aria-label={t.online.chooseColor}
-            aria-expanded={pickColor}
-            onClick={() => setPickColor(!pickColor)}
-          />
-          <input
-            id={`${id}-name-input`}
-            className="text-input"
-            value={profile.name}
-            placeholder={t.online.yourName}
-            maxLength={MAX_NAME_LENGTH}
-            autoComplete="nickname"
-            onChange={(e) => onProfileChange({ ...profile, name: e.target.value })}
-          />
-          {pickColor && (
-            <Swatches
-              label={t.online.chooseColor}
-              value={profile.color}
-              onPick={(color) => {
-                onProfileChange({ ...profile, color })
-                setPickColor(false)
-              }}
-            />
-          )}
-        </div>
-      </section>
+      <ProfileFields profile={profile} onProfileChange={onProfileChange} />
 
       <button type="button" className="button button--primary button--large" disabled={creating} onClick={create}>
         {creating ? t.online.creating : t.online.create}
@@ -131,5 +95,55 @@ export function OnlineStart({ profile, onProfileChange, initialCode, notice, onE
         </p>
       </form>
     </div>
+  )
+}
+
+interface ProfileFieldsProps {
+  profile: Profile
+  onProfileChange: (profile: Profile) => void
+}
+
+/** The name and color this device joins rooms with. */
+export function ProfileFields({ profile, onProfileChange }: ProfileFieldsProps) {
+  const { t } = useI18n()
+  const id = useId()
+  const [pickColor, setPickColor] = useState(false)
+  return (
+    <section>
+      <h2>
+        <label htmlFor={`${id}-name-input`}>
+          {t.online.yourName}
+        </label>
+      </h2>
+      <div className="player-row">
+        <button
+          type="button"
+          className="color-dot"
+          style={{ background: profile.color }}
+          aria-label={t.online.chooseColor}
+          aria-expanded={pickColor}
+          onClick={() => setPickColor(!pickColor)}
+        />
+        <input
+          id={`${id}-name-input`}
+          className="text-input"
+          value={profile.name}
+          placeholder={t.online.yourName}
+          maxLength={MAX_NAME_LENGTH}
+          autoComplete="nickname"
+          onChange={(e) => onProfileChange({ ...profile, name: e.target.value })}
+        />
+        {pickColor && (
+          <Swatches
+            label={t.online.chooseColor}
+            value={profile.color}
+            onPick={(color) => {
+              onProfileChange({ ...profile, color })
+              setPickColor(false)
+            }}
+          />
+        )}
+      </div>
+    </section>
   )
 }

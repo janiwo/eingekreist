@@ -126,6 +126,7 @@ export const de = {
     createFailed: 'Der Raum konnte nicht erstellt werden. Bitte versuche es noch einmal.',
     or: 'oder',
     joinTitle: 'Raum beitreten',
+    joinRoom: (code: string) => `Raum ${code} beitreten`,
     code: 'Raumcode',
     codePlaceholder: 'CODE',
     join: 'Beitreten',

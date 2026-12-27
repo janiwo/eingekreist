@@ -1370,6 +1370,19 @@ button:not(:disabled) {
   gap: 16px;
 }
 
+/* Opened through a shared link or QR code: name, color, „Join“. */
+.setup .join-screen__title {
+  margin: 0;
+  font-size: 22px;
+  text-transform: none;
+  letter-spacing: normal;
+  color: inherit;
+}
+
+.join-screen .link-button {
+  align-self: center;
+}
+
 .button--large {
   min-height: 52px;
   font-size: 18px;

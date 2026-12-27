@@ -13,6 +13,7 @@ import { codeFromUrl, loadProfile, loadRoomCode, ROOM_PARAM, saveProfile, saveRo
 import type { RoomEnd } from './online/useRoom'
 import { EndScreen } from './ui/EndScreen'
 import { GameScreen } from './ui/GameScreen'
+import { JoinScreen } from './ui/online/JoinScreen'
 import { OnlineRoom } from './ui/online/OnlineRoom'
 import { OnlineStart } from './ui/online/OnlineStart'
 import { SetupScreen, type PlayMode } from './ui/SetupScreen'
@@ -43,8 +44,15 @@ const LINK_CODE = (() => {
 export default function App() {
   const { t } = useI18n()
   const [state, dispatch] = useReducer(gameReducer, undefined, initialState)
-  // Online: the room this device is in (kept across reloads), and what it joins with.
-  const [roomCode, setRoomCode] = useState(loadRoomCode)
+  // Online: the room this device is in (kept across reloads), and what it joins with. A shared
+  // link joins right away on a device that has a name; otherwise it asks for one first.
+  const [roomCode, setRoomCode] = useState(() => {
+    if (!LINK_CODE) return loadRoomCode()
+    if (LINK_CODE !== loadRoomCode() && !loadProfile().name.trim()) return null
+    saveRoomCode(LINK_CODE)
+    return LINK_CODE
+  })
+  const [linkCode, setLinkCode] = useState(LINK_CODE)
   const [mode, setMode] = useState<PlayMode>(() => (LINK_CODE || roomCode ? 'online' : 'local'))
   const [profile, setProfile] = useState(loadProfile)
   const [onlineNotice, setOnlineNotice] = useState<string | null>(null)
@@ -115,6 +123,8 @@ export default function App() {
       // Replaced: the seat lives on in another tab, which a reload should return to.
       if (reason !== 'replaced') saveRoomCode(null)
       setRoomCode(null)
+      // A taken name can be fixed on the join screen; anything else goes to the start screen.
+      if (reason !== 'nameTaken') setLinkCode(null)
       setMode('online')
       setOnlineNotice(reason && t.online.errors[reason])
     },
@@ -140,6 +150,21 @@ export default function App() {
         onRetry={() => loadPlaces().catch((e: unknown) => console.warn(e))}
         onShowBorders={setOnlineBorders}
         onExit={exitRoom}
+      />
+    )
+  } else if (linkCode) {
+    screen = (
+      <JoinScreen
+        code={linkCode}
+        profile={profile}
+        onProfileChange={changeProfile}
+        notice={onlineNotice}
+        onJoin={() => enterRoom(linkCode)}
+        onCancel={() => {
+          setLinkCode(null)
+          setOnlineNotice(null)
+          setMode('online')
+        }}
       />
     )
   } else if (state.phase === 'setup') {

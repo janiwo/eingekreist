@@ -116,6 +116,7 @@ export const en: Strings = {
     createFailed: "The room couldn't be created. Please try again.",
     or: 'or',
     joinTitle: 'Join a room',
+    joinRoom: (code: string) => `Join room ${code}`,
     code: 'Room code',
     codePlaceholder: 'CODE',
     join: 'Join',

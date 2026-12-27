@@ -19,7 +19,7 @@
  *   npm run screenshot -- "/?debug=places&place=france" france → show a place (view fits to it)
  *   npm run screenshot -- --online=start / online → online: the start screen's online tab
  *   npm run screenshot -- --online=lobby / lobby  → the lobby as host (a second device joins as Ben)
- *     --online=guest (the lobby as Ben), --online=waiting (submitted, Ben still draws),
+ *     --online=join (a shared link's join screen), --online=guest (the lobby as Ben), --online=waiting (submitted, Ben still draws),
  *     --online=reveal (ready tapped, waiting for Ben), --online=end (the end screen as host)
  *   npm run screenshot -- --all …           → also landscape phone, tablet and a small phone
  *   npm run screenshot -- --lang=en …       → in English (browser language; default German)
@@ -48,7 +48,7 @@ const focus = Number(args.find((a) => a.startsWith('--focus='))?.slice('--focus=
 if (focus && !reveal) throw new Error('--focus needs --reveal (it clicks a result row)')
 const lang = (args.find((a) => a.startsWith('--lang='))?.slice('--lang='.length) ?? 'de') as Locale
 if (!LOCALES.includes(lang)) throw new Error(`unknown --lang=${lang} (${LOCALES.join(', ')})`)
-const ONLINE_SCREENS = ['start', 'lobby', 'guest', 'waiting', 'reveal', 'end'] as const
+const ONLINE_SCREENS = ['start', 'lobby', 'join', 'guest', 'waiting', 'reveal', 'end'] as const
 const online = args.find((a) => a.startsWith('--online='))?.slice('--online='.length) as (typeof ONLINE_SCREENS)[number] | undefined
 if (online && !ONLINE_SCREENS.includes(online)) throw new Error(`unknown --online=${online} (${ONLINE_SCREENS.join(', ')})`)
 if (online && (game || help)) throw new Error('--online goes alone (it plays its own game)')
@@ -103,6 +103,13 @@ async function playOnline(page: Page, other: Page, screen: NonNullable<typeof on
     await p.getByLabel(t.online.yourName).fill(name)
     await p.getByRole('button', { name: t.online.join }).click()
     await p.getByTestId('lobby').waitFor()
+  }
+  if (screen === 'join') {
+    await openApp(other)
+    const code = await create(other, 'Anna')
+    await openApp(page, new URL(`/?room=${code}`, url).toString())
+    await page.getByTestId('join-screen').waitFor()
+    return
   }
   if (screen === 'guest') {
     await openApp(other)
