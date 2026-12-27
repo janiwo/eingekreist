@@ -17,6 +17,10 @@
  *   npm run screenshot -- --end / end         → play a game to target score 1 and show the end screen
  *   npm run screenshot -- --help / help      → open the instructions (start screen; with --handover/--reveal: game bar)
  *   npm run screenshot -- "/?debug=places&place=france" france → show a place (view fits to it)
+ *   npm run screenshot -- --online=start / online → online: the start screen's online tab
+ *   npm run screenshot -- --online=lobby / lobby  → the lobby as host (a second device joins as Ben)
+ *     --online=guest (the lobby as Ben), --online=waiting (submitted, Ben still draws),
+ *     --online=reveal (ready tapped, waiting for Ben), --online=end (the end screen as host)
  *   npm run screenshot -- --all …           → also landscape phone, tablet and a small phone
  *   npm run screenshot -- --lang=en …       → in English (browser language; default German)
  */
@@ -44,6 +48,10 @@ const focus = Number(args.find((a) => a.startsWith('--focus='))?.slice('--focus=
 if (focus && !reveal) throw new Error('--focus needs --reveal (it clicks a result row)')
 const lang = (args.find((a) => a.startsWith('--lang='))?.slice('--lang='.length) ?? 'de') as Locale
 if (!LOCALES.includes(lang)) throw new Error(`unknown --lang=${lang} (${LOCALES.join(', ')})`)
+const ONLINE_SCREENS = ['start', 'lobby', 'guest', 'waiting', 'reveal', 'end'] as const
+const online = args.find((a) => a.startsWith('--online='))?.slice('--online='.length) as (typeof ONLINE_SCREENS)[number] | undefined
+if (online && !ONLINE_SCREENS.includes(online)) throw new Error(`unknown --online=${online} (${ONLINE_SCREENS.join(', ')})`)
+if (online && (game || help)) throw new Error('--online goes alone (it plays its own game)')
 const seed = Number(args.find((a) => a.startsWith('--seed='))?.slice('--seed='.length) ?? 1)
 const positional = args.filter((a) => !a.startsWith('--'))
 const [path = '/', prefix = ''] = positional
@@ -75,6 +83,56 @@ async function hitCircle(page: Page): Promise<Circle> {
 }
 const url = new URL(path, server.resolvedUrls!.local[0]).toString()
 
+/** Opens the app on `page` and waits for the globe. */
+async function openApp(page: Page, at = url) {
+  await page.goto(at)
+  await page.waitForFunction(() => window.__eingekreist?.map.loaded(), null, { timeout: 30_000 })
+}
+
+/** Online: `page` creates a room as Anna (or joins as Ben for `guest`); `other` is the second device. */
+async function playOnline(page: Page, other: Page, screen: NonNullable<typeof online>) {
+  const create = async (p: Page, name: string) => {
+    await p.getByRole('tab', { name: t.online.modeOnline }).click()
+    await p.getByLabel(t.online.yourName).fill(name)
+    if (screen === 'start') return ''
+    await p.getByRole('button', { name: t.online.create }).click()
+    return (await p.getByTestId('room-code').textContent())!
+  }
+  const joinAs = async (p: Page, code: string, name: string) => {
+    await openApp(p, new URL(`/?room=${code}`, url).toString())
+    await p.getByLabel(t.online.yourName).fill(name)
+    await p.getByRole('button', { name: t.online.join }).click()
+    await p.getByTestId('lobby').waitFor()
+  }
+  if (screen === 'guest') {
+    await openApp(other)
+    await joinAs(page, await create(other, 'Anna'), 'Ben')
+    return
+  }
+  const code = await create(page, 'Anna')
+  if (screen === 'start') return
+  await joinAs(other, code, 'Ben')
+  if (screen === 'lobby') return
+  if (screen === 'end') {
+    for (let i = 0; i < 4; i++) await page.getByRole('button', { name: t.setup.decrease }).click()
+  }
+  await page.getByRole('button', { name: t.setup.start }).click()
+  await page.locator('[data-testid="prompt"][data-ready="true"]').waitFor()
+  const room = await page.evaluate(() => window.__eingekreist!.room!)
+  const place = (await loadPlaces()).find((p) => p.id === room.game!.round.placeId)!
+  const [[[[lng, lat]]]] = polygonsOf(place.geometry)
+  await page.evaluate((c) => window.__eingekreist!.setCircle!(c), { center: [lng, lat], radiusKm: 100 } satisfies Circle)
+  await page.getByRole('button', { name: t.game.submit }).click()
+  if (screen === 'waiting') return
+  await other.locator('[data-testid="prompt"][data-ready="true"]').waitFor()
+  await other.evaluate((c) => window.__eingekreist!.setCircle!(c), { center: [lng + 3, lat + 2], radiusKm: 400 } satisfies Circle)
+  await other.getByRole('button', { name: t.game.submit }).click()
+  await page.getByTestId('reveal').getByRole('button', { name: t.online.ready }).click()
+  if (screen === 'reveal') return
+  await other.getByTestId('reveal').getByRole('button', { name: t.online.ready }).click()
+  await page.getByTestId('end').waitFor()
+}
+
 const browser = await chromium.launch({ args: webglArgs })
 try {
   const targets: Record<string, (typeof devices)[string]> = { desktop: devices['Desktop Chrome'], mobile: devices['Pixel 7'] }
@@ -93,7 +151,12 @@ try {
     page.on('pageerror', (e) => logs.push(`pageerror: ${e.message}`))
     page.on('console', (m) => ['error', 'warning'].includes(m.type()) && logs.push(`${m.type()}: ${m.text()}`))
 
-    await page.goto(url)
+    // Online: the second device, kept open until the screenshot (closing it would take Ben offline).
+    const otherContext = online ? await browser.newContext({ ...devices['Desktop Chrome'], locale: lang }) : null
+    if (online) {
+      await openApp(page)
+      await playOnline(page, await otherContext!.newPage(), online)
+    } else await page.goto(url)
     await page
       // startGame is registered by the app right after the map has loaded.
       .waitForFunction(
@@ -193,6 +256,7 @@ try {
     }
     for (const l of logs) console.log(`  ${l}`)
     await context.close()
+    await otherContext?.close()
   }
 } finally {
   await browser.close()

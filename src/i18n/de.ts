@@ -162,7 +162,7 @@ export const de = {
     needMore: 'Warte auf mindestens eine weitere Person.',
     waitingForHost: (name: string) => `Warte, bis ${name} das Spiel startet …`,
     leave: 'Raum verlassen',
-    leaveSymbol: '⎋',
+    leaveSymbol: '✕',
     confirmLeave: 'Du verlässt den Raum. Einem laufenden Spiel kannst du danach nicht wieder beitreten.',
     confirmLeaveButton: 'Verlassen',
     stay: 'Bleiben',

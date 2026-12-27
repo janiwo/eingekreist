@@ -150,7 +150,7 @@ export const en: Strings = {
     needMore: 'Waiting for at least one more person.',
     waitingForHost: (name: string) => `Waiting for ${name} to start the game …`,
     leave: 'Leave room',
-    leaveSymbol: '⎋',
+    leaveSymbol: '✕',
     confirmLeave: "You're leaving the room. You can't rejoin a game that is running.",
     confirmLeaveButton: 'Leave',
     stay: 'Stay',

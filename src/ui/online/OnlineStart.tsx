@@ -58,9 +58,9 @@ export function OnlineStart({ profile, onProfileChange, initialCode, notice, onE
         </p>
       )}
 
-      <section aria-labelledby={`${id}-name`}>
+      <section>
         <h2>
-          <label id={`${id}-name`} htmlFor={`${id}-name-input`}>
+          <label htmlFor={`${id}-name-input`}>
             {t.online.yourName}
           </label>
         </h2>
@@ -103,9 +103,9 @@ export function OnlineStart({ profile, onProfileChange, initialCode, notice, onE
         {t.online.or}
       </div>
 
-      <form className="online-start__join" onSubmit={join} aria-labelledby={`${id}-join`}>
+      <form className="online-start__join" onSubmit={join}>
         <h2>
-          <label id={`${id}-join`} htmlFor={`${id}-code`}>
+          <label htmlFor={`${id}-code`}>
             {t.online.joinTitle}
           </label>
         </h2>
