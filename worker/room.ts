@@ -115,8 +115,7 @@ export class Room extends DurableObject<Env> {
       return
     }
     if (!memberId) return
-    // A draft changes only the drafter's own view: only they hear back.
-    await this.commit(reduceRoom(this.state, toAction(msg, memberId, now), this.rules), msg.type === 'draft' ? memberId : undefined)
+    await this.commit(reduceRoom(this.state, toAction(msg, memberId, now), this.rules))
   }
 
   async webSocketClose(ws: WebSocket) {
@@ -151,10 +150,10 @@ export class Room extends DurableObject<Env> {
   }
 
   /**
-   * Stores the new state, schedules the next tick, tells removed members and sends everyone (or
-   * only `onlyTo`) their view. Nothing happens if the rules left the state unchanged.
+   * Stores the new state, schedules the next tick, tells removed members and sends everyone their
+   * view. Nothing happens if the rules left the state unchanged.
    */
-  private async commit(next: RoomState, onlyTo?: string) {
+  private async commit(next: RoomState) {
     const prev = this.state
     if (next === prev) return
     if (next.members.length === 0 && prev && prev.members.length > 0) {
@@ -178,7 +177,7 @@ export class Room extends DurableObject<Env> {
       const { memberId } = attachment(ws)
       if (!memberId) continue
       if (!members.has(memberId)) this.closeRemoved(ws)
-      else if (!onlyTo || memberId === onlyTo) send(ws, { type: 'state', view: roomView(next, memberId), now })
+      else send(ws, { type: 'state', view: roomView(next, memberId), now })
     }
   }
 

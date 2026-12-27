@@ -106,8 +106,8 @@ test('a reload mid-round returns to the same seat, with the placed circle', asyn
 
   await expect(ben.locator('[data-testid="prompt"][data-ready="true"]')).toBeVisible()
   await ben.evaluate((c) => window.__eingekreist!.setCircle!(c), { center: [10, 50], radiusKm: 321 } satisfies Circle)
-  // The placed circle reaches the room (sent while dragging, a moment later).
-  await expect.poll(async () => (await room(ben)).game!.round.myDraft?.radiusKm).toBe(321)
+  // The placed circle stays on the device until submit: the room doesn't know it.
+  expect(JSON.stringify(await room(ben))).not.toContain('321')
 
   await ben.reload()
   await ben.waitForFunction(() => window.__eingekreist?.map.loaded())

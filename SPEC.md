@@ -32,7 +32,7 @@ The start screen has a switch „Ein Gerät | Online“ / "One device | Online" 
   - Players change their color by tapping their own dot (only free colors).
 - **Round**: everyone draws **at the same time**, with a shared timer that starts with the round. There is no handover screen and no turn order.
   - After submitting, a card over the globe shows „Dein Kreis ist abgegeben.“, „Warte auf Anna, Ben …“ and per player ✓ „abgegeben“ or „zeichnet noch“, never their circles. A submit is final.
-  - The placed circle goes to the room as it changes (secretly). When time runs out, the room submits it, even if the device is offline by then.
+  - The placed circle stays on the device (a reload keeps it) and goes to the room only on „Abgeben“ or when the device's time runs out: then it counts as submitted, as in hotseat. A device that is offline at that moment doesn't submit; the room scores 1 s after the deadline, so a circle still on its way counts.
   - The round ends when everyone has submitted or the timer runs out.
 - **Reveal**: as in §2, on every device independently. „Nächste Runde“ becomes **„Bereit“**: a ✓ marks every player who is ready, and the next round (or the end screen) comes when the last connected player is ready. „Bereit“ can't be taken back.
 - **Sudden death**: players who are out keep watching (prompt, others' progress, reveal) but don't draw and aren't part of the ready check.

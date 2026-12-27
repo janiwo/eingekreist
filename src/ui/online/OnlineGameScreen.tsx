@@ -1,19 +1,14 @@
-import { useCallback, useEffect, useRef, useState, type CSSProperties, type ReactNode } from 'react'
+import { useRef, useState, type CSSProperties, type ReactNode } from 'react'
 import type { Circle, Place, Player } from '../../game/types'
 import { useI18n } from '../../i18n/context'
 import type { Map as MapLibreMap } from '../../map/maplibre'
 import type { ClientMessage } from '../../online/protocol'
 import type { RoomView, RoundView } from '../../online/room'
+import { loadDraft, saveDraft } from '../../online/session'
 import { ConfirmButton, Evaluating, LoadError, Prompt, TurnControls } from '../GameScreen'
 import { HowToPlay } from '../HowToPlay'
 import { Reveal } from '../Reveal'
 import { TurnTimer } from '../TurnTimer'
-
-/**
- * A placed circle goes to the room once it has stayed put this long (and when time runs out): it
- * is stored with the room, and every drag step would be a write.
- */
-const DRAFT_SETTLE_MS = 500
 
 interface OnlineGameScreenProps {
   /** A view with a game. */
@@ -75,6 +70,7 @@ export function OnlineGameScreen({ view, connected, place, placesFailed, onRetry
   } else if (drawing) {
     body = (
       <OnlineTurn
+        code={view.code}
         round={round}
         color={players.find((p) => p.id === me)?.color ?? '#fff'}
         map={map}
@@ -116,6 +112,7 @@ export function OnlineGameScreen({ view, connected, place, placesFailed, onRetry
 }
 
 interface OnlineTurnProps {
+  code: string
   round: RoundView
   color: string
   map: MapLibreMap | null
@@ -125,32 +122,13 @@ interface OnlineTurnProps {
 }
 
 /**
- * This player's turn. The placed circle goes to the room as it changes (secretly): when time runs
- * out, the room submits it, even if this device has gone offline by then.
+ * This player's turn. The placed circle stays on the device (a reload keeps it) and goes to the
+ * room only on submit, or when time runs out: then it counts as submitted, like in the hotseat
+ * game. A device that is offline at that moment doesn't submit.
  */
-function OnlineTurn({ round, color, map, deadline, send, onSubmitted }: OnlineTurnProps) {
-  // Starts from what the room has, so a reload keeps the circle.
-  const [circle, setCircle] = useState<Circle | null>(round.myDraft)
-  const pending = useRef<Circle | null>(null)
-  const timer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined)
-
-  const flush = useCallback(() => {
-    clearTimeout(timer.current)
-    timer.current = undefined
-    if (pending.current) send({ type: 'draft', circle: pending.current })
-    pending.current = null
-  }, [send])
-  useEffect(() => flush, [flush])
-
-  const onChange = useCallback(
-    (c: Circle) => {
-      setCircle(c)
-      pending.current = c
-      clearTimeout(timer.current)
-      timer.current = setTimeout(flush, DRAFT_SETTLE_MS)
-    },
-    [flush],
-  )
+function OnlineTurn({ code, round, color, map, deadline, send, onSubmitted }: OnlineTurnProps) {
+  const where = { code, round: round.number }
+  const [circle, setCircle] = useState<Circle | null>(() => loadDraft(where))
 
   return (
     <TurnControls
@@ -158,13 +136,15 @@ function OnlineTurn({ round, color, map, deadline, send, onSubmitted }: OnlineTu
       circle={circle}
       color={color}
       deadline={deadline}
-      onChange={onChange}
-      onTimeUp={flush}
+      onChange={(c) => {
+        setCircle(c)
+        saveDraft(where, c)
+      }}
+      onTimeUp={() => {
+        if (circle) send({ type: 'draft', circle })
+      }}
       onSubmit={() => {
-        if (!circle || !send({ type: 'submit', circle })) return
-        pending.current = null
-        clearTimeout(timer.current)
-        onSubmitted()
+        if (circle && send({ type: 'submit', circle })) onSubmitted()
       }}
     />
   )

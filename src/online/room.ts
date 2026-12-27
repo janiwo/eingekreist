@@ -62,7 +62,7 @@ export interface OnlineRound {
   playerIds: string[]
   /** When time runs out (ms since the epoch); `null` without a time limit. */
   deadline: number | null
-  /** The circle each player has placed so far. Secret: submitted automatically when time runs out. */
+  /** Circles devices sent when their time ran out. Secret; they count as submitted. */
   drafts: Record<string, Circle>
   /** Submitted circles. Secret until the reveal: everyone only learns who has submitted. */
   submitted: Record<string, Circle>
@@ -420,8 +420,6 @@ export interface RoundView {
   deadline: number | null
   /** Who has submitted; their circles stay secret until the reveal. */
   submittedIds: string[]
-  /** The viewer's own placed circle, so a reload keeps it. */
-  myDraft: Circle | null
   /** The viewer's own submitted circle. */
   mySubmission: Circle | null
   result: OnlineResult | null
@@ -456,7 +454,6 @@ export function roomView(state: RoomState, memberId: string): RoomView {
         playerIds: round.playerIds,
         deadline: round.deadline,
         submittedIds: round.playerIds.filter((id) => round.submitted[id]),
-        myDraft: round.drafts[memberId] ?? null,
         mySubmission: round.submitted[memberId] ?? null,
         result: round.result,
         readyIds: round.readyIds,

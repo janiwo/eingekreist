@@ -13,6 +13,7 @@ export type ClientMessage =
   | { type: 'updateSettings'; settings: Partial<Omit<Settings, 'categories'>> }
   | { type: 'toggleCategory'; category: Category }
   | { type: 'start' }
+  /** The circle placed when this device's time ran out; it counts as submitted. */
   | { type: 'draft'; circle: Circle }
   | { type: 'submit'; circle: Circle }
   | { type: 'ready' }

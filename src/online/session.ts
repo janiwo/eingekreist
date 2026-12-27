@@ -1,4 +1,5 @@
 import { isPlayerColor, PLAYER_COLORS } from '../game/state'
+import type { Circle } from '../game/types'
 import { normalizeCode } from './code'
 
 /**
@@ -10,6 +11,7 @@ import { normalizeCode } from './code'
 const TOKEN_KEY = 'eingekreist.device'
 const PROFILE_KEY = 'eingekreist.profile'
 const ROOM_KEY = 'eingekreist.room'
+const DRAFT_KEY = 'eingekreist.draft'
 
 type Store = Pick<Storage, 'getItem' | 'setItem' | 'removeItem'>
 const local = (): Store | undefined => globalThis.localStorage
@@ -69,6 +71,29 @@ export function loadRoomCode(store = local()): string | null {
 
 export function saveRoomCode(code: string | null, store = local()) {
   write(ROOM_KEY, code, store)
+}
+
+/** Where a placed circle belongs: one round of one room. */
+export interface DraftRound {
+  code: string
+  round: number
+}
+
+/**
+ * The circle placed in this round, so a reload keeps it. It stays on the device: the room only
+ * gets it on submit or when time runs out.
+ */
+export function loadDraft({ code, round }: DraftRound, store = local()): Circle | null {
+  try {
+    const saved = JSON.parse(read(DRAFT_KEY, store) ?? 'null') as (DraftRound & { circle: Circle }) | null
+    return saved?.code === code && saved.round === round ? saved.circle : null
+  } catch {
+    return null
+  }
+}
+
+export function saveDraft({ code, round }: DraftRound, circle: Circle | null, store = local()) {
+  write(DRAFT_KEY, circle && JSON.stringify({ code, round, circle }), store)
 }
 
 /** The query parameter of a shared room link: `?room=K7QX`. */

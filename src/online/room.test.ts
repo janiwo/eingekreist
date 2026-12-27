@@ -111,7 +111,7 @@ describe('a round', () => {
   it('keeps circles secret until everyone has submitted, then scores the smallest hit', () => {
     let s = run(started(), submit('p1', hitOf(started(), 300)), { type: 'draft', memberId: 'p2', circle: MISS })
     const benSees = roomView(s, 'p2').game!.round
-    expect(benSees).toMatchObject({ submittedIds: ['p1'], mySubmission: null, myDraft: MISS, result: null })
+    expect(benSees).toMatchObject({ submittedIds: ['p1'], mySubmission: null, result: null })
     expect(JSON.stringify(roomView(s, 'p2'))).not.toContain('300')
     expect(JSON.stringify(roomView(s, 'p2'))).not.toContain('token')
 
