@@ -1,5 +1,4 @@
-import { useEffect, useId, useRef, useState, type ReactNode, type Ref } from 'react'
-import { createPortal } from 'react-dom'
+import { useId, useRef, useState, type ReactNode, type Ref } from 'react'
 import { useI18n } from '../i18n/context'
 import { HowToPlay } from './HowToPlay'
 import { LanguageSwitch } from './LanguageSwitch'
@@ -26,28 +25,18 @@ export function GameMenu({ howToPlay, exit }: GameMenuProps) {
   const { t } = useI18n()
   const menuId = useId()
   const buttonRef = useRef<HTMLButtonElement>(null)
-  const menuRef = useRef<HTMLDivElement>(null)
+  const menuRef = useRef<HTMLDialogElement>(null)
   const exitRef = useRef<HTMLDialogElement>(null)
-  // Before a dialog opens: hiding the menu hands focus back to its button, where the dialog returns it.
-  // A manual popover doesn't do that itself: focus inside the menu goes back by hand.
-  const hideMenu = () => {
-    const menu = menuRef.current
-    if (!menu) return
-    const hadFocus = menu.contains(document.activeElement)
-    menu.hidePopover()
-    if (hadFocus) buttonRef.current?.focus()
-  }
   const [open, setOpen] = useState(false)
-
-  // A manual popover closes on Escape only by hand.
-  useEffect(() => {
-    if (!open) return
-    const onKeyDown = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') hideMenu()
-    }
-    document.addEventListener('keydown', onKeyDown)
-    return () => document.removeEventListener('keydown', onKeyDown)
-  }, [open])
+  // Closing hands focus back to the menu button, where a dialog opened next returns it.
+  const hideMenu = () => menuRef.current?.close()
+  const showMenu = () => {
+    const menu = menuRef.current
+    if (!menu || !buttonRef.current) return
+    placeBelow(menu, buttonRef.current)
+    menu.showModal()
+    setOpen(true)
+  }
 
   return (
     <>
@@ -55,9 +44,12 @@ export function GameMenu({ howToPlay, exit }: GameMenuProps) {
         ref={buttonRef}
         type="button"
         className="icon-button icon-button--panel game-menu__button"
-        popoverTarget={menuId}
         aria-label={t.game.menu}
         title={t.game.menu}
+        aria-haspopup="dialog"
+        aria-expanded={open}
+        aria-controls={menuId}
+        onClick={showMenu}
       >
         <svg viewBox="0 0 24 24" width="20" height="20" fill="currentColor" aria-hidden="true">
           <circle cx="5" cy="12" r="2" />
@@ -65,59 +57,54 @@ export function GameMenu({ howToPlay, exit }: GameMenuProps) {
           <circle cx="19" cy="12" r="2" />
         </svg>
       </button>
-      {/* While open, a layer under the menu (the menu lies in the top layer) takes the tap that
-          closes it, so the tap never reaches the handover or the globe. Not the native light
-          dismiss of `popover="auto"`: it closes on `pointerup` and lets the click through. */}
-      {open &&
-        createPortal(<div className="game-menu__shield" data-testid="menu-shield" onClick={hideMenu} />, document.body)}
-      {/* A native popover above the map; Escape and a tap outside close it. */}
-      <div
+      {/* A modal dialog: while it is open the page is inert, so the tap that closes it (on the
+          backdrop) never reaches the handover or the globe. Escape and focus return are native. */}
+      <dialog
         ref={menuRef}
         id={menuId}
-        popover="manual"
-        role="group"
         aria-label={t.game.menu}
         className="card game-menu"
-        onBeforeToggle={(e) => {
-          if (e.newState === 'open' && buttonRef.current) placeBelow(e.currentTarget, buttonRef.current)
-          setOpen(e.newState === 'open')
-        }}
+        onClose={() => setOpen(false)}
+        // Only the backdrop is the dialog itself: the body fills the menu.
+        onClick={(e) => e.target === e.currentTarget && hideMenu()}
       >
-        {howToPlay && (
-          <HowToPlay className="game-menu__item" onOpen={hideMenu}>
+        <div className="game-menu__body">
+          {howToPlay && (
+            <HowToPlay className="game-menu__item" onOpen={hideMenu}>
+              <MenuIcon>
+                <circle cx="12" cy="12" r="9" />
+                <path d="M9.5 9a2.5 2.5 0 0 1 4.8 1c0 1.7-2.3 2.2-2.3 3.5M12 17h.01" />
+              </MenuIcon>
+              {t.howToPlay.title}
+            </HowToPlay>
+          )}
+          <div className="game-menu__row">
             <MenuIcon>
               <circle cx="12" cy="12" r="9" />
-              <path d="M9.5 9a2.5 2.5 0 0 1 4.8 1c0 1.7-2.3 2.2-2.3 3.5M12 17h.01" />
+              <path d="M3 12h18M12 3a14 14 0 0 1 0 18M12 3a14 14 0 0 0 0 18" />
             </MenuIcon>
-            {t.howToPlay.title}
-          </HowToPlay>
-        )}
-        <div className="game-menu__row">
-          <MenuIcon>
-            <circle cx="12" cy="12" r="9" />
-            <path d="M3 12h18M12 3a14 14 0 0 1 0 18M12 3a14 14 0 0 0 0 18" />
-          </MenuIcon>
-          {/* The switch's group carries the same name. */}
-          <span className="game-menu__label" aria-hidden="true">
-            {t.language}
-          </span>
-          <LanguageSwitch />
+            {/* The switch's group carries the same name. */}
+            <span className="game-menu__label" aria-hidden="true">
+              {t.language}
+            </span>
+            <LanguageSwitch />
+          </div>
+          <hr className="game-menu__divider" />
+          <button
+            type="button"
+            className={exit.danger ? 'game-menu__item game-menu__item--danger' : 'game-menu__item'}
+            onClick={() => {
+              hideMenu()
+              exitRef.current?.showModal()
+            }}
+          >
+            <MenuIcon>
+              {exit.danger ? <path d="M14 4h4a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2h-4M9 8l-4 4 4 4M5 12h10" /> : <path d="M4 12a8 8 0 1 0 2.4-5.7M4 4v4h4" />}
+            </MenuIcon>
+            {exit.label}
+          </button>
         </div>
-        <hr className="game-menu__divider" />
-        <button
-          type="button"
-          className={exit.danger ? 'game-menu__item game-menu__item--danger' : 'game-menu__item'}
-          onClick={() => {
-            hideMenu()
-            exitRef.current?.showModal()
-          }}
-        >
-          <MenuIcon>
-            {exit.danger ? <path d="M14 4h4a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2h-4M9 8l-4 4 4 4M5 12h10" /> : <path d="M4 12a8 8 0 1 0 2.4-5.7M4 4v4h4" />}
-          </MenuIcon>
-          {exit.label}
-        </button>
-      </div>
+      </dialog>
       <ConfirmDialog ref={exitRef} {...exit} />
     </>
   )

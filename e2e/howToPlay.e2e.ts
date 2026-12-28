@@ -36,7 +36,7 @@ test('opens the instructions from the game menu at the handover, but not during 
   await helpButton(page).click()
   await expect(dialog(page)).toContainText('Ihr spielt reihum auf einem Gerät.')
   // The menu closed behind it.
-  await expect(page.getByRole('group', { name: 'Menü' })).toBeHidden()
+  await expect(page.getByRole('dialog', { name: 'Menü' })).toBeHidden()
   // The language lives in the menu now, not in the instructions.
   await expect(dialog(page).getByRole('group', { name: 'Sprache' })).toHaveCount(0)
   await dialog(page).getByRole('button', { name: 'Schließen' }).click()

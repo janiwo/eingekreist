@@ -636,30 +636,31 @@ button:not(:disabled) {
   padding: 0;
 }
 
-/* Under the open menu, over everything else: takes the tap that closes the menu. */
-.game-menu__shield {
-  position: fixed;
-  inset: 0;
-  z-index: 100;
-  touch-action: none;
-}
-
-/* A popover in the top layer: placed below its button by GameMenu. */
+/* A modal dialog in the top layer: placed below its button by GameMenu. */
 .game-menu {
   position: fixed;
   inset: auto;
   margin: 0;
   width: min(280px, calc(100vw - 24px));
-  padding: 6px;
+  max-width: none;
+  max-height: none;
+  /* The body fills the dialog: a click on the dialog itself is one on the backdrop. */
+  padding: 0;
   color: var(--text);
   /* Opaque: it lies over the place card's text. */
   background: #10172c;
 }
 
-.game-menu:popover-open {
+/* The page stays as it is: the backdrop only takes the tap that closes the menu. */
+.game-menu::backdrop {
+  background: transparent;
+}
+
+.game-menu__body {
   display: flex;
   flex-direction: column;
   gap: 2px;
+  padding: 6px;
 }
 
 .game-menu__item,
