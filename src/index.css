@@ -636,6 +636,14 @@ button:not(:disabled) {
   padding: 0;
 }
 
+/* Under the open menu, over everything else: takes the tap that closes the menu. */
+.game-menu__shield {
+  position: fixed;
+  inset: 0;
+  z-index: 100;
+  touch-action: none;
+}
+
 /* A popover in the top layer: placed below its button by GameMenu. */
 .game-menu {
   position: fixed;

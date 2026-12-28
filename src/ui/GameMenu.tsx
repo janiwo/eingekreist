@@ -1,4 +1,5 @@
-import { useId, useRef, type ReactNode, type Ref } from 'react'
+import { useEffect, useId, useRef, useState, type ReactNode, type Ref } from 'react'
+import { createPortal } from 'react-dom'
 import { useI18n } from '../i18n/context'
 import { HowToPlay } from './HowToPlay'
 import { LanguageSwitch } from './LanguageSwitch'
@@ -28,7 +29,25 @@ export function GameMenu({ howToPlay, exit }: GameMenuProps) {
   const menuRef = useRef<HTMLDivElement>(null)
   const exitRef = useRef<HTMLDialogElement>(null)
   // Before a dialog opens: hiding the menu hands focus back to its button, where the dialog returns it.
-  const hideMenu = () => menuRef.current?.hidePopover()
+  // A manual popover doesn't do that itself: focus inside the menu goes back by hand.
+  const hideMenu = () => {
+    const menu = menuRef.current
+    if (!menu) return
+    const hadFocus = menu.contains(document.activeElement)
+    menu.hidePopover()
+    if (hadFocus) buttonRef.current?.focus()
+  }
+  const [open, setOpen] = useState(false)
+
+  // A manual popover closes on Escape only by hand.
+  useEffect(() => {
+    if (!open) return
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') hideMenu()
+    }
+    document.addEventListener('keydown', onKeyDown)
+    return () => document.removeEventListener('keydown', onKeyDown)
+  }, [open])
 
   return (
     <>
@@ -46,16 +65,22 @@ export function GameMenu({ howToPlay, exit }: GameMenuProps) {
           <circle cx="19" cy="12" r="2" />
         </svg>
       </button>
-      {/* A native popover: Escape and a click outside close it, and it lies above the map. */}
+      {/* While open, a layer under the menu (the menu lies in the top layer) takes the tap that
+          closes it, so the tap never reaches the handover or the globe. Not the native light
+          dismiss of `popover="auto"`: it closes on `pointerup` and lets the click through. */}
+      {open &&
+        createPortal(<div className="game-menu__shield" data-testid="menu-shield" onClick={hideMenu} />, document.body)}
+      {/* A native popover above the map; Escape and a tap outside close it. */}
       <div
         ref={menuRef}
         id={menuId}
-        popover="auto"
+        popover="manual"
         role="group"
         aria-label={t.game.menu}
         className="card game-menu"
         onBeforeToggle={(e) => {
           if (e.newState === 'open' && buttonRef.current) placeBelow(e.currentTarget, buttonRef.current)
+          setOpen(e.newState === 'open')
         }}
       >
         {howToPlay && (
