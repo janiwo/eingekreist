@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { CLOSE, isFinalClose, roomSocketPath, type ClientMessage, type RoomError, type ServerMessage } from './protocol'
-import type { RoomView } from './room'
+import { REMOVE_AFTER_MS, type RoomView } from './room'
 import { deviceToken, type Profile } from './session'
 
 /** Waits before reconnecting: quickly at first, then every few seconds. */
@@ -20,6 +20,54 @@ export interface RoomConnection {
   clockOffset: number
   /** Sends to the room; `false` if the connection is down and the message was dropped. */
   send: (msg: ClientMessage) => boolean
+  /**
+   * Leaves the room. With the connection down, the leave is sent in the background once the room
+   * can be reached again, so the others don't wait for this device.
+   */
+  leave: () => void
+}
+
+const socketUrl = (code: string) => `${location.protocol === 'https:' ? 'wss' : 'ws'}://${location.host}${roomSocketPath(code)}`
+
+/** Leaves still on their way, by room code: each entry stops its attempts. */
+const pendingLeaves = new Map<string, () => void>()
+
+/**
+ * Tells room `code` that this device left, over a connection of its own that rejoins and leaves
+ * at once. Retries until the room confirms; gives up once the room would have removed the
+ * offline device anyway.
+ */
+function leaveInBackground(code: string, profile: Profile) {
+  pendingLeaves.get(code)?.()
+  const giveUpAt = Date.now() + REMOVE_AFTER_MS
+  let attempt = 0
+  let retry: ReturnType<typeof setTimeout> | undefined
+  let socket: WebSocket | null = null
+  let stopped = false
+  const stop = () => {
+    stopped = true
+    clearTimeout(retry)
+    socket?.close(1000)
+    if (pendingLeaves.get(code) === stop) pendingLeaves.delete(code)
+  }
+  const connect = () => {
+    if (Date.now() > giveUpAt) return stop()
+    const ws = (socket = new WebSocket(socketUrl(code)))
+    ws.onopen = () => {
+      const { name, color } = profile
+      ws.send(JSON.stringify({ type: 'join', token: deviceToken(), name, color } satisfies ClientMessage))
+      ws.send(JSON.stringify({ type: 'leave' } satisfies ClientMessage))
+    }
+    ws.onclose = (e) => {
+      if (stopped) return
+      socket = null
+      // Removed (the leave arrived), refused or replaced (the device is back in the room): done.
+      if (isFinalClose(e.code)) return stop()
+      retry = setTimeout(connect, RETRY_MS[Math.min(attempt++, RETRY_MS.length - 1)])
+    }
+  }
+  pendingLeaves.set(code, stop)
+  connect()
 }
 
 /**
@@ -43,9 +91,11 @@ export function useRoom(code: string, profile: Profile): RoomConnection {
     let attempt = 0
     let retry: ReturnType<typeof setTimeout> | undefined
 
+    // Back in the room: a leave still on its way would throw this device out again.
+    pendingLeaves.get(code)?.()
+
     const connect = () => {
-      const scheme = location.protocol === 'https:' ? 'wss' : 'ws'
-      const ws = new WebSocket(`${scheme}://${location.host}${roomSocketPath(code)}`)
+      const ws = new WebSocket(socketUrl(code))
       socketRef.current = ws
       // Every message took a while, so each sample underestimates the offset: the largest is closest.
       let offset = -Infinity
@@ -91,5 +141,9 @@ export function useRoom(code: string, profile: Profile): RoomConnection {
     return true
   }, [])
 
-  return { view, connected, ended, clockOffset, send }
+  const leave = useCallback(() => {
+    if (!send({ type: 'leave' })) leaveInBackground(code, profileRef.current)
+  }, [code, send])
+
+  return { view, connected, ended, clockOffset, send, leave }
 }

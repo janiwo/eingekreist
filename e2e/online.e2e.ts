@@ -131,6 +131,34 @@ test('a reload mid-round returns to the same seat, with the placed circle', asyn
   await expect(page.getByRole('button', { name: 'Abgeben' })).toBeVisible()
 })
 
+test('leaving while the connection is down reaches the room once it is back', async ({ page, browser }, testInfo) => {
+  await openGlobe(page)
+  const code = await createRoom(page, 'Anna')
+  const ben = await secondDevice(browser, testInfo)
+  // Ben's connections go through here: while `down`, each one is closed at once.
+  let down = false
+  const open = new Set<{ close: () => Promise<void> }>()
+  await ben.routeWebSocket(/\/api\/rooms\/.*\/ws$/, (ws) => {
+    if (down) return void ws.close()
+    ws.connectToServer()
+    open.add(ws)
+  })
+  await openGlobe(ben, `/?room=${code}`)
+  await joinByLink(ben, code, 'Ben')
+  await expect(page.getByText('Spieler (2/8)')).toBeVisible()
+
+  down = true
+  for (const ws of open) await ws.close()
+  await expect(ben.getByText('Verbindung unterbrochen')).toBeVisible()
+  await ben.getByRole('button', { name: 'Raum verlassen' }).click()
+  await expect(ben.getByRole('tab', { name: 'Online' })).toBeVisible()
+  // Still in the room, offline, until the leave gets through.
+  await expect(page.getByText('Spieler (2/8)')).toBeVisible()
+
+  down = false
+  await expect(page.getByText('Spieler (1/8)')).toBeVisible()
+})
+
 test('a shared link asks for the name, filled in from last time; a taken name is asked again', async ({ page, browser }, testInfo) => {
   await openGlobe(page)
   const code = await createRoom(page, 'Anna')

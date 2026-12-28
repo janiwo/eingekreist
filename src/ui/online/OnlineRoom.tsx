@@ -25,7 +25,7 @@ interface OnlineRoomProps {
 /** This device in an online room: the lobby, the game, then the final standings. */
 export function OnlineRoom({ code, profile, map, placesById, placesFailed, onRetry, onShowBorders, onExit }: OnlineRoomProps) {
   const { t } = useI18n()
-  const { view, connected, ended, clockOffset, send } = useRoom(code, profile)
+  const { view, connected, ended, clockOffset, send, leave: leaveRoom } = useRoom(code, profile)
 
   useEffect(() => {
     if (ended) onExit(ended)
@@ -52,7 +52,7 @@ export function OnlineRoom({ code, profile, map, placesById, placesFailed, onRet
   }, [map, view])
 
   const leave = () => {
-    send({ type: 'leave' })
+    leaveRoom()
     onExit(null)
   }
 
