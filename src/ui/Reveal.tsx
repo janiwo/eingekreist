@@ -61,14 +61,15 @@ export function Reveal({ players, round, targetScore, result, place, map, header
   // Whether the globe has left the place's view: then the button back to it shows.
   const [away, setAway] = useState(false)
 
-  const circles = useMemo(
-    () =>
-      round.turns.flatMap((turn): ColoredCircle[] => {
-        const color = players.find((p) => p.id === turn.playerId)?.color
-        return turn.circle && color ? [{ circle: turn.circle, color }] : []
-      }),
-    [round.turns, players],
+  // Kept by content: online, every room message (someone tapping „Ready“) brings new objects for
+  // the same round, and a new array would start the flight to the place anew (RevealLayers).
+  const circlesJson = JSON.stringify(
+    round.turns.flatMap((turn): ColoredCircle[] => {
+      const color = players.find((p) => p.id === turn.playerId)?.color
+      return turn.circle && color ? [{ circle: turn.circle, color }] : []
+    }),
   )
+  const circles = useMemo((): ColoredCircle[] => JSON.parse(circlesJson), [circlesJson])
 
   // Keeps the place clear of the header (top) and of this card (collapsed or not: the card
   // stays laid out, invisibly, so every flight goes to the same view): in the larger free area,

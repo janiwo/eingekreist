@@ -47,6 +47,8 @@ async function joinByLink(page: Page, code: string, name: string) {
 }
 
 test('plays an online game on two devices: lobby, a simultaneous round, ready check, end', async ({ page, browser }, testInfo) => {
+  // Two devices and a whole game: close to the default 30 s under a full parallel run.
+  test.setTimeout(60_000)
   const host = await openGlobe(page)
   const code = await createRoom(page, 'Anna')
   await expect(page.getByText('Spieler (1/8)')).toBeVisible()
@@ -78,9 +80,17 @@ test('plays an online game on two devices: lobby, a simultaneous round, ready ch
 
   // The reveal on both devices, then the ready check.
   for (const p of [page, ben]) await expect(p.getByTestId('reveal')).toContainText('Anna holt den Punkt')
+  // Ben looks elsewhere (`jumpTo` ends the flight to the place); Anna tapping „Ready“ must leave
+  // his globe where it is.
+  await ben.evaluate(() => window.__eingekreist!.map.jumpTo({ center: [-150, -40], zoom: 3 }))
   await page.getByRole('button', { name: 'Bereit' }).click()
   await expect(page.getByRole('button', { name: 'Warte auf die anderen …' })).toBeDisabled()
   await expect(ben.getByTestId('reveal').getByRole('img', { name: 'bereit' })).toHaveCount(1)
+  const benCamera = await ben.evaluate(() => {
+    const map = window.__eingekreist!.map
+    return { moving: map.isMoving(), center: map.getCenter().toArray(), zoom: map.getZoom() }
+  })
+  expect(benCamera).toEqual({ moving: false, center: [-150, -40], zoom: 3 })
   await ben.getByRole('button', { name: 'Bereit' }).click()
 
   for (const p of [page, ben]) await expect(p.getByTestId('end')).toContainText('Anna gewinnt!')
