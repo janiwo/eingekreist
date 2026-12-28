@@ -73,27 +73,31 @@ export function saveRoomCode(code: string | null, store = local()) {
   write(ROOM_KEY, code, store)
 }
 
-/** Where a placed circle belongs: one round of one room. */
+/**
+ * Where a placed circle belongs: one round of one room. The place tells games apart: a new game in
+ * the same room counts its rounds from 1 again.
+ */
 export interface DraftRound {
   code: string
   round: number
+  placeId: string
 }
 
 /**
  * The circle placed in this round, so a reload keeps it. It stays on the device: the room only
  * gets it on submit or when time runs out.
  */
-export function loadDraft({ code, round }: DraftRound, store = local()): Circle | null {
+export function loadDraft({ code, round, placeId }: DraftRound, store = local()): Circle | null {
   try {
     const saved = JSON.parse(read(DRAFT_KEY, store) ?? 'null') as (DraftRound & { circle: Circle }) | null
-    return saved?.code === code && saved.round === round ? saved.circle : null
+    return saved?.code === code && saved.round === round && saved.placeId === placeId ? saved.circle : null
   } catch {
     return null
   }
 }
 
-export function saveDraft({ code, round }: DraftRound, circle: Circle | null, store = local()) {
-  write(DRAFT_KEY, circle && JSON.stringify({ code, round, circle }), store)
+export function saveDraft({ code, round, placeId }: DraftRound, circle: Circle | null, store = local()) {
+  write(DRAFT_KEY, circle && JSON.stringify({ code, round, placeId, circle }), store)
 }
 
 /** The query parameter of a shared room link: `?room=K7QX`. */

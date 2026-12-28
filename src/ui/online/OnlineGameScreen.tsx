@@ -129,7 +129,7 @@ interface OnlineTurnProps {
  * game. A device that is offline at that moment doesn't submit.
  */
 function OnlineTurn({ code, round, color, map, deadline, send, onSubmitted }: OnlineTurnProps) {
-  const where = { code, round: round.number }
+  const where = { code, round: round.number, placeId: round.placeId }
   const [circle, setCircle] = useState<Circle | null>(() => loadDraft(where))
 
   return (
@@ -146,7 +146,10 @@ function OnlineTurn({ code, round, color, map, deadline, send, onSubmitted }: On
         if (circle) send({ type: 'draft', circle })
       }}
       onSubmit={() => {
-        if (circle && send({ type: 'submit', circle })) onSubmitted()
+        if (circle && send({ type: 'submit', circle })) {
+          saveDraft(where, null)
+          onSubmitted()
+        }
       }}
     />
   )
