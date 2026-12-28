@@ -15,7 +15,8 @@
  *   npm run screenshot -- --reveal --landmarks / sight 2,47,300 → landmarks only
  *   npm run screenshot -- --reveal --info / info 2,47,300 → landmarks only, then unfold the sight info (ⓘ)
  *   npm run screenshot -- --end / end         → play a game to target score 1 and show the end screen
- *   npm run screenshot -- --help / help      → open the instructions (start screen; with --handover/--reveal: game bar)
+ *   npm run screenshot -- --help / help      → open the instructions (start screen; with --handover/--reveal: game menu)
+ *   npm run screenshot -- --game --menu / menu → open the game bar's menu (with --game, --handover or --reveal)
  *   npm run screenshot -- "/?debug=places&place=france" france → show a place (view fits to it)
  *   npm run screenshot -- --online=start / online → online: the start screen's online tab
  *   npm run screenshot -- --online=lobby / lobby  → the lobby as host (a second device joins as Ben)
@@ -34,6 +35,7 @@ import { LOCALES, type Locale } from '../src/i18n/locale.ts'
 const args = process.argv.slice(2)
 const handover = args.includes('--handover')
 const help = args.includes('--help')
+const menu = args.includes('--menu')
 const allDevices = args.includes('--all')
 const end = args.includes('--end')
 const reveal = end || args.includes('--reveal')
@@ -59,6 +61,7 @@ const [path = '/', prefix = ''] = positional
 const [view, circle] = reveal ? [undefined, positional[2] ?? '10,20,1000'] : positional.slice(2)
 if (circle && !game) throw new Error('drawing a circle needs --game (the circle editor is part of a turn)')
 if (circle && handover) throw new Error('--handover shows no circle')
+if (menu && (!game || end)) throw new Error('--menu needs --game, --handover or --reveal')
 if (help && (end || (game && !handover && !reveal)))
   throw new Error('--help works on the start screen, --handover or --reveal (no help button during a turn or at the end)')
 const outDir = 'screenshots'
@@ -200,6 +203,7 @@ try {
         await page.getByTestId('end').waitFor()
       }
     } else if (game && !handover) await page.getByTestId('handover').click()
+    if (game && (help || menu)) await page.getByRole('button', { name: t.game.menu }).click()
     if (help) {
       await page.getByRole('button', { name: t.howToPlay.title }).click()
       await page.getByRole('dialog').waitFor()

@@ -43,8 +43,8 @@ export const en: Strings = {
   game: {
     round: (n: number) => `Round ${n}`,
     targetScore: (n: number) => `Goal: ${points(n)}`,
+    menu: 'Menu',
     newGame: 'New game',
-    newGameSymbol: '↺',
     confirmNewGame: 'This ends the current game.',
     confirm: 'Start new game',
     cancel: 'Keep playing',
@@ -150,7 +150,6 @@ export const en: Strings = {
     needMore: 'Waiting for at least one more person.',
     waitingForHost: (name: string) => `Waiting for ${name} to start the game …`,
     leave: 'Leave room',
-    leaveSymbol: '✕',
     confirmLeave: "You're leaving the room. You can't rejoin a game that is running.",
     confirmLeaveButton: 'Leave',
     stay: 'Stay',
@@ -181,7 +180,6 @@ export const en: Strings = {
   },
   howToPlay: {
     title: 'How to play',
-    openSymbol: '?',
     close: 'Close',
     closeSymbol: '✕',
     done: 'Got it',

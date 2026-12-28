@@ -104,3 +104,9 @@ export async function playTurn(page: Page, name: string, circle: Circle | typeof
   await page.evaluate((c) => window.__eingekreist!.setCircle!(c), c)
   await page.getByRole('button', { name: 'Abgeben' }).click()
 }
+
+/** Opens the game bar's menu (how to play, language, new game or leave room). */
+export async function openMenu(page: Page) {
+  await page.getByRole('button', { name: 'Menü' }).click()
+  await expect(page.getByRole('group', { name: 'Menü' })).toBeVisible()
+}

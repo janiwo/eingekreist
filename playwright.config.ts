@@ -1,6 +1,7 @@
 import { defineConfig, devices } from '@playwright/test'
 
-const PORT = 5199
+// E2E_PORT: a second checkout (git worktree) can test while another one runs its own server.
+const PORT = Number(process.env.E2E_PORT ?? 5199)
 
 /** Chromium flags so WebGL (MapLibre) works headless via software rendering. */
 export const webglArgs = ['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist']
