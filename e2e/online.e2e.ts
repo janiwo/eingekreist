@@ -29,21 +29,27 @@ async function submit(page: Page, circle: Circle) {
   await page.getByRole('button', { name: 'Abgeben' }).click()
 }
 
-/** Opens the online tab, enters the name and creates a room; returns its code. */
+/** On the name step: enters the name and goes on (into the room). */
+async function enterName(page: Page, name: string) {
+  await expect(page.getByTestId('name-screen')).toBeVisible()
+  await page.getByLabel('Dein Name').fill(name)
+  await page.getByRole('button', { name: 'Weiter' }).click()
+}
+
+/** Opens the online tab, creates a room and enters the name; returns the room's code. */
 async function createRoom(page: Page, name: string): Promise<string> {
   await page.getByRole('tab', { name: 'Online' }).click()
-  await page.getByLabel('Dein Name').fill(name)
   await page.getByRole('button', { name: 'Raum erstellen' }).click()
+  await enterName(page, name)
   await expect(page.getByTestId('lobby')).toBeVisible()
   return (await page.getByTestId('room-code').textContent())!
 }
 
-/** On the join screen of a shared link (a device without a name): enters the name and joins. */
+/** Opened through a shared link: enters the name and joins room `code`. */
 async function joinByLink(page: Page, code: string, name: string) {
-  await expect(page.getByRole('heading', { name: `Raum ${code} beitreten` })).toBeVisible()
-  await page.getByLabel('Dein Name').fill(name)
-  await page.getByRole('button', { name: 'Beitreten' }).click()
+  await enterName(page, name)
   await expect(page.getByTestId('lobby')).toBeVisible()
+  await expect(page.getByTestId('room-code')).toHaveText(code)
 }
 
 test('plays an online game on two devices: lobby, a simultaneous round, ready check, end', async ({ page, browser }, testInfo) => {
@@ -127,21 +133,22 @@ test('a reload mid-round returns to the same seat, with the placed circle', asyn
   await expect(page.getByRole('button', { name: 'Abgeben' })).toBeVisible()
 })
 
-test('a shared link joins right away on a device with a name; a taken name is asked again', async ({ page, browser }, testInfo) => {
+test('a shared link asks for the name, filled in from last time; a taken name is asked again', async ({ page, browser }, testInfo) => {
   await openGlobe(page)
   const code = await createRoom(page, 'Anna')
 
   const ben = await secondDevice(browser, testInfo)
   await ben.addInitScript(() => localStorage.setItem('eingekreist.profile', JSON.stringify({ name: 'Ben', color: '#43a047' })))
   await openGlobe(ben, `/?room=${code}`)
+  await expect(ben.getByLabel('Dein Name')).toHaveValue('Ben')
+  await ben.getByRole('button', { name: 'Weiter' }).click()
   await expect(ben.getByTestId('lobby')).toBeVisible()
   await expect(page.getByText('Spieler (2/8)')).toBeVisible()
 
   const anna2 = await secondDevice(browser, testInfo)
   await openGlobe(anna2, `/?room=${code}`)
-  await anna2.getByLabel('Dein Name').fill('anna')
-  await anna2.getByRole('button', { name: 'Beitreten' }).click()
-  await expect(anna2.getByTestId('join-screen').getByRole('alert')).toHaveText('Diesen Namen gibt es im Raum schon. Wähle einen anderen.')
+  await enterName(anna2, 'anna')
+  await expect(anna2.getByTestId('name-screen').getByRole('alert')).toHaveText('Diesen Namen gibt es im Raum schon. Wähle einen anderen.')
   await joinByLink(anna2, code, 'Cleo')
   await expect(page.getByText('Spieler (3/8)')).toBeVisible()
 })
@@ -151,6 +158,7 @@ test('says so when the room code is unknown', async ({ page }) => {
   await page.getByRole('tab', { name: 'Online' }).click()
   await page.getByLabel('Raum beitreten').fill('XXXX')
   await page.getByRole('button', { name: 'Beitreten' }).click()
+  await enterName(page, 'Anna')
   await expect(page.getByRole('alert')).toHaveText('Diesen Raum gibt es nicht (mehr).')
   // An impossible code doesn't even try.
   await page.getByLabel('Raum beitreten').fill('O0')

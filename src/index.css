@@ -1370,16 +1370,16 @@ button:not(:disabled) {
   gap: 16px;
 }
 
-/* Opened through a shared link or QR code: name, color, „Join“. */
-.setup .join-screen__title {
-  margin: 0;
+/* The name step before a room: name, color, „Next“. */
+.setup .name-screen__title {
+  margin: 0 0 12px;
   font-size: 22px;
   text-transform: none;
   letter-spacing: normal;
   color: inherit;
 }
 
-.join-screen .link-button {
+.name-screen .link-button {
   align-self: center;
 }
 

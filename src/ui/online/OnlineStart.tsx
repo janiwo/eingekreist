@@ -1,49 +1,29 @@
 import { useId, useState, type FormEvent } from 'react'
 import { useI18n } from '../../i18n/context'
 import { CODE_LENGTH, normalizeCode } from '../../online/code'
-import { API_ROOMS } from '../../online/protocol'
-import { MAX_NAME_LENGTH } from '../../game/types'
-import type { Profile } from '../../online/session'
-import { Swatches } from '../Swatches'
 
 interface OnlineStartProps {
-  profile: Profile
-  onProfileChange: (profile: Profile) => void
   /** The code from a shared link, if the app was opened through one. */
   initialCode: string | null
   /** Why the last attempt to be in a room ended, shown above the form. */
   notice: string | null
-  /** Enters the room `code` (just created, or to join). */
-  onEnter: (code: string) => void
+  /** To the name step, then a new room. */
+  onCreate: () => void
+  /** To the name step, then the room `code`. */
+  onJoin: (code: string) => void
 }
 
-/** The start screen's online tab: name and color, then create a room or join one by code. */
-export function OnlineStart({ profile, onProfileChange, initialCode, notice, onEnter }: OnlineStartProps) {
+/** The start screen's online tab: create a room or join one by code. The name comes next. */
+export function OnlineStart({ initialCode, notice, onCreate, onJoin }: OnlineStartProps) {
   const { t } = useI18n()
   const id = useId()
   const [code, setCode] = useState(initialCode ?? '')
-  const [creating, setCreating] = useState(false)
   const [error, setError] = useState<string | null>(null)
-
-  const create = async () => {
-    setCreating(true)
-    setError(null)
-    try {
-      const res = await fetch(API_ROOMS, { method: 'POST' })
-      if (!res.ok) throw new Error(`HTTP ${res.status}`)
-      const { code: created } = (await res.json()) as { code: string }
-      onEnter(created)
-    } catch (e) {
-      console.warn(e)
-      setError(t.online.createFailed)
-      setCreating(false)
-    }
-  }
 
   const join = (e: FormEvent) => {
     e.preventDefault()
     const normalized = normalizeCode(code)
-    if (normalized) onEnter(normalized)
+    if (normalized) onJoin(normalized)
     else setError(t.online.invalidCode(CODE_LENGTH))
   }
 
@@ -57,10 +37,8 @@ export function OnlineStart({ profile, onProfileChange, initialCode, notice, onE
         </p>
       )}
 
-      <ProfileFields profile={profile} onProfileChange={onProfileChange} />
-
-      <button type="button" className="button button--primary button--large" disabled={creating} onClick={create}>
-        {creating ? t.online.creating : t.online.create}
+      <button type="button" className="button button--primary button--large" onClick={onCreate}>
+        {t.online.create}
       </button>
 
       <div className="divider" aria-hidden="true">
@@ -95,55 +73,5 @@ export function OnlineStart({ profile, onProfileChange, initialCode, notice, onE
         </p>
       </form>
     </div>
-  )
-}
-
-interface ProfileFieldsProps {
-  profile: Profile
-  onProfileChange: (profile: Profile) => void
-}
-
-/** The name and color this device joins rooms with. */
-export function ProfileFields({ profile, onProfileChange }: ProfileFieldsProps) {
-  const { t } = useI18n()
-  const id = useId()
-  const [pickColor, setPickColor] = useState(false)
-  return (
-    <section>
-      <h2>
-        <label htmlFor={`${id}-name-input`}>
-          {t.online.yourName}
-        </label>
-      </h2>
-      <div className="player-row">
-        <button
-          type="button"
-          className="color-dot"
-          style={{ background: profile.color }}
-          aria-label={t.online.chooseColor}
-          aria-expanded={pickColor}
-          onClick={() => setPickColor(!pickColor)}
-        />
-        <input
-          id={`${id}-name-input`}
-          className="text-input"
-          value={profile.name}
-          placeholder={t.online.yourName}
-          maxLength={MAX_NAME_LENGTH}
-          autoComplete="nickname"
-          onChange={(e) => onProfileChange({ ...profile, name: e.target.value })}
-        />
-        {pickColor && (
-          <Swatches
-            label={t.online.chooseColor}
-            value={profile.color}
-            onPick={(color) => {
-              onProfileChange({ ...profile, color })
-              setPickColor(false)
-            }}
-          />
-        )}
-      </div>
-    </section>
   )
 }

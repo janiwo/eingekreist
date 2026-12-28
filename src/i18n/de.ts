@@ -122,14 +122,14 @@ export const de = {
     yourName: 'Dein Name',
     chooseColor: 'Deine Farbe ändern',
     create: 'Raum erstellen',
-    creating: 'Raum wird erstellt …',
     createFailed: 'Der Raum konnte nicht erstellt werden. Bitte versuche es noch einmal.',
     or: 'oder',
     joinTitle: 'Raum beitreten',
-    joinRoom: (code: string) => `Raum ${code} beitreten`,
     code: 'Raumcode',
     codePlaceholder: 'CODE',
     join: 'Beitreten',
+    /** The name step before the room: on to creating or joining it. */
+    next: 'Weiter',
     joinHint: 'Den Code bekommst du vom Host. Über einen geteilten Link oder QR-Code kommst du direkt in den Raum.',
     invalidCode: (length: number) => `Ein Raumcode hat ${length} Zeichen.`,
     /** Why this device isn't (or is no longer) in the room. */
