@@ -53,8 +53,6 @@ async function joinByLink(page: Page, code: string, name: string) {
 }
 
 test('plays an online game on two devices: lobby, a simultaneous round, ready check, end', async ({ page, browser }, testInfo) => {
-  // Two devices and a whole game: close to the default 30 s under a full parallel run.
-  test.setTimeout(60_000)
   const host = await openGlobe(page)
   const code = await createRoom(page, 'Anna')
   await expect(page.getByText('Spieler (1/8)')).toBeVisible()

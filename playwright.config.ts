@@ -13,6 +13,9 @@ export default defineConfig({
   fullyParallel: true,
   // One retry absorbs timeouts under load; a test that needs it is reported as flaky.
   retries: 1,
+  // The globe renders in software (SwiftShader): longer flows need more than the default 30 s
+  // while the suite runs in parallel.
+  timeout: 60_000,
   reporter: [['list'], ['html', { open: 'never', outputFolder: 'playwright-report' }]],
   use: {
     baseURL: `http://localhost:${PORT}`,
