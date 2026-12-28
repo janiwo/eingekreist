@@ -2,15 +2,18 @@ import { useId, useRef, type CSSProperties, type ReactNode } from 'react'
 import { createPortal } from 'react-dom'
 import { PLAYER_COLORS } from '../game/state'
 import { useI18n } from '../i18n/context'
-import { LanguageSwitch } from './LanguageSwitch'
 
 interface HowToPlayProps {
-  /** A round "?" button over the globe (game bar) instead of a text link (start screen). */
-  compact?: boolean
+  /** The button's look; a text link by default (start screen, lobby). */
+  className?: string
+  /** The button's content; the title by default. */
+  children?: ReactNode
+  /** Called before the dialog opens, e.g. to close the menu the button sits in. */
+  onOpen?: () => void
 }
 
 /** A button that opens the instructions in a modal dialog. */
-export function HowToPlay({ compact = false }: HowToPlayProps) {
+export function HowToPlay({ className = 'link-button how-to-play-link', children, onOpen }: HowToPlayProps) {
   const { t } = useI18n()
   const dialogRef = useRef<HTMLDialogElement>(null)
   const closeRef = useRef<HTMLButtonElement>(null)
@@ -22,16 +25,15 @@ export function HowToPlay({ compact = false }: HowToPlayProps) {
     <>
       <button
         type="button"
-        className={compact ? 'icon-button icon-button--small icon-button--panel' : 'link-button how-to-play-link'}
-        aria-label={compact ? t.howToPlay.title : undefined}
-        title={compact ? t.howToPlay.title : undefined}
+        className={className}
         onClick={() => {
+          onOpen?.()
           dialogRef.current?.showModal()
-          // The modal would focus the language switch first; Enter or Space must close, not switch.
+          // Enter or Space right away closes it.
           closeRef.current?.focus()
         }}
       >
-        {compact ? t.howToPlay.openSymbol : t.howToPlay.title}
+        {children ?? t.howToPlay.title}
       </button>
       {/* Native modal: focus trap and Escape come for free. Portaled out of the setup form's DOM
           (and its styles), so it can close through its own form. */}
@@ -50,7 +52,6 @@ export function HowToPlay({ compact = false }: HowToPlayProps) {
           <form method="dialog" onSubmit={(e) => e.stopPropagation()}>
             <div className="how-to-play__head">
               <h2 id={titleId}>{t.howToPlay.title}</h2>
-              <LanguageSwitch />
               <button ref={closeRef} className="icon-button" aria-label={t.howToPlay.close}>
                 {t.howToPlay.closeSymbol}
               </button>

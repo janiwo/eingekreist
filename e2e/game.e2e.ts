@@ -1,5 +1,5 @@
 import { expect, test, type Page } from '@playwright/test'
-import { nameInput, openGlobe, startGame, stored } from './helpers'
+import { nameInput, openGlobe, openMenu, startGame, stored } from './helpers'
 
 const prompt = (page: Page) => page.getByTestId('prompt')
 
@@ -48,9 +48,11 @@ test('creates a game that survives a reload', async ({ page }) => {
   expect(await stored(page)).toEqual(before)
 
   // "New game" (after confirming) returns to the setup with the same players and settings.
+  await openMenu(page)
   await page.getByRole('button', { name: 'Neues Spiel' }).click()
   await page.getByRole('button', { name: 'Weiterspielen' }).click()
   await expect(prompt(page)).toBeVisible()
+  await openMenu(page)
   await page.getByRole('button', { name: 'Neues Spiel' }).click()
   await page.getByRole('button', { name: 'Neues Spiel starten' }).click()
   await expect(nameInput(page, 1)).toHaveValue('Anna')
@@ -74,6 +76,7 @@ test('unnamed players play under their row\'s default name', async ({ page }) =>
   expect((await stored(page)).players.map((p: { name: string }) => p.name)).toEqual(['Dora', 'Player 2'])
 
   // Back in the setup, the default name is a placeholder again.
+  await openMenu(page)
   await page.getByRole('button', { name: 'Neues Spiel' }).click()
   await page.getByRole('button', { name: 'Neues Spiel starten' }).click()
   await expect(nameInput(page, 1)).toHaveValue('Dora')

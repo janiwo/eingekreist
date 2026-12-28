@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useId, useRef, useState, type CSSProperties, type Dispatch, type ReactNode } from 'react'
+import { useCallback, useEffect, useRef, useState, type CSSProperties, type Dispatch, type ReactNode } from 'react'
 import { playerOnTurn, turnDeadline, type GameAction, type PlayingState } from '../game/state'
 import { MAX_RADIUS_KM, MIN_RADIUS_KM, type Circle, type Place, type Player } from '../game/types'
 import { wikipediaLink } from '../game/wikipedia'
@@ -7,7 +7,7 @@ import { CATEGORY_THEME } from './categoryTheme'
 import { CircleEditor } from '../map/CircleEditor'
 import type { Map as MapLibreMap } from '../map/maplibre'
 import { FOCUS_FLIGHT_MS, START_VIEW, zoomForRadius } from '../map/view'
-import { HowToPlay } from './HowToPlay'
+import { GameMenu } from './GameMenu'
 import { ignoreKeyRepeat } from './keys'
 import { Reveal } from './Reveal'
 import { TurnTimer } from './TurnTimer'
@@ -85,15 +85,15 @@ export function GameScreen({ state, place, placesFailed, onRetry, map, dispatch,
           />
         )}
         <div className="game-bar__actions">
-          {/* Not during a turn: the timer runs, and the dialog would hide the globe. */}
-          {!playing && <HowToPlay compact />}
-          <ConfirmButton
-            label={t.game.newGame}
-            symbol={t.game.newGameSymbol}
-            question={t.game.confirmNewGame}
-            confirm={t.game.confirm}
-            cancel={t.game.cancel}
-            onConfirm={() => dispatch({ type: 'newGame' })}
+          <GameMenu
+            howToPlay={!playing}
+            exit={{
+              label: t.game.newGame,
+              question: t.game.confirmNewGame,
+              confirm: t.game.confirm,
+              cancel: t.game.cancel,
+              onConfirm: () => dispatch({ type: 'newGame' }),
+            }}
           />
         </div>
       </header>
@@ -405,46 +405,3 @@ export function Evaluating() {
   )
 }
 
-interface ConfirmButtonProps {
-  label: string
-  /** In place of the label on narrow screens. */
-  symbol: string
-  question: string
-  confirm: string
-  cancel: string
-  onConfirm: () => void
-}
-
-/** A game bar button that asks first: „New game“, or „Leave room“ online. */
-export function ConfirmButton({ label, symbol, question, confirm, cancel, onConfirm }: ConfirmButtonProps) {
-  const dialogRef = useRef<HTMLDialogElement>(null)
-  const questionId = useId()
-  return (
-    <>
-      <button
-        type="button"
-        className="button button--secondary button--panel button--small new-game-button"
-        // The label shrinks to a symbol on narrow screens; the name stays.
-        aria-label={label}
-        onClick={() => dialogRef.current?.showModal()}
-      >
-        <span className="new-game-button__label">{label}</span>
-        <span className="new-game-button__symbol" aria-hidden="true">
-          {symbol}
-        </span>
-      </button>
-      {/* Native modal: focus trap, Escape and backdrop come for free. */}
-      <dialog ref={dialogRef} className="card dialog" aria-labelledby={questionId}>
-        <p id={questionId}>{question}</p>
-        <form method="dialog" className="dialog__actions">
-          <button className="button button--secondary" autoFocus>
-            {cancel}
-          </button>
-          <button type="button" className="button button--primary" onClick={onConfirm}>
-            {confirm}
-          </button>
-        </form>
-      </dialog>
-    </>
-  )
-}

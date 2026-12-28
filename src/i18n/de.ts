@@ -43,9 +43,9 @@ export const de = {
   game: {
     round: (n: number) => `Runde ${n}`,
     targetScore: (n: number) => `Ziel: ${points(n)}`,
+    /** The game bar's menu: how to play, language and the way out. */
+    menu: 'Menü',
     newGame: 'Neues Spiel',
-    /** In place of the label on narrow screens. */
-    newGameSymbol: '↺',
     confirmNewGame: 'Das laufende Spiel wird beendet.',
     confirm: 'Neues Spiel starten',
     cancel: 'Weiterspielen',
@@ -163,7 +163,6 @@ export const de = {
     needMore: 'Warte auf mindestens eine weitere Person.',
     waitingForHost: (name: string) => `Warte, bis ${name} das Spiel startet …`,
     leave: 'Raum verlassen',
-    leaveSymbol: '✕',
     confirmLeave: 'Du verlässt den Raum. Einem laufenden Spiel kannst du danach nicht wieder beitreten.',
     confirmLeaveButton: 'Verlassen',
     stay: 'Bleiben',
@@ -201,8 +200,6 @@ export const de = {
   },
   howToPlay: {
     title: 'So wird gespielt',
-    /** Label of the compact button in the game bar. */
-    openSymbol: '?',
     close: 'Schließen',
     closeSymbol: '✕',
     done: 'Verstanden',

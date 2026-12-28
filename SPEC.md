@@ -39,7 +39,7 @@ The start screen has a switch „Ein Gerät | Online“ / "One device | Online" 
 - **Connections**: a reload or a dropped connection returns the player to their seat (the device keeps a token), score intact.
   - After **60 seconds** offline a player is removed for good: their score goes, and they can't rejoin the running game. With fewer than 2 players left, the game ends with the current standings.
   - If the host is offline for 30 seconds, the host role passes to the next connected player in join order. A host who leaves hands it on at once.
-- **End screen**: the host chooses „Nochmal spielen“ (same room and players, scores reset) or „Neues Spiel“ (back to the lobby, where others can join). Everyone else sees „<Host> entscheidet, wie es weitergeht.“ Anyone can leave the room („Raum verlassen“, also in the game bar, with a confirmation).
+- **End screen**: the host chooses „Nochmal spielen“ (same room and players, scores reset) or „Neues Spiel“ (back to the lobby, where others can join). Everyone else sees „<Host> entscheidet, wie es weitergeht.“ Anyone can leave the room („Raum verlassen“, also in the game bar's menu, with a confirmation).
 - **Trust**: friends are trusted. Circles and the next place stay on the server until the reveal; there is no further protection against cheating.
 
 ## 2. Round flow
@@ -77,13 +77,17 @@ The round flow of a hotseat game. Online, everyone draws at once instead (§1.1)
    - **Sight info**: for a landmark, an ⓘ button follows the place's name in the prompt card. Tapping it unfolds, inside the card, one sentence on what the sight is and why it matters, plus a link „Mehr auf Wikipedia ↗“ / "More on Wikipedia ↗". The link goes to the article in the UI language and opens in a new tab. Where German Wikipedia has no article, it links to the English one, labelled „Mehr auf Wikipedia (englisch) ↗“.
      - Only in the reveal and only for landmarks: never during a turn, on the handover screen or on the end screen. Other categories have no ⓘ.
      - Every reveal starts folded. Tapping ⓘ again or pressing Escape folds it. Tapping the globe doesn't.
-     - The unfolded text lies over the globe and moves nothing: the globe, the result card and later flights ignore it. The prompt card keeps clear of the buttons beside it, and on wide screens the text wraps at about 40 characters.
+     - The unfolded text lies over the globe and moves nothing: the globe, the result card and later flights ignore it. The prompt card keeps clear of the menu button beside it, and on wide screens the text wraps at about 40 characters.
 
 ### 2.1 Instructions
 
 - A „So wird gespielt“ dialog explains the game, briefly: goal, a round, scoring (with an illustration, and the 1 km minimum and 4000 km maximum radius and the minimum's button as a tip), end of the game and sudden death, and playing online.
 - The text is fixed: it doesn't change with the settings (target score, timer).
-- It opens from the start screen, the lobby and the game bar on the handover, waiting and reveal screens. It is not available during a turn (the timer runs) or on the end screen.
+- It opens from the start screen, the lobby and the game bar's menu on the handover, waiting and reveal screens. It is not available during a turn (the timer runs) or on the end screen.
+
+### 2.2 Game bar
+
+- Beside the prompt card, the game bar has one button, a menu („Menü“ / "Menu"). It holds „So wird gespielt“ (not during a turn, see 2.1), the language switch (also during a turn) and the way out: „Neues Spiel“ on one device, „Raum verlassen“ online. Both ask for confirmation first.
 - It never opens by itself.
 
 ## 3. Settings
@@ -139,7 +143,7 @@ Online, the host sets them in the lobby for the whole room (§1.1).
 
 - Languages: German and English, for the UI and the place names (e.g. „Elfenbeinküste“ / "Ivory Coast", „Mailand“ / "Milan"). English names are the most common English name, with the English Wikipedia title as the fallback.
   - The app starts in German if the browser's preferred language is German (`de`, `de-AT` …), otherwise in English.
-  - A "DE | EN" switch on the start screen and in the instructions changes it. The choice is remembered on the device.
+  - A "DE | EN" switch on the start screen, in the lobby and in the game bar's menu changes it. The choice is remembered on the device.
   - The app name stays „Eingekreist“, distances stay in km, and default player names are "Player 1", "Player 2" … in both languages.
   - The place pool is the same in both languages.
 - The prompt always shows the category. If a name is ambiguous within a category, a suffix is added.

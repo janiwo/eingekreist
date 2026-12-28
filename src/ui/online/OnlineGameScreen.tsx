@@ -5,8 +5,8 @@ import type { Map as MapLibreMap } from '../../map/maplibre'
 import type { ClientMessage } from '../../online/protocol'
 import type { RoomView, RoundView } from '../../online/room'
 import { loadDraft, saveDraft } from '../../online/session'
-import { ConfirmButton, Evaluating, LoadError, Prompt, TurnControls } from '../GameScreen'
-import { HowToPlay } from '../HowToPlay'
+import { Evaluating, LoadError, Prompt, TurnControls } from '../GameScreen'
+import { GameMenu } from '../GameMenu'
 import { Reveal } from '../Reveal'
 import { TurnTimer } from '../TurnTimer'
 
@@ -96,14 +96,16 @@ export function OnlineGameScreen({ view, connected, place, placesFailed, onRetry
           loadError={loadError}
         />
         <div className="game-bar__actions">
-          {!drawing && <HowToPlay compact />}
-          <ConfirmButton
-            label={t.online.leave}
-            symbol={t.online.leaveSymbol}
-            question={t.online.confirmLeave}
-            confirm={t.online.confirmLeaveButton}
-            cancel={t.online.stay}
-            onConfirm={onLeave}
+          <GameMenu
+            howToPlay={!drawing}
+            exit={{
+              label: t.online.leave,
+              question: t.online.confirmLeave,
+              confirm: t.online.confirmLeaveButton,
+              cancel: t.online.stay,
+              onConfirm: onLeave,
+              danger: true,
+            }}
           />
         </div>
       </header>
