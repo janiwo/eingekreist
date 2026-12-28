@@ -9,11 +9,12 @@ import type { Settings } from './game/types'
 import { useI18n } from './i18n/context'
 import { Globe } from './map/Globe'
 import type { Map as MapLibreMap } from './map/maplibre'
+import { API_ROOMS } from './online/protocol'
 import { codeFromUrl, loadProfile, loadRoomCode, ROOM_PARAM, saveProfile, saveRoomCode, type Profile } from './online/session'
 import type { RoomEnd } from './online/useRoom'
 import { EndScreen } from './ui/EndScreen'
 import { GameScreen } from './ui/GameScreen'
-import { JoinScreen } from './ui/online/JoinScreen'
+import { NameScreen } from './ui/online/NameScreen'
 import { OnlineRoom } from './ui/online/OnlineRoom'
 import { OnlineStart } from './ui/online/OnlineStart'
 import { SetupScreen, type PlayMode } from './ui/SetupScreen'
@@ -41,18 +42,19 @@ const LINK_CODE = (() => {
   return code
 })()
 
+/** What the name step leads to: a new room, or the room of a code or shared link. */
+type NameStep = { kind: 'create' } | { kind: 'join'; code: string }
+
 export default function App() {
   const { t } = useI18n()
   const [state, dispatch] = useReducer(gameReducer, undefined, initialState)
-  // Online: the room this device is in (kept across reloads), and what it joins with. A shared
-  // link joins right away on a device that has a name; otherwise it asks for one first.
-  const [roomCode, setRoomCode] = useState(() => {
-    if (!LINK_CODE) return loadRoomCode()
-    if (LINK_CODE !== loadRoomCode() && !loadProfile().name.trim()) return null
-    saveRoomCode(LINK_CODE)
-    return LINK_CODE
-  })
-  const [linkCode, setLinkCode] = useState(LINK_CODE)
+  // Online: the room this device is in (kept across reloads), and what it joins with. Creating,
+  // joining by code and a shared link all ask for the name first; a link to the room this device
+  // is already in goes straight back there.
+  const [roomCode, setRoomCode] = useState(() => (LINK_CODE && LINK_CODE !== loadRoomCode() ? null : loadRoomCode()))
+  const [nameStep, setNameStep] = useState<NameStep | null>(() =>
+    LINK_CODE && LINK_CODE !== loadRoomCode() ? { kind: 'join', code: LINK_CODE } : null,
+  )
   const [mode, setMode] = useState<PlayMode>(() => (LINK_CODE || roomCode ? 'online' : 'local'))
   const [profile, setProfile] = useState(loadProfile)
   const [onlineNotice, setOnlineNotice] = useState<string | null>(null)
@@ -115,20 +117,37 @@ export default function App() {
   }
   const enterRoom = (code: string) => {
     setOnlineNotice(null)
+    setNameStep(null)
     saveRoomCode(code)
     setRoomCode(code)
+  }
+  const toNameStep = (step: NameStep) => {
+    setOnlineNotice(null)
+    setNameStep(step)
+  }
+  const createRoom = async () => {
+    let code: string
+    try {
+      const res = await fetch(API_ROOMS, { method: 'POST' })
+      if (!res.ok) throw new Error(`HTTP ${res.status}`)
+      ;({ code } = (await res.json()) as { code: string })
+    } catch (e) {
+      console.warn(e)
+      throw new Error(t.online.createFailed)
+    }
+    enterRoom(code)
   }
   const exitRoom = useCallback(
     (reason: RoomEnd | null) => {
       // Replaced: the seat lives on in another tab, which a reload should return to.
       if (reason !== 'replaced') saveRoomCode(null)
       setRoomCode(null)
-      // A taken name can be fixed on the join screen; anything else goes to the start screen.
-      if (reason !== 'nameTaken') setLinkCode(null)
+      // A taken name can be fixed on the name step; anything else goes to the start screen.
+      setNameStep(reason === 'nameTaken' && roomCode ? { kind: 'join', code: roomCode } : null)
       setMode('online')
       setOnlineNotice(reason && t.online.errors[reason])
     },
-    [t],
+    [t, roomCode],
   )
 
   let screen: ReactNode
@@ -152,16 +171,15 @@ export default function App() {
         onExit={exitRoom}
       />
     )
-  } else if (linkCode) {
+  } else if (nameStep) {
     screen = (
-      <JoinScreen
-        code={linkCode}
+      <NameScreen
         profile={profile}
         onProfileChange={changeProfile}
         notice={onlineNotice}
-        onJoin={() => enterRoom(linkCode)}
+        onNext={nameStep.kind === 'create' ? createRoom : () => enterRoom(nameStep.code)}
         onCancel={() => {
-          setLinkCode(null)
+          setNameStep(null)
           setOnlineNotice(null)
           setMode('online')
         }}
@@ -177,11 +195,10 @@ export default function App() {
         onModeChange={setMode}
         online={
           <OnlineStart
-            profile={profile}
-            onProfileChange={changeProfile}
             initialCode={LINK_CODE}
             notice={onlineNotice}
-            onEnter={enterRoom}
+            onCreate={() => toNameStep({ kind: 'create' })}
+            onJoin={(code) => toNameStep({ kind: 'join', code })}
           />
         }
       />

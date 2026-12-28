@@ -22,8 +22,9 @@ Last updated: 2026-12-27
 
 The start screen has a switch „Ein Gerät | Online“ / "One device | Online" under the title. „Ein Gerät“ shows the hotseat setup as before.
 
-- **Online tab**: the player's name (with their color dot) and „Raum erstellen“; below a divider „oder“, „Raum beitreten“ with a code field and „Beitreten“. Name and color are remembered on the device. An empty name becomes the first free „Player N“.
-- **Room**: whoever creates it is the **host**. Others join with the **room code** (4 characters, case-insensitive, no lookalikes such as 0/O or 1/I) or a shared link / QR code (`?room=CODE`). The link joins right away on a device that has a name from before; otherwise a short join screen („Raum CODE beitreten“) asks for name and color, with one „Beitreten“ button and „Zurück zum Start“. If the name is taken, the join screen asks again; other errors go to the start screen's online tab.
+- **Online tab**: „Raum erstellen“; below a divider „oder“, „Raum beitreten“ with a code field and „Beitreten“. No name here.
+- **Name step**: „Raum erstellen“, „Beitreten“ and a shared link all lead to the same screen: the heading „Dein Name“ / "Your name", the color dot and the name field, then „Weiter“ / "Next" and „Zurück zum Start“. Name and color are remembered on the device and filled in next time. An empty name becomes the first free „Player N“. The room is only created on „Weiter“.
+- **Room**: whoever creates it is the **host**. Others join with the **room code** (4 characters, case-insensitive, no lookalikes such as 0/O or 1/I) or a shared link / QR code (`?room=CODE`). A link to the room the device is already in goes straight back there. If the name is taken, the name step asks again; other errors go to the start screen's online tab.
   - No accounts, no matchmaking. Joining is only possible in the lobby, up to 8 players, one per device, under a name nobody in the room has.
   - A room is deleted once nobody is in it, or 30 minutes after it was created if nobody ever joined. There is no game history.
 - **Lobby**: the room code large at the top, with „Link teilen“ (system share sheet, else copy) and „QR-Code“ (a dialog). Below: the players with „Host“ and „Du“ badges and an offline hint; then the settings (§3) and „Spiel starten“.
