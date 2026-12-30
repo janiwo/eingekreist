@@ -14,7 +14,7 @@
  *   npm run screenshot -- --reveal --collapsed / bar 2,47,300 → then collapse the result card into its bar
  *   npm run screenshot -- --reveal --landmarks / sight 2,47,300 → landmarks only
  *   npm run screenshot -- --reveal --events / event 2,47,300 → events only (also with --info)
- *   npm run screenshot -- --reveal --info / info 2,47,300 → landmarks only, then unfold the sight info (ⓘ)
+ *   npm run screenshot -- --reveal --info / info 2,47,300 → landmarks only (or --events), then unfold the info (ⓘ)
  *   npm run screenshot -- --end / end         → play a game to target score 1 and show the end screen
  *   npm run screenshot -- --help / help      → open the instructions (start screen; with --handover/--reveal: game menu)
  *   npm run screenshot -- --game --menu / menu → open the game bar's menu (with --game, --handover or --reveal)

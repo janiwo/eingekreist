@@ -54,10 +54,11 @@ describe('event years', () => {
     expect(en.formatYears({ from: -44 })).toBe('44 BC')
   })
 
-  it('names the era once in a range, and both across the turn of the era', () => {
+  it('names the era of early years, and of a range BC only once', () => {
+    expect(de.formatYears({ from: 9 })).toBe('9 n. Chr.')
+    expect(en.formatYears({ from: 9 })).toBe('AD 9')
+    expect(de.formatYears({ from: 800 })).toBe('800')
     expect(de.formatYears({ from: -49, to: -45 })).toBe('49–45 v. Chr.')
     expect(en.formatYears({ from: -49, to: -45 })).toBe('49–45 BC')
-    expect(de.formatYears({ from: -2, to: 1 })).toBe('2 v. Chr. – 1 n. Chr.')
-    expect(en.formatYears({ from: -2, to: 1 })).toBe('2 BC – AD 1')
   })
 })

@@ -3,7 +3,7 @@ import { placeCenter } from '../src/geo/placeView'
 import { CIRCLES_LAYER_ID, MARKER_LAYER_ID, PLACE_LAYER_ID } from '../src/map/RevealLayers'
 import { wikipediaLink } from '../src/game/wikipedia'
 import { de } from '../src/i18n/de'
-import { HIT, MISS, nameInput, openGlobe, places, playTurn, setUpGame, startTurn, stored } from './helpers'
+import { HIT, keepCategories, MISS, nameInput, openGlobe, places, playTurn, setUpGame, startTurn, stored } from './helpers'
 
 const reveal = (page: Page) => page.getByTestId('reveal')
 const handover = (page: Page) => page.getByTestId('handover')
@@ -212,9 +212,7 @@ test('collapses the result card to a bar and expands it again, without moving th
 
 test('explains a landmark on request in the reveal, without moving anything', async ({ page }) => {
   const { expectNoErrors } = await openGlobe(page)
-  for (const c of ['Länder', 'Städte', 'Inseln', 'Landschaften', 'Gewässer', 'Ereignisse']) {
-    await page.getByRole('button', { name: c }).click()
-  }
+  await keepCategories(page, 'landmark')
   await setUpGame(page, ['Anna', 'Ben'], { noTimer: true })
   const button = page.getByRole('button', { name: 'Was ist das?' })
   const info = page.getByTestId('place-info')
@@ -262,9 +260,7 @@ test('explains a landmark on request in the reveal, without moving anything', as
 
 test('shows an event with its year during the turn, and explains it in the reveal', async ({ page }) => {
   const { expectNoErrors } = await openGlobe(page)
-  for (const c of ['Länder', 'Städte', 'Inseln', 'Landschaften', 'Gewässer', 'Sehenswürdigkeiten']) {
-    await page.getByRole('button', { name: c }).click()
-  }
+  await keepCategories(page, 'event')
   await setUpGame(page, ['Anna', 'Ben'], { noTimer: true })
   const prompt = page.getByTestId('prompt')
   const button = page.getByRole('button', { name: 'Was ist das?' })
@@ -291,9 +287,7 @@ test('shows an event with its year during the turn, and explains it in the revea
 
 test('has no sight info for places other than landmarks and events', async ({ page }) => {
   const { expectNoErrors } = await openGlobe(page)
-  for (const c of ['Städte', 'Inseln', 'Landschaften', 'Gewässer', 'Sehenswürdigkeiten', 'Ereignisse']) {
-    await page.getByRole('button', { name: c }).click()
-  }
+  await keepCategories(page, 'country')
   await setUpGame(page, ['Anna', 'Ben'], { noTimer: true })
   await playTurn(page, 'Anna', MISS)
   await playTurn(page, 'Ben', MISS)
@@ -305,9 +299,7 @@ test('has no sight info for places other than landmarks and events', async ({ pa
 
 test('pins a landmark in the middle of the view, with every circle around it', async ({ page }) => {
   const { expectNoErrors } = await openGlobe(page)
-  for (const c of ['Länder', 'Städte', 'Inseln', 'Landschaften', 'Gewässer', 'Ereignisse']) {
-    await page.getByRole('button', { name: c }).click()
-  }
+  await keepCategories(page, 'landmark')
   await setUpGame(page, ['Anna', 'Ben'], { noTimer: true })
   await playTurn(page, 'Anna', HIT)
   // A wide miss next to the place: the view zooms out to show it.

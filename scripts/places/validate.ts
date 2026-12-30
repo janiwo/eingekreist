@@ -228,7 +228,10 @@ export function validatePlaces(places: Place[], json: string, globe?: Globe): Re
     if (crossed > 0) err(`${crossed} self-intersections`)
 
     // Visible on the globe (spec §4.5): faulty entries are left out of the list, not patched.
-    if (globe && p.category !== 'water' && !globe.atSea.has(p.id) && !touchesLand(polys, globe)) err('does not touch the land drawn on the globe')
+    if (globe && p.category !== 'water') {
+      const atSea = globe.atSea.has(p.id)
+      if (touchesLand(polys, globe) === atSea) err(atSea ? 'marked as at sea, but touches land' : 'does not touch the land drawn on the globe')
+    }
     if (globe?.marine.has(p.id)) {
       const share = mainPartShare(polys)
       if (share < MIN_MARINE_MAIN_PART) err(`fragmented: largest part holds only ${Math.round(share * 100)}% of the area`)

@@ -2,8 +2,9 @@ import { expect, type Page } from '@playwright/test'
 import { readFileSync } from 'node:fs'
 import { decodePlaces, type PlaceFile } from '../src/data/placeCodec'
 import { STORAGE_KEY } from '../src/game/persistence'
-import type { Circle } from '../src/game/types'
+import { CATEGORIES, type Category, type Circle } from '../src/game/types'
 import { polygonsOf } from '../src/geo/polygons'
+import { de } from '../src/i18n/de'
 
 export const nameInput = (page: Page, n: number) => page.getByLabel(`Name von Spieler ${n}`)
 /** The radius readout. */
@@ -109,4 +110,11 @@ export async function playTurn(page: Page, name: string, circle: Circle | typeof
 export async function openMenu(page: Page) {
   await page.getByRole('button', { name: 'Menü' }).click()
   await expect(page.getByRole('dialog', { name: 'Menü' })).toBeVisible()
+}
+
+/** Switches every other category off on the start screen (German UI). */
+export async function keepCategories(page: Page, ...keep: Category[]) {
+  for (const c of CATEGORIES.filter((c) => !keep.includes(c))) {
+    await page.getByRole('button', { name: de.categories[c].plural }).click()
+  }
 }

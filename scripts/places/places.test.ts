@@ -167,8 +167,9 @@ describe('place dataset', () => {
       ])
     })
 
-    it('lets only events marked as at sea lie off the drawn land', () => {
+    it('lets only events marked as at sea lie off the drawn land, and those must', () => {
       expect(errors(place('wreck', 'event', [square(30, 5, 0.2)]))).toEqual([])
+      expect(errors(place('wreck', 'event', [square(5, 5, 0.2)]))).toEqual(['wreck: marked as at sea, but touches land'])
       expect(errors(place('lost', 'event', [square(30, 5, 0.2)]))).toEqual(['lost: does not touch the land drawn on the globe'])
     })
 

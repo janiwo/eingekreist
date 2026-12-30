@@ -4,12 +4,12 @@ import type { Locale } from './locale'
 const kmFormat = new Intl.NumberFormat('de-DE', { maximumFractionDigits: 1 })
 const listFormat = new Intl.ListFormat('de', { type: 'conjunction' })
 const points = (n: number) => `${n} ${n === 1 ? 'Punkt' : 'Punkte'}`
-/** „1968“, „1941–1944“, „44 v. Chr.“; a range within one era names it once. */
-const formatYears = ({ from, to = from }: EventYears): string => {
-  const year = (y: number) => (y < 0 ? `${-y} v. Chr.` : `${y}`)
-  if (from === to) return year(from)
+/** „1968“, „1941–1944“, „44 v. Chr.“, „9 n. Chr.“ (a bare 9 wouldn't read as a year). */
+const formatYears = ({ from, to }: EventYears): string => {
+  const year = (y: number) => (y < 0 ? `${-y} v. Chr.` : y < 100 ? `${y} n. Chr.` : `${y}`)
+  if (to === undefined) return year(from)
   if (from < 0 && to < 0) return `${-from}–${year(to)}`
-  return from < 0 ? `${year(from)} – ${to} n. Chr.` : `${from}–${to}`
+  return `${year(from)}–${year(to)}`
 }
 const formatKm = (km: number) => `${kmFormat.format(km)} km`
 // Shared by the turn buttons and the instructions that name them.

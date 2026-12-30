@@ -76,6 +76,9 @@ async function pages(lang: Locale, titles: string[]): Promise<Map<string, { page
 }
 
 const withInfo = placeSources.filter((p) => p.info)
+// Only a landmark's German article must be the one English Wikipedia links to: for an event, one
+// language often covers it in the article on the person.
+const compared = withInfo.filter((p) => p.category === 'landmark')
 const problems: string[] = []
 
 // English first: its language links name the German articles to compare with.
@@ -84,7 +87,7 @@ const linkedDe = (p: (typeof withInfo)[number]) =>
   en.get(p.info!.wiki.en)?.page?.langlinks?.find((l) => l.lang === 'de')?.title
 const found = new Map<Locale, Awaited<ReturnType<typeof pages>>>([['en', en]])
 for (const lang of LOCALES.filter((l) => l !== 'en')) {
-  const titles = withInfo.flatMap((p) => [p.info!.wiki[lang], lang === 'de' ? linkedDe(p) : undefined])
+  const titles = [...withInfo.map((p) => p.info!.wiki[lang]), ...(lang === 'de' ? compared.map(linkedDe) : [])]
   found.set(lang, await pages(lang, [...new Set(titles.filter((t) => t !== undefined))]))
 }
 
@@ -99,9 +102,8 @@ for (const lang of LOCALES) {
   }
 }
 
-// A landmark's German article is the one English Wikipedia links to (that link may be a redirect).
-// Not so for events: one language often covers an event in the article on the person.
-for (const p of withInfo.filter((p) => p.category === 'landmark')) {
+// That link may be a redirect.
+for (const p of compared) {
   const linked = linkedDe(p)
   const target = linked && (found.get('de')!.get(linked)?.redirect ?? linked)
   const de = p.info!.wiki.de

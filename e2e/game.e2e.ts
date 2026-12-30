@@ -1,5 +1,5 @@
 import { expect, test, type Page } from '@playwright/test'
-import { nameInput, openGlobe, openMenu, startGame, stored } from './helpers'
+import { keepCategories, nameInput, openGlobe, openMenu, startGame, stored } from './helpers'
 
 const prompt = (page: Page) => page.getByTestId('prompt')
 
@@ -18,9 +18,7 @@ test('creates a game that survives a reload', async ({ page }) => {
   await page.getByRole('button', { name: 'Weniger' }).click()
   await expect(page.getByTestId('target-score')).toHaveText('4')
   await page.getByLabel('Zeit pro Zug').selectOption({ label: 'Ohne Zeitlimit' })
-  for (const c of ['Länder', 'Städte', 'Inseln', 'Landschaften', 'Ereignisse']) {
-    await page.getByRole('button', { name: c }).click()
-  }
+  await keepCategories(page, 'water', 'landmark')
   await expect(page.getByRole('button', { name: 'Gewässer' })).toHaveAttribute('aria-pressed', 'true')
 
   // Duplicate names block the start.

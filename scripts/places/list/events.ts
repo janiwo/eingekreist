@@ -1,4 +1,4 @@
-import type { EventYears, LngLat } from '../../../src/game/types.ts'
+import type { LngLat } from '../../../src/game/types.ts'
 import type { Entry, InfoEntry } from '../types.ts'
 
 /**
@@ -18,7 +18,7 @@ const at = (
   point: LngLat,
   info: InfoEntry,
   { bufferKm = 1, atSea = false } = {},
-): Entry & { years: EventYears } => ({
+): Entry => ({
   id,
   name,
   years: typeof years === 'number' ? { from: years } : { from: years[0], to: years[1] },

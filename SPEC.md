@@ -154,7 +154,7 @@ Online, the host sets them in the lobby for the whole room (§1.1).
   - The place pool is the same in both languages.
 - The prompt always shows the category. If a name is ambiguous within a category, a suffix is added.
 - Event names are noun phrases and never name the place. Where the usual name does (Battle of Waterloo), a paraphrase is used if it is still unambiguous and recognisable; otherwise the event is left out.
-- Years of events: „(1968)“, ranges „(1941–1944)“, ancient events „(44 v. Chr.)“ / "(44 BC)".
+- Years of events: „(1968)“, ranges „(1941–1944)“, ancient events „(44 v. Chr.)“ / "(44 BC)"; years before 100 AD name the era too, „(9 n. Chr.)“ / "(AD 9)".
 
 ### 4.5 Dataset
 
