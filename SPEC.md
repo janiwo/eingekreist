@@ -124,6 +124,7 @@ Online, the host sets them in the lobby for the whole room (§1.1).
 - **Events** are historical events from all eras and continents; the target is the place where they happened.
   - Every event has a known spot, buffered like a landmark. A whole city is not a target. The one exception is the Varusschlacht: its site is disputed, so its area (50 km radius) covers the main candidates.
   - Events spread over a region, or lasting longer than about 5 years, are left out.
+  - Every event's spot must be verifiable online: one source says the event happened there, and one gives the coordinates of that place. Events whose spot can't be verified are left out.
   - An event may share its location with a landmark or a city; both can come up in one game.
 
 ### 4.2 Drawing places

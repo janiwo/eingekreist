@@ -83,7 +83,7 @@ export const events: Entry[] = [
     summary: 'Martin Luther soll seine 95 Thesen gegen den Ablasshandel an die Tür der Schlosskirche in Wittenberg geschlagen haben, der Beginn der Reformation.',
     wiki: '95 Thesen',
   }),
-  at('moctezuma-death', 'Tod Moctezumas II.', 1520, [-99.1332, 19.4326], {
+  at('moctezuma-death', 'Tod Moctezumas II.', 1520, [-99.1345, 19.4344], {
     summary: 'Der Aztekenherrscher starb als Gefangener der Spanier unter Hernán Cortés in seiner Hauptstadt im heutigen Mexiko-Stadt (damals Tenochtitlan).',
     wiki: 'Moctezuma II.',
   }),
@@ -103,7 +103,7 @@ export const events: Entry[] = [
     summary: 'Protestantische Adlige warfen zwei kaiserliche Statthalter und einen Sekretär aus einem Fenster der Prager Burg; alle drei überlebten.',
     wiki: 'Zweiter Prager Fenstersturz',
   }),
-  at('vasa-sinking', 'Untergang der Vasa', 1628, [18.0935, 59.3215], {
+  at('vasa-sinking', 'Untergang der Vasa', 1628, [18.1, 59.3208], {
     summary: 'Das schwedische Kriegsschiff sank auf seiner Jungfernfahrt noch im Hafen von Stockholm und wurde 1961 fast vollständig erhalten gehoben.',
     wiki: 'Vasa',
   }),
@@ -595,7 +595,7 @@ export const events: Entry[] = [
     summary: 'Ihr Wagen prallte auf der Flucht vor Fotografen in der Unterführung an der Pont de l’Alma in Paris gegen einen Pfeiler.',
     wiki: 'Diana, Princess of Wales',
   }),
-  at('good-friday-agreement', 'Unterzeichnung des Karfreitagsabkommens', 1998, [-5.842, 54.604], {
+  at('good-friday-agreement', 'Unterzeichnung des Karfreitagsabkommens', 1998, [-5.8302, 54.5992], {
     summary: 'In Stormont in Belfast einigten sich die Parteien und beendeten drei Jahrzehnte Gewalt zwischen Protestanten und Katholiken in Nordirland.',
     wiki: 'Karfreitagsabkommen',
   }),
