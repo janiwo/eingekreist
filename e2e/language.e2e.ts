@@ -26,7 +26,8 @@ test.describe('in an English browser', () => {
     const { round } = await stored(page)
     const name = englishName(round.placeId)
     expect(name).toBeTruthy()
-    await expect(prompt.locator('.prompt__place')).toHaveText(name!)
+    // The name alone: an event's year follows it.
+    await expect(prompt.locator('.prompt__place strong')).toHaveText(name!)
     await expect(prompt).toContainText('Player 1’s turn')
 
     await page.evaluate((c) => window.__eingekreist!.setCircle!(c), await hitCircle(page))

@@ -13,7 +13,8 @@
  *   npm run screenshot -- --reveal --focus=2 / focus 2,47,300 → then click the 2nd result row (fly to its circle)
  *   npm run screenshot -- --reveal --collapsed / bar 2,47,300 → then collapse the result card into its bar
  *   npm run screenshot -- --reveal --landmarks / sight 2,47,300 → landmarks only
- *   npm run screenshot -- --reveal --info / info 2,47,300 → landmarks only, then unfold the sight info (ⓘ)
+ *   npm run screenshot -- --reveal --events / event 2,47,300 → events only (also with --info)
+ *   npm run screenshot -- --reveal --info / info 2,47,300 → landmarks only (or --events), then unfold the info (ⓘ)
  *   npm run screenshot -- --end / end         → play a game to target score 1 and show the end screen
  *   npm run screenshot -- --help / help      → open the instructions (start screen; with --handover/--reveal: game menu)
  *   npm run screenshot -- --game --menu / menu → open the game bar's menu (with --game, --handover or --reveal)
@@ -44,8 +45,8 @@ const collapsed = args.includes('--collapsed')
 if (collapsed && !reveal) throw new Error('--collapsed needs --reveal (it folds the result card)')
 const info = args.includes('--info')
 if (info && (!reveal || end)) throw new Error('--info needs --reveal (it unfolds the sight info in the reveal)')
-const landmarksOnly = info || args.includes('--landmarks')
-if (landmarksOnly && !game) throw new Error('--landmarks needs a game (--game, --handover or --reveal)')
+const only = args.includes('--events') ? 'event' : info || args.includes('--landmarks') ? 'landmark' : undefined
+if (only && !game) throw new Error('--landmarks and --events need a game (--game, --handover or --reveal)')
 const focus = Number(args.find((a) => a.startsWith('--focus='))?.slice('--focus='.length) ?? 0)
 if (focus && !reveal) throw new Error('--focus needs --reveal (it clicks a result row)')
 const lang = (args.find((a) => a.startsWith('--lang='))?.slice('--lang='.length) ?? 'de') as Locale
@@ -177,9 +178,9 @@ try {
       .catch(() => logs.push('timeout: globe not loaded'))
     // At --end, target score 1: the first round decides the game.
     const settings = end ? { targetScore: 1 } : undefined
-    // Landmarks only (they have the sight info): the other categories' chips off.
-    if (landmarksOnly) {
-      for (const c of CATEGORIES.filter((c) => c !== 'landmark')) {
+    // One category only: the other categories' chips off.
+    if (only) {
+      for (const c of CATEGORIES.filter((c) => c !== only)) {
         await page.getByRole('button', { name: t.categories[c].plural }).click()
       }
     }

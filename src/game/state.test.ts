@@ -116,9 +116,9 @@ describe('setup', () => {
   it('keeps at least one category active, in canonical order', () => {
     let s: GameState = setup()
     for (const category of CATEGORIES) s = gameReducer(s, { type: 'toggleCategory', category })
-    expect(asSetup(s).settings.categories).toEqual(['landmark'])
+    expect(asSetup(s).settings.categories).toEqual(['event'])
     s = run(s, { type: 'toggleCategory', category: 'city' })
-    expect(asSetup(s).settings.categories).toEqual(['city', 'landmark'])
+    expect(asSetup(s).settings.categories).toEqual(['city', 'event'])
   })
 })
 
@@ -505,6 +505,19 @@ describe('persistence', () => {
     expect(loadGame(storage)).toBeNull()
     saveGame({ ...setup(), settings: { ...setup().settings, categories: [] } }, storage)
     expect(loadGame(storage)).toBeNull()
+  })
+
+  it('switches events on for games from before events, unless other categories were off', () => {
+    const storage = memory()
+    const load = (version: number, categories: readonly string[]) => {
+      storage.setItem(STORAGE_KEY, JSON.stringify({ version, state: { ...setup(), settings: { ...setup().settings, categories } } }))
+      return loadGame(storage)?.settings.categories
+    }
+    const old = CATEGORIES.filter((c) => c !== 'event')
+    expect(load(5, old)).toEqual(CATEGORIES)
+    expect(load(5, ['city', 'water'])).toEqual(['city', 'water'])
+    // Saved since: events were switched off on purpose.
+    expect(load(6, old)).toEqual(old)
   })
 
   it('swallows storage errors', () => {

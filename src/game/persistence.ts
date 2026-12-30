@@ -6,10 +6,12 @@ export const STORAGE_KEY = 'eingekreist.game'
  * Bump whenever the shape of `GameState` changes: saved games of another version are dropped
  * rather than checked field by field.
  */
-const VERSION = 5
+const VERSION = 6
+/** The version before events came in; its games are still loaded (see `withEvents`). */
+const VERSION_WITHOUT_EVENTS = 5
 
 interface Stored {
-  version: typeof VERSION
+  version: number
   state: GameState
 }
 
@@ -21,8 +23,9 @@ export function loadGame(storage: Pick<Storage, 'getItem'> | undefined = globalT
     const raw = storage?.getItem(STORAGE_KEY)
     if (!raw) return null
     const stored = JSON.parse(raw) as Partial<Stored>
-    const state = stored.state
-    if (stored.version !== VERSION || !state || !PHASES.includes(state.phase)) return null
+    const known = stored.version === VERSION || stored.version === VERSION_WITHOUT_EVENTS
+    if (!known || !stored.state || !PHASES.includes(stored.state.phase)) return null
+    const state = stored.version === VERSION_WITHOUT_EVENTS ? withEvents(stored.state) : stored.state
     // Categories index the UI's texts; an unknown one would crash every render.
     const categories = state.phase === 'playing' ? [...state.settings.categories, state.round.category] : state.settings.categories
     if (categories.length === 0 || !categories.every((c) => CATEGORIES.includes(c))) return null
@@ -30,6 +33,15 @@ export function loadGame(storage: Pick<Storage, 'getItem'> | undefined = globalT
   } catch {
     return null
   }
+}
+
+/**
+ * Events are on by default, also for players who had every category on before events came in.
+ * Whoever had switched some off keeps their choice.
+ */
+function withEvents<S extends GameState>(state: S): S {
+  const hadAll = CATEGORIES.every((c) => c === 'event' || state.settings.categories.includes(c))
+  return hadAll ? { ...state, settings: { ...state.settings, categories: [...CATEGORIES] } } : state
 }
 
 /**

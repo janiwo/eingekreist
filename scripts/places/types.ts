@@ -1,4 +1,4 @@
-import type { Category, LngLat, PlaceInfo } from '../../src/game/types.ts'
+import type { Category, EventYears, LngLat, PlaceInfo } from '../../src/game/types.ts'
 import type { Localized } from '../../src/i18n/locale.ts'
 
 export type { LngLat }
@@ -44,13 +44,17 @@ export interface PlaceSource {
   qualifier?: Localized
   category: Category
   source: Source
+  /** Events only: when it happened. */
+  years?: EventYears
+  /** Events only: the spot lies in the open sea (a wreck), so it needn't touch drawn land. */
+  atSea?: boolean
   /** Polygon parts lying completely inside one of these boxes are dropped. */
   exclude?: BBox[]
-  /** Landmarks only: summary and Wikipedia article in every UI language. */
+  /** Landmarks and events: summary and Wikipedia article in every UI language. */
   info?: PlaceInfo
 }
 
-/** A landmark's German summary and article; `wiki: null` where German Wikipedia has no article. */
+/** A landmark's or event's German summary and article; `wiki: null` where German Wikipedia has no article. */
 export interface InfoEntry {
   summary: string
   wiki: string | null

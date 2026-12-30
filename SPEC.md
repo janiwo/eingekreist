@@ -47,7 +47,7 @@ The start screen has a switch „Ein Gerät | Online“ / "One device | Online" 
 
 The round flow of a hotseat game. Online, everyone draws at once instead (§1.1).
 
-1. **Prompt**: show the place with its category (e.g. „🏙️ Stadt: Luxemburg“).
+1. **Prompt**: show the place with its category (e.g. „🏙️ Stadt: Luxemburg“). An event always shows its year after the name (e.g. „📜 Ereignis: Ermordung von Martin Luther King (1968)“).
 2. **Turns**: players go one after another. The starting player is **the same** every round.
    - Before each turn a **handover screen** appears („Gib das Gerät an Anna – Tippen zum Starten“).
    - The globe is reset to the **start view** for every player: whole globe, centered on 20° N / 10° E.
@@ -75,8 +75,8 @@ The round flow of a hotseat game. Online, everyone draws at once instead (§1.1)
    - These flights take as long as the zoom of the minimum-radius button (1 s) and interrupt any running flight.
    - A chevron button (▾) collapses the card into a slim bar, so the whole map shows. It is in the card's top right corner, or next to the „📍“ button on short landscape screens. The bar shows the winner line, the „📍 <place>“ button (when the globe has left the place's view), "Next round" and a ▴ button. Tapping anywhere on the bar except its buttons expands the card again. This works on every screen size, and every reveal starts expanded.
    - Collapsing and expanding never move the globe. Flights always keep clear of the expanded card, whether it is open or not, so they land on the same view either way.
-   - **Sight info**: for a landmark, an ⓘ button follows the place's name in the prompt card. Tapping it unfolds, inside the card, one sentence on what the sight is and why it matters, plus a link „Mehr auf Wikipedia ↗“ / "More on Wikipedia ↗". The link goes to the article in the UI language and opens in a new tab. Where German Wikipedia has no article, it links to the English one, labelled „Mehr auf Wikipedia (englisch) ↗“.
-     - Only in the reveal and only for landmarks: never during a turn, on the handover screen or on the end screen. Other categories have no ⓘ.
+   - **Sight info**: for a landmark or an event, an ⓘ button follows the name in the prompt card. Tapping it unfolds, inside the card, one sentence on what the sight is and why it matters, or on what happened and where, plus a link „Mehr auf Wikipedia ↗“ / "More on Wikipedia ↗". The link goes to the article in the UI language and opens in a new tab. Where German Wikipedia has no article, it links to the English one, labelled „Mehr auf Wikipedia (englisch) ↗“.
+     - Only in the reveal and only for landmarks and events: never during a turn, on the handover screen or on the end screen. Other categories have no ⓘ.
      - Every reveal starts folded. Tapping ⓘ again or pressing Escape folds it. Tapping the globe doesn't.
      - The unfolded text lies over the globe and moves nothing: the globe, the result card and later flights ignore it. The prompt card keeps clear of the menu button beside it, and on wide screens the text wraps at about 40 characters.
 
@@ -115,11 +115,17 @@ Online, the host sets them in the lobby for the whole room (§1.1).
 | Landscapes (deserts, mountain ranges, plains …) | ~50 | Natural Earth (geography regions) |
 | Waters (seas, lakes, rivers) | ~60 | Natural Earth |
 | Landmarks | ~150 | point + buffer |
+| Events | ~150 | point + buffer |
 
 - Provinces and states are **not** part of version 1.
 - Selection principle: a generally educated person should have heard of every place.
 - Left out because they are too easy to find and their outlines are very large: Canada, Russia, the United States and the Great Wall of China.
 - There are **no difficulty levels**.
+- **Events** are historical events from all eras and continents; the target is the place where they happened.
+  - Every event has a known spot, buffered like a landmark. A whole city is not a target. The one exception is the Varusschlacht: its site is disputed, so its area (50 km radius) covers the main candidates.
+  - Events spread over a region, or lasting longer than about 5 years, are left out.
+  - Every event's spot must be verifiable online: one source says the event happened there, and one gives the coordinates of that place. Events whose spot can't be verified are left out.
+  - An event may share its location with a landmark or a city; both can come up in one game.
 
 ### 4.2 Drawing places
 
@@ -148,6 +154,8 @@ Online, the host sets them in the lobby for the whole room (§1.1).
   - The app name stays „Eingekreist“, distances stay in km, and default player names are "Player 1", "Player 2" … in both languages.
   - The place pool is the same in both languages.
 - The prompt always shows the category. If a name is ambiguous within a category, a suffix is added.
+- Event names are noun phrases and never name the place. Where the usual name does (Battle of Waterloo), a paraphrase is used if it is still unambiguous and recognisable; otherwise the event is left out.
+- Years of events: „(1968)“, ranges „(1941–1944)“, ancient events „(44 v. Chr.)“ / "(44 BC)"; years before 100 AD name the era too, „(9 n. Chr.)“ / "(AD 9)".
 
 ### 4.5 Dataset
 
@@ -157,13 +165,14 @@ Online, the host sets them in the lobby for the whole room (§1.1).
   - name in every language (German, English)
   - optional name suffix
   - category
-  - landmarks only: a summary in every language (one factual sentence of at most 25 words on what the sight is and why it matters) and the Wikipedia article title per language (German may be missing, English is required)
+  - events only: the year, or the first and last year
+  - landmarks and events only: a summary in every language (one factual sentence of at most 25 words on what the sight is and why it matters, or what happened and where; a place renamed since is given by today's name with the old one in brackets) and the Wikipedia article title per language (German may be missing, English is required)
   - geometry (simplified, buffer already applied)
 - The curated list stores per place the source reference (Natural Earth feature, OSM relation, coordinate), the optional buffer size and excluded parts; the build script applies them.
 - A **build script** fetches the geometries from Natural Earth and OSM and generates the dataset.
-- A separate check script (`npm run check:wiki`, not part of the build) confirms that every landmark's Wikipedia articles exist and are neither redirects nor disambiguation pages.
+- A separate check script (`npm run check:wiki`, not part of the build) confirms that every landmark's and event's Wikipedia articles exist and are neither redirects nor disambiguation pages.
 - The initial list is proposed by Claude and maintained manually afterwards.
-- Every place must be **visible on the globe**: the globe is drawn from the same Natural Earth 1:10m data and simplification as the places. A place on land must touch drawn land; a sea or strait must be one coherent shape, not slivers. Entries whose source data fails this are **left out**, not patched by hand.
+- Every place must be **visible on the globe**: the globe is drawn from the same Natural Earth 1:10m data and simplification as the places. A place on land must touch drawn land (events in the open sea, such as wrecks, are marked as such); a sea or strait must be one coherent shape, not slivers. Entries whose source data fails this are **left out**, not patched by hand.
 
 ## 5. Presentation
 
