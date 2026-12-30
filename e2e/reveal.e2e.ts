@@ -211,7 +211,7 @@ test('collapses the result card to a bar and expands it again, without moving th
 
 test('explains a landmark on request in the reveal, without moving anything', async ({ page }) => {
   const { expectNoErrors } = await openGlobe(page)
-  for (const c of ['Länder', 'Städte', 'Inseln', 'Landschaften', 'Gewässer']) {
+  for (const c of ['Länder', 'Städte', 'Inseln', 'Landschaften', 'Gewässer', 'Ereignisse']) {
     await page.getByRole('button', { name: c }).click()
   }
   await setUpGame(page, ['Anna', 'Ben'], { noTimer: true })
@@ -261,7 +261,7 @@ test('explains a landmark on request in the reveal, without moving anything', as
 
 test('has no sight info for places other than landmarks', async ({ page }) => {
   const { expectNoErrors } = await openGlobe(page)
-  for (const c of ['Städte', 'Inseln', 'Landschaften', 'Gewässer', 'Sehenswürdigkeiten']) {
+  for (const c of ['Städte', 'Inseln', 'Landschaften', 'Gewässer', 'Sehenswürdigkeiten', 'Ereignisse']) {
     await page.getByRole('button', { name: c }).click()
   }
   await setUpGame(page, ['Anna', 'Ben'], { noTimer: true })
@@ -275,7 +275,7 @@ test('has no sight info for places other than landmarks', async ({ page }) => {
 
 test('pins a landmark in the middle of the view, with every circle around it', async ({ page }) => {
   const { expectNoErrors } = await openGlobe(page)
-  for (const c of ['Länder', 'Städte', 'Inseln', 'Landschaften', 'Gewässer']) {
+  for (const c of ['Länder', 'Städte', 'Inseln', 'Landschaften', 'Gewässer', 'Ereignisse']) {
     await page.getByRole('button', { name: c }).click()
   }
   await setUpGame(page, ['Anna', 'Ben'], { noTimer: true })

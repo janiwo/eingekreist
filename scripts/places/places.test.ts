@@ -2,12 +2,12 @@ import { readFileSync } from 'node:fs'
 import { describe, expect, it } from 'vitest'
 import { decodePlaces, type PlaceFile } from '../../src/data/placeCodec'
 import { loadPlaces } from '../../src/data/places'
-import type { Circle, LngLat, Place, PlaceInfo } from '../../src/game/types'
+import { INFO_CATEGORIES, type Circle, type LngLat, type Place, type PlaceInfo } from '../../src/game/types'
 import { circleHits } from '../../src/geo/hitTest'
 import { english, englishInfo } from './list/en'
 import { placeSources } from './list/index'
 import { PLACES_FILE } from './output'
-import { formatReport, infoErrors, loadGlobe, makeGlobe, validatePlaces } from './validate'
+import { formatReport, infoErrors, loadGlobe, makeGlobe, validatePlaces, yearsErrors } from './validate'
 
 const json = readFileSync(PLACES_FILE, 'utf8')
 const places = decodePlaces(JSON.parse(json) as PlaceFile)
@@ -69,7 +69,7 @@ describe('place dataset', () => {
     expect(errors.filter((e) => e.startsWith('b:') && /name|qualifier/.test(e))).toEqual([])
   })
 
-  describe('landmark info', () => {
+  describe('landmark and event info', () => {
     const geometry: Place['geometry'] = { type: 'Polygon', coordinates: [[[0, 0], [1, 0], [1, 1], [0, 0]]] }
     const info = (de: string, en = 'One sentence.', wiki: PlaceInfo['wiki'] = { en: 'Article' }): PlaceInfo => ({
       summary: { de, en },
@@ -83,9 +83,11 @@ describe('place dataset', () => {
       geometry,
     })
 
-    it('belongs to every landmark and to nothing else', () => {
+    it('belongs to every landmark and event and to nothing else', () => {
       expect(infoErrors(place('tower', 'landmark'))).toEqual(['landmark without info'])
-      expect(infoErrors(place('paris', 'city', info('Ein Satz.')))).toEqual(['info on a place that is not a landmark'])
+      expect(infoErrors(place('paris', 'city', info('Ein Satz.')))).toEqual(['info on a city'])
+      expect(infoErrors(place('moon-landing', 'event'))).toEqual(['event without info'])
+      expect(infoErrors(place('moon-landing', 'event', info('Ein Satz.')))).toEqual([])
       expect(infoErrors(place('paris', 'city'))).toEqual([])
     })
 
@@ -111,9 +113,36 @@ describe('place dataset', () => {
       ])
     })
 
-    it('has English text for every landmark of the list, and only for those', () => {
-      const landmarks = new Set(placeSources.filter((p) => p.category === 'landmark').map((p) => p.id))
-      expect(Object.keys(englishInfo).filter((id) => !landmarks.has(id))).toEqual([])
+    it('has English text only for landmarks and events of the list', () => {
+      const withInfo = new Set(placeSources.filter((p) => INFO_CATEGORIES.includes(p.category)).map((p) => p.id))
+      expect(Object.keys(englishInfo).filter((id) => !withInfo.has(id))).toEqual([])
+    })
+  })
+
+  describe('event years', () => {
+    const errors = (years?: Place['years'], category: Place['category'] = 'event') =>
+      yearsErrors({
+        id: 'a',
+        name: { de: 'a', en: 'a' },
+        category,
+        ...(years && { years }),
+        geometry: { type: 'Polygon', coordinates: [] },
+      })
+
+    it('belong to every event and to nothing else', () => {
+      expect(errors()).toEqual(['event without years'])
+      expect(errors({ from: 1968 })).toEqual([])
+      expect(errors({ from: 1968 }, 'landmark')).toEqual(['years on a landmark'])
+      expect(errors(undefined, 'landmark')).toEqual([])
+    })
+
+    it('are whole years in order, at most 5 apart, without a year 0', () => {
+      expect(errors({ from: -44 })).toEqual([])
+      expect(errors({ from: 1941, to: 1944 })).toEqual([])
+      expect(errors({ from: 0 })).toEqual(['impossible years 0–0'])
+      expect(errors({ from: 1968.5 })).toEqual(['impossible years 1968.5–1968.5'])
+      expect(errors({ from: 1944, to: 1941 })).toEqual(['years 1944–1941 are not a range'])
+      expect(errors({ from: 1914, to: 1920 })).toEqual(['lasts 6 years > 5'])
     })
   })
 
@@ -122,7 +151,7 @@ describe('place dataset', () => {
       [[w, s], [w + size, s], [w + size, s + size], [w, s + size], [w, s]],
     ]
     // One continent from 0° to 10°.
-    const globe = makeGlobe([square(0, 0, 10)], ['sea', 'slivers'])
+    const globe = makeGlobe([square(0, 0, 10)], ['sea', 'slivers'], ['wreck'])
     const place = (id: string, category: Place['category'], polygons: number[][][][]): Place => ({
       id,
       name: { de: id, en: id },
@@ -130,12 +159,17 @@ describe('place dataset', () => {
       geometry: { type: 'MultiPolygon', coordinates: polygons },
     })
     const errors = (p: Place) =>
-      validatePlaces([p], '', globe).errors.filter((e) => !/places, expected|landmark without info/.test(e))
+      validatePlaces([p], '', globe).errors.filter((e) => !/places, expected|without (info|years)/.test(e))
 
     it('rejects a land place that does not touch the drawn land', () => {
       expect(errors(place('cape', 'landmark', [square(10.5, 5, 0.2)]))).toEqual([
         'cape: does not touch the land drawn on the globe',
       ])
+    })
+
+    it('lets only events marked as at sea lie off the drawn land', () => {
+      expect(errors(place('wreck', 'event', [square(30, 5, 0.2)]))).toEqual([])
+      expect(errors(place('lost', 'event', [square(30, 5, 0.2)]))).toEqual(['lost: does not touch the land drawn on the globe'])
     })
 
     it('accepts a land place that only partly lies on land, or contains a whole island', () => {

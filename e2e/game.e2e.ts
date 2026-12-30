@@ -18,7 +18,7 @@ test('creates a game that survives a reload', async ({ page }) => {
   await page.getByRole('button', { name: 'Weniger' }).click()
   await expect(page.getByTestId('target-score')).toHaveText('4')
   await page.getByLabel('Zeit pro Zug').selectOption({ label: 'Ohne Zeitlimit' })
-  for (const c of ['Länder', 'Städte', 'Inseln', 'Landschaften']) {
+  for (const c of ['Länder', 'Städte', 'Inseln', 'Landschaften', 'Ereignisse']) {
     await page.getByRole('button', { name: c }).click()
   }
   await expect(page.getByRole('button', { name: 'Gewässer' })).toHaveAttribute('aria-pressed', 'true')

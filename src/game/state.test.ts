@@ -116,9 +116,9 @@ describe('setup', () => {
   it('keeps at least one category active, in canonical order', () => {
     let s: GameState = setup()
     for (const category of CATEGORIES) s = gameReducer(s, { type: 'toggleCategory', category })
-    expect(asSetup(s).settings.categories).toEqual(['landmark'])
+    expect(asSetup(s).settings.categories).toEqual(['event'])
     s = run(s, { type: 'toggleCategory', category: 'city' })
-    expect(asSetup(s).settings.categories).toEqual(['city', 'landmark'])
+    expect(asSetup(s).settings.categories).toEqual(['city', 'event'])
   })
 })
 

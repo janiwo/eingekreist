@@ -1,7 +1,8 @@
 /**
  * Checks the generated place dataset: valid geometries, no empty places, counts per category,
  * unique IDs and names (in every UI language), plausible city sizes, file size, that every place is visible on the
- * globe (spec §4.5), and that every landmark has its info (spec §2, reveal).
+ * globe (spec §4.5), that every landmark and event has its info (spec §2, reveal), and that every
+ * event has its years.
  *
  *   npm run validate:places
  */
@@ -13,7 +14,7 @@ import { booleanPointInPolygon } from '@turf/boolean-point-in-polygon'
 import type { Position } from 'geojson'
 import { decodePolygons, type PolygonFile } from '../../src/data/basemapCodec.ts'
 import { decodePlaces, type PlaceFile } from '../../src/data/placeCodec.ts'
-import { CATEGORIES, MAX_SUMMARY_WORDS, type Category, type Place } from '../../src/game/types.ts'
+import { CATEGORIES, INFO_CATEGORIES, MAX_SUMMARY_WORDS, type Category, type Place } from '../../src/game/types.ts'
 import { distanceKm } from '../../src/geo/sphere.ts'
 import { LOCALES } from '../../src/i18n/locale.ts'
 import { crossings, polygonsOf, type Polys } from './geometry.ts'
@@ -29,7 +30,11 @@ export const COUNT_RANGES: Record<Category, [number, number]> = {
   landscape: [40, 75],
   water: [50, 75],
   landmark: [100, 200],
+  event: [0, 120],
 }
+
+/** Longer events are left out (spec §4.1). */
+export const MAX_EVENT_YEARS = 5
 
 export const MAX_FILE_BYTES = 3_000_000
 export const MAX_GZIP_BYTES = 1_000_000
@@ -59,16 +64,19 @@ export interface Globe {
   landVertices: Set<number>
   /** IDs of places built from Natural Earth marine polygons. */
   marine: Set<string>
+  /** IDs of events in the open sea (wrecks), which needn't touch land. */
+  atSea: Set<string>
 }
 
 /** Exact key of a vertex rounded to COORD_DECIMALS (3), as a safe integer. */
 const vertexKey = ([lng, lat]: Position) => Math.round(lng * 1000 + 180_000) * 200_000 + Math.round(lat * 1000 + 90_000)
 
-export function makeGlobe(land: Polys, marine: Iterable<string>): Globe {
+export function makeGlobe(land: Polys, marine: Iterable<string>, atSea: Iterable<string> = []): Globe {
   return {
     land: land.map((poly) => ({ poly, bbox: bbox({ type: 'Polygon', coordinates: poly }) as BBox })),
     landVertices: new Set(land.flatMap((poly) => poly[0].map(vertexKey))),
     marine: new Set(marine),
+    atSea: new Set(atSea),
   }
 }
 
@@ -76,7 +84,11 @@ export function makeGlobe(land: Polys, marine: Iterable<string>): Globe {
 export function loadGlobe(): Globe {
   const file = JSON.parse(readFileSync('src/data/basemap/land.json', 'utf8')) as PolygonFile
   const land = decodePolygons(file).features[0].geometry.coordinates
-  return makeGlobe(land, placeSources.filter((s) => s.source.kind === 'marine').map((s) => s.id))
+  return makeGlobe(
+    land,
+    placeSources.filter((s) => s.source.kind === 'marine').map((s) => s.id),
+    placeSources.filter((s) => s.atSea).map((s) => s.id),
+  )
 }
 
 const overlaps = (a: BBox, b: BBox) => a[0] <= b[2] && a[2] >= b[0] && a[1] <= b[3] && a[3] >= b[1]
@@ -136,10 +148,10 @@ function ringErrors(ring: Position[]): string | undefined {
 /** A second sentence: a full stop (or ! ?) and a capital, except after a number („15. Jahrhundert“) or „St.“. */
 const SENTENCE_BREAK = /(?<![0-9]|\bSt)[.!?]\s+\p{Lu}/u
 
-/** Every landmark, and nothing else, has one short sentence per language and an English article. */
+/** Every landmark and event, and nothing else, has one short sentence per language and an English article. */
 export function infoErrors(p: Place): string[] {
-  if (p.category !== 'landmark') return p.info ? ['info on a place that is not a landmark'] : []
-  if (!p.info) return ['landmark without info']
+  if (!INFO_CATEGORIES.includes(p.category)) return p.info ? [`info on a ${p.category}`] : []
+  if (!p.info) return [`${p.category} without info`]
   const errors: string[] = []
   for (const locale of LOCALES) {
     const summary = p.info.summary[locale]?.trim()
@@ -156,6 +168,17 @@ export function infoErrors(p: Place): string[] {
   }
   if (!p.info.wiki.en?.trim()) errors.push('no English Wikipedia article')
   return errors
+}
+
+/** Every event, and nothing else, has its years: whole ones, in order, and there is no year 0. */
+export function yearsErrors(p: Place): string[] {
+  if (p.category !== 'event') return p.years ? [`years on a ${p.category}`] : []
+  if (!p.years) return ['event without years']
+  const { from, to } = p.years
+  if ([from, to ?? from].some((y) => !Number.isInteger(y) || y === 0)) return [`impossible years ${from}–${to ?? from}`]
+  if (to === undefined) return []
+  if (to <= from) return [`years ${from}–${to} are not a range`]
+  return to - from > MAX_EVENT_YEARS ? [`lasts ${to - from} years > ${MAX_EVENT_YEARS}`] : []
 }
 
 /** Without `globe`, the checks against the globe (spec §4.5) are skipped. */
@@ -187,6 +210,7 @@ export function validatePlaces(places: Place[], json: string, globe?: Globe): Re
     }
 
     infoErrors(p).forEach(err)
+    yearsErrors(p).forEach(err)
 
     const polys = polygonsOf(p.geometry)
     if (polys.length === 0) err('empty geometry')
@@ -204,7 +228,7 @@ export function validatePlaces(places: Place[], json: string, globe?: Globe): Re
     if (crossed > 0) err(`${crossed} self-intersections`)
 
     // Visible on the globe (spec §4.5): faulty entries are left out of the list, not patched.
-    if (globe && p.category !== 'water' && !touchesLand(polys, globe)) err('does not touch the land drawn on the globe')
+    if (globe && p.category !== 'water' && !globe.atSea.has(p.id) && !touchesLand(polys, globe)) err('does not touch the land drawn on the globe')
     if (globe?.marine.has(p.id)) {
       const share = mainPartShare(polys)
       if (share < MIN_MARINE_MAIN_PART) err(`fragmented: largest part holds only ${Math.round(share * 100)}% of the area`)

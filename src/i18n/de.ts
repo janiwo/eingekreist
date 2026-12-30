@@ -1,9 +1,16 @@
-import { MAX_PLAYERS, MAX_RADIUS_KM, MIN_PLAYERS, MIN_RADIUS_KM, type Category } from '../game/types'
+import { MAX_PLAYERS, MAX_RADIUS_KM, MIN_PLAYERS, MIN_RADIUS_KM, type Category, type EventYears } from '../game/types'
 import type { Locale } from './locale'
 
 const kmFormat = new Intl.NumberFormat('de-DE', { maximumFractionDigits: 1 })
 const listFormat = new Intl.ListFormat('de', { type: 'conjunction' })
 const points = (n: number) => `${n} ${n === 1 ? 'Punkt' : 'Punkte'}`
+/** „1968“, „1941–1944“, „44 v. Chr.“; a range within one era names it once. */
+const formatYears = ({ from, to = from }: EventYears): string => {
+  const year = (y: number) => (y < 0 ? `${-y} v. Chr.` : `${y}`)
+  if (from === to) return year(from)
+  if (from < 0 && to < 0) return `${-from}–${year(to)}`
+  return from < 0 ? `${year(from)} – ${to} n. Chr.` : `${from}–${to}`
+}
 const formatKm = (km: number) => `${kmFormat.format(km)} km`
 // Shared by the turn buttons and the instructions that name them.
 const submit = 'Abgeben'
@@ -87,10 +94,10 @@ export const de = {
     collapseSymbol: '▾',
     expand: 'Ergebnisse anzeigen',
     expandSymbol: '▴',
-    /** The ⓘ after a landmark's name in the header: unfolds what the sight is. */
+    /** The ⓘ after a landmark's or event's name in the header: unfolds what it is. */
     about: 'Was ist das?',
     aboutSymbol: 'i',
-    /** The link below a landmark's summary; `lang` is the language of the article. */
+    /** The link below the summary; `lang` is the language of the article. */
     wikipedia: (lang: Locale): string => (lang === 'de' ? 'Mehr auf Wikipedia' : 'Mehr auf Wikipedia (englisch)'),
     externalSymbol: '↗',
     newTab: '(öffnet in neuem Tab)',
@@ -247,6 +254,7 @@ export const de = {
     },
   },
   formatKm,
+  formatYears,
   /** Map data credits (src/map/dataSources.ts): on the map and, as the map's collapses on phones, the start screen. */
   credits: {
     label: 'Kartendaten:',
@@ -291,6 +299,7 @@ export const de = {
     landscape: { label: 'Landschaft', plural: 'Landschaften' },
     water: { label: 'Gewässer', plural: 'Gewässer' },
     landmark: { label: 'Sehenswürdigkeit', plural: 'Sehenswürdigkeiten' },
+    event: { label: 'Ereignis', plural: 'Ereignisse' },
   } satisfies Record<Category, { label: string; plural: string }>,
 }
 

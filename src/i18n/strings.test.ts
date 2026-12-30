@@ -44,3 +44,20 @@ describe('English grammar', () => {
     expect(de.formatKm(1234.5)).toBe('1.234,5 km')
   })
 })
+
+describe('event years', () => {
+  it('shows a single year, a range and years BC', () => {
+    expect(de.formatYears({ from: 1968 })).toBe('1968')
+    expect(en.formatYears({ from: 1968 })).toBe('1968')
+    expect(de.formatYears({ from: 1941, to: 1944 })).toBe('1941–1944')
+    expect(de.formatYears({ from: -44 })).toBe('44 v. Chr.')
+    expect(en.formatYears({ from: -44 })).toBe('44 BC')
+  })
+
+  it('names the era once in a range, and both across the turn of the era', () => {
+    expect(de.formatYears({ from: -49, to: -45 })).toBe('49–45 v. Chr.')
+    expect(en.formatYears({ from: -49, to: -45 })).toBe('49–45 BC')
+    expect(de.formatYears({ from: -2, to: 1 })).toBe('2 v. Chr. – 1 n. Chr.')
+    expect(en.formatYears({ from: -2, to: 1 })).toBe('2 BC – AD 1')
+  })
+})

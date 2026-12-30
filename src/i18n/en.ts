@@ -1,4 +1,4 @@
-import { MAX_PLAYERS, MAX_RADIUS_KM, MIN_PLAYERS, MIN_RADIUS_KM } from '../game/types'
+import { MAX_PLAYERS, MAX_RADIUS_KM, MIN_PLAYERS, MIN_RADIUS_KM, type EventYears } from '../game/types'
 import type { Strings } from './de'
 
 const kmFormat = new Intl.NumberFormat('en', { maximumFractionDigits: 1 })
@@ -6,6 +6,13 @@ const listFormat = new Intl.ListFormat('en', { type: 'conjunction' })
 const ordinals = new Intl.PluralRules('en', { type: 'ordinal' })
 const ORDINAL_SUFFIX: Record<Intl.LDMLPluralRule, string> = { one: 'st', two: 'nd', few: 'rd', other: 'th', zero: 'th', many: 'th' }
 const points = (n: number) => `${n} ${n === 1 ? 'point' : 'points'}`
+/** "1968", "1941–1944", "44 BC"; a range within one era names it once. */
+const formatYears = ({ from, to = from }: EventYears): string => {
+  const year = (y: number) => (y < 0 ? `${-y} BC` : `${y}`)
+  if (from === to) return year(from)
+  if (from < 0 && to < 0) return `${-from}–${year(to)}`
+  return from < 0 ? `${year(from)} – AD ${to}` : `${from}–${to}`
+}
 const formatKm = (km: number) => `${kmFormat.format(km)} km`
 // Shared by the turn buttons and the instructions that name them.
 const submit = 'Submit'
@@ -226,6 +233,7 @@ export const en: Strings = {
     },
   },
   formatKm,
+  formatYears,
   credits: {
     label: 'Map data:',
     naturalEarth: 'Natural Earth',
@@ -261,5 +269,6 @@ export const en: Strings = {
     landscape: { label: 'Landscape', plural: 'Landscapes' },
     water: { label: 'Water', plural: 'Waters' },
     landmark: { label: 'Landmark', plural: 'Landmarks' },
+    event: { label: 'Event', plural: 'Events' },
   },
 }

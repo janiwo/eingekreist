@@ -8,4 +8,5 @@ export const CATEGORY_THEME: Record<Category, { icon: string; color: string }> =
   landscape: { icon: '🏜️', color: '#d4a656' },
   water: { icon: '🌊', color: '#2e86de' },
   landmark: { icon: '🏛️', color: '#8e44ad' },
+  event: { icon: '📜', color: '#8c1c3c' },
 }
