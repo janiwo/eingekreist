@@ -30,7 +30,7 @@ export const COUNT_RANGES: Record<Category, [number, number]> = {
   landscape: [40, 75],
   water: [50, 75],
   landmark: [100, 200],
-  event: [0, 120],
+  event: [80, 120],
 }
 
 /** Longer events are left out (spec §4.1). */

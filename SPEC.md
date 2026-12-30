@@ -115,14 +115,14 @@ Online, the host sets them in the lobby for the whole room (§1.1).
 | Landscapes (deserts, mountain ranges, plains …) | ~50 | Natural Earth (geography regions) |
 | Waters (seas, lakes, rivers) | ~60 | Natural Earth |
 | Landmarks | ~150 | point + buffer |
-| Events | ~100 | point + buffer; OSM administrative boundary where only the city is known |
+| Events | ~95 | point + buffer |
 
 - Provinces and states are **not** part of version 1.
 - Selection principle: a generally educated person should have heard of every place.
 - Left out because they are too easy to find and their outlines are very large: Canada, Russia, the United States and the Great Wall of China.
 - There are **no difficulty levels**.
 - **Events** are historical events from all eras and continents; the target is the place where they happened.
-  - The location must be clearly known. Most have a known spot, buffered like a landmark. Only a strong event without one falls back to its city, never to anything larger.
+  - Every event has a known spot, buffered like a landmark. A whole city is not a target. The one exception is the Varusschlacht: its site is disputed, so its area (50 km radius) covers the main candidates.
   - Events spread over a region, or lasting longer than about 5 years, are left out.
   - An event may share its location with a landmark or a city; both can come up in one game.
 

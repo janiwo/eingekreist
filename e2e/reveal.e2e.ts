@@ -2,6 +2,7 @@ import { expect, test, type Page } from '@playwright/test'
 import { placeCenter } from '../src/geo/placeView'
 import { CIRCLES_LAYER_ID, MARKER_LAYER_ID, PLACE_LAYER_ID } from '../src/map/RevealLayers'
 import { wikipediaLink } from '../src/game/wikipedia'
+import { de } from '../src/i18n/de'
 import { HIT, MISS, nameInput, openGlobe, places, playTurn, setUpGame, startTurn, stored } from './helpers'
 
 const reveal = (page: Page) => page.getByTestId('reveal')
@@ -259,7 +260,36 @@ test('explains a landmark on request in the reveal, without moving anything', as
   expectNoErrors()
 })
 
-test('has no sight info for places other than landmarks', async ({ page }) => {
+test('shows an event with its year during the turn, and explains it in the reveal', async ({ page }) => {
+  const { expectNoErrors } = await openGlobe(page)
+  for (const c of ['Länder', 'Städte', 'Inseln', 'Landschaften', 'Gewässer', 'Sehenswürdigkeiten']) {
+    await page.getByRole('button', { name: c }).click()
+  }
+  await setUpGame(page, ['Anna', 'Ben'], { noTimer: true })
+  const prompt = page.getByTestId('prompt')
+  const button = page.getByRole('button', { name: 'Was ist das?' })
+
+  await startTurn(page, 'Anna')
+  const { placeId } = (await stored(page)).round
+  const event = places.find((p) => p.id === placeId)!
+  const title = `${event.name.de} (${de.formatYears(event.years!)})`
+  await expect(prompt).toContainText('Ereignis')
+  await expect(prompt).toContainText(title)
+  await expect(button).toHaveCount(0)
+  await page.evaluate((c) => window.__eingekreist!.setCircle!(c), MISS)
+  await page.getByRole('button', { name: 'Abgeben' }).click()
+  await playTurn(page, 'Ben', MISS)
+
+  await expect(reveal(page)).toHaveAttribute('data-ready', 'true', { timeout: 15_000 })
+  await expect(prompt).toContainText(title)
+  await button.click()
+  const info = page.getByTestId('place-info')
+  await expect(info).toContainText(event.info!.summary.de)
+  await expect(info.getByRole('link', { name: /^Mehr auf Wikipedia/ })).toHaveAttribute('href', wikipediaLink(event.info!, 'de').url)
+  expectNoErrors()
+})
+
+test('has no sight info for places other than landmarks and events', async ({ page }) => {
   const { expectNoErrors } = await openGlobe(page)
   for (const c of ['Städte', 'Inseln', 'Landschaften', 'Gewässer', 'Sehenswürdigkeiten', 'Ereignisse']) {
     await page.getByRole('button', { name: c }).click()

@@ -1,6 +1,6 @@
 /**
  * Checks the landmarks' and events' Wikipedia articles against Wikipedia itself: every title exists, is no
- * redirect and no disambiguation page, and the German article is the one English Wikipedia links
+ * redirect and no disambiguation page, and a landmark's German article is the one English Wikipedia links
  * to (or, where a place has none, English links to no German article). Needs the network; run
  * it after adding or renaming landmarks or events. Not part of the build.
  *
@@ -99,8 +99,9 @@ for (const lang of LOCALES) {
   }
 }
 
-// The German article is the one English Wikipedia links to (that link may be a redirect).
-for (const p of withInfo) {
+// A landmark's German article is the one English Wikipedia links to (that link may be a redirect).
+// Not so for events: one language often covers an event in the article on the person.
+for (const p of withInfo.filter((p) => p.category === 'landmark')) {
   const linked = linkedDe(p)
   const target = linked && (found.get('de')!.get(linked)?.redirect ?? linked)
   const de = p.info!.wiki.de

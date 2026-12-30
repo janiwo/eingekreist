@@ -867,9 +867,104 @@ export const english: Record<string, Translation> = {
   hobbiton: 'Hobbiton Movie Set',
   'great-barrier-reef': 'Great Barrier Reef',
   'mount-vinson': 'Mount Vinson',
+
+  // Events
+  'leonidas-last-stand': 'Last stand of Leonidas',
+  'alexander-death': 'Death of Alexander the Great',
+  'caesar-assassination': 'Assassination of Julius Caesar',
+  'varus-battle': 'Varus’s defeat by Arminius',
+  'charlemagne-coronation': 'Imperial coronation of Charlemagne',
+  'norman-conquest-battle': 'William the Conqueror’s victory over King Harold',
+  'henry-iv-penance': 'Henry IV’s penance before the Pope',
+  'magna-carta': 'Sealing of Magna Carta',
+  'joan-of-arc-execution': 'Execution of Joan of Arc',
+  'luther-theses': 'Martin Luther’s posting of the 95 Theses',
+  'moctezuma-death': 'Death of Moctezuma II',
+  'magellan-death': 'Death of Ferdinand Magellan',
+  'atahualpa-capture': 'Capture of the Inca ruler Atahualpa',
+  'thirty-years-war-defenestration': 'Defenestration that sparked the Thirty Years’ War',
+  'vasa-sinking': 'Sinking of the Vasa',
+  'galileo-trial': 'Trial of Galileo Galilei',
+  'us-declaration-of-independence': 'Adoption of the American Declaration of Independence',
+  'cook-death': 'Death of James Cook',
+  'first-manned-balloon-flight': 'First manned balloon flight',
+  'marie-antoinette-execution': 'Execution of Marie Antoinette',
+  'napoleon-coronation': 'Coronation of Napoleon as emperor',
+  'battle-of-the-nations': 'Battle of the Nations',
+  'napoleon-last-battle': 'Napoleon’s last battle',
+  'napoleon-death': 'Death of Napoleon',
+  'beethoven-ninth-premiere': 'Premiere of Beethoven’s Ninth Symphony',
+  'bolivar-death': 'Death of Simón Bolívar',
+  'perry-black-ships': 'Arrival of Commodore Perry’s Black Ships',
+  'lincoln-assassination': 'Assassination of Abraham Lincoln',
+  'transcontinental-railroad': 'Completion of the first transcontinental railroad',
+  'german-empire-proclamation': 'Proclamation of the German Empire',
+  'stanley-meets-livingstone': 'Meeting of Stanley and Livingstone',
+  'first-telephone-call': 'First telephone call',
+  'x-ray-discovery': 'Discovery of X-rays',
+  'first-film-screening': 'First public film screening',
+  'first-modern-olympics': 'First modern Olympic Games',
+  'wright-first-flight': 'First powered flight of the Wright brothers',
+  'titanic-sinking': 'Sinking of the Titanic',
+  'franz-ferdinand-assassination': 'Assassination of Franz Ferdinand',
+  'endurance-sinking': 'Sinking of Shackleton’s Endurance',
+  'october-revolution': 'October Revolution',
+  'romanov-murder': 'Murder of the Romanov family',
+  'ww1-armistice': 'Armistice that ended World War I',
+  'tutankhamun-tomb': 'Discovery of Tutankhamun’s tomb',
+  'lindbergh-landing': 'Landing of Charles Lindbergh after his Atlantic flight',
+  'penicillin-discovery': 'Discovery of penicillin',
+  'first-world-cup-final': 'Final of the first football World Cup',
+  'hindenburg-fire': 'Fire of the airship Hindenburg',
+  'nuclear-fission-discovery': 'Discovery of nuclear fission',
+  'trotsky-assassination': 'Assassination of Leon Trotsky',
+  'us-pacific-fleet-attack': 'Japanese attack on the US Pacific Fleet',
+  'july-20-plot': '20 July plot against Hitler',
+  'anne-frank-arrest': 'Arrest of Anne Frank',
+  'first-atomic-test': 'First atomic bomb test',
+  'hitler-suicide': 'Suicide of Adolf Hitler',
+  'little-boy-bombing': 'Dropping of the atomic bomb “Little Boy”',
+  'un-charter-signing': 'Signing of the UN Charter',
+  'gandhi-assassination': 'Assassination of Mahatma Gandhi',
+  'rosa-parks-arrest': 'Arrest of Rosa Parks',
+  'eichmann-capture': 'Capture of Adolf Eichmann',
+  'first-human-in-space': 'Launch of the first human into space',
+  'jfk-assassination': 'Assassination of John F. Kennedy',
+  'i-have-a-dream': '“I Have a Dream” speech',
+  'che-guevara-execution': 'Execution of Che Guevara',
+  'first-heart-transplant': 'First heart transplant',
+  'mlk-assassination': 'Assassination of Martin Luther King',
+  'black-power-salute': 'Black Power salute at the Olympic medal ceremony',
+  'apollo-11-launch': 'Launch of Apollo 11 to the Moon',
+  'willy-brandt-kneeling': 'Willy Brandt’s kneeling gesture',
+  'olympic-hostage-crisis': 'Hostage crisis at the Olympic Games',
+  'allende-coup': 'Military coup against Salvador Allende',
+  'rumble-in-the-jungle': '“Rumble in the Jungle” boxing match',
+  'lucy-discovery': 'Discovery of the early human skeleton “Lucy”',
+  'us-embassy-hostages': 'US embassy hostage crisis',
+  'solidarity-founding': 'Founding of Solidarity',
+  'john-lennon-murder': 'Murder of John Lennon',
+  'first-test-tube-baby': 'Birth of the first test-tube baby',
+  'sadat-assassination': 'Assassination of Anwar Sadat',
+  'rainbow-warrior-sinking': 'Sinking of the Rainbow Warrior',
+  'dian-fossey-murder': 'Murder of the gorilla researcher Dian Fossey',
+  'olof-palme-assassination': 'Assassination of Olof Palme',
+  'hand-of-god': 'Maradona’s “Hand of God” goal',
+  'tank-man': '“Tank Man” standing up to tanks',
+  'fall-of-the-wall': 'Fall of the Wall',
+  'world-wide-web-invention': 'Invention of the World Wide Web',
+  'mandela-release': 'Release of Nelson Mandela',
+  'oetzi-discovery': 'Discovery of the glacier mummy “Ötzi”',
+  'dolly-the-sheep': 'Birth of Dolly, the cloned sheep',
+  'diana-death': 'Fatal car crash of Princess Diana',
+  'twin-towers-collapse': 'Collapse of the Twin Towers',
+  'arab-spring-self-immolation': 'Self-immolation that sparked the Arab Spring',
+  'bin-laden-killing': 'Killing of Osama bin Laden',
+  'ever-given-grounding': 'Grounding of the Ever Given',
+  'shinzo-abe-assassination': 'Assassination of Shinzo Abe',
 }
 
-/** English summaries and Wikipedia articles of the landmarks, by place ID (see `landmarks.ts`). */
+/** English summaries and Wikipedia articles of the landmarks and events, by place ID (see `landmarks.ts`, `events.ts`). */
 export const englishInfo: Record<string, EnglishInfo> = {
   'brandenburg-gate': {
     summary: 'Neoclassical city gate from 1791, long a symbol of Germany’s division and, since the fall of the Berlin Wall, of its reunification.',
@@ -1482,5 +1577,379 @@ export const englishInfo: Record<string, EnglishInfo> = {
   'mount-vinson': {
     summary: 'At 4,892 metres the highest mountain in Antarctica, in the Ellsworth Mountains, first climbed in 1966.',
     wiki: 'Vinson Massif',
+  },
+
+  // Events
+  'leonidas-last-stand': {
+    summary: 'At Thermopylae in Greece, King Leonidas of Sparta and his men fell while holding off the Persian army of Xerxes.',
+    wiki: 'Battle of Thermopylae',
+  },
+  'alexander-death': {
+    summary: 'The Macedonian conqueror of a vast empire died aged 32 after a short illness in the palace of Babylon, in present-day Iraq.',
+    wiki: 'Death of Alexander the Great',
+  },
+  'caesar-assassination': {
+    summary: 'Senators led by Brutus and Cassius stabbed the dictator to death on the Ides of March in the Curia of Pompey in Rome.',
+    wiki: 'Assassination of Julius Caesar',
+  },
+  'varus-battle': {
+    summary: 'Germanic tribes led by Arminius destroyed three Roman legions in the Teutoburg Forest, probably near Kalkriese; the exact site is still disputed.',
+    wiki: 'Battle of the Teutoburg Forest',
+  },
+  'charlemagne-coronation': {
+    summary: 'Pope Leo III crowned the Frankish king emperor on Christmas Day in Old St. Peter’s Basilica in Rome.',
+    wiki: 'Charlemagne',
+  },
+  'norman-conquest-battle': {
+    summary: 'The Duke of Normandy defeated the English king, who died in the battle near Hastings, and went on to conquer England.',
+    wiki: 'Battle of Hastings',
+  },
+  'henry-iv-penance': {
+    summary: 'The excommunicated German king waited for days in winter outside Canossa Castle in Italy until Pope Gregory VII absolved him.',
+    wiki: 'Road to Canossa',
+  },
+  'magna-carta': {
+    summary: 'In the meadow of Runnymede on the Thames, King John granted rebellious barons written rights against the Crown.',
+    wiki: 'Magna Carta',
+  },
+  'joan-of-arc-execution': {
+    summary: 'The French military leader was burned at the stake after a heresy trial in the Old Market Square of English-held Rouen.',
+    wiki: 'Joan of Arc',
+  },
+  'luther-theses': {
+    summary: 'Martin Luther is said to have nailed his theses against indulgences to the Castle Church door in Wittenberg, starting the Reformation.',
+    wiki: 'Ninety-five Theses',
+  },
+  'moctezuma-death': {
+    summary: 'The Aztec ruler died as a captive of Hernán Cortés’s Spaniards in his capital, today’s Mexico City (then Tenochtitlan).',
+    wiki: 'Moctezuma II',
+  },
+  'magellan-death': {
+    summary: 'The explorer fell fighting Lapulapu’s warriors on Mactan in the Philippines; his fleet completed the first circumnavigation without him.',
+    wiki: 'Battle of Mactan',
+  },
+  'atahualpa-capture': {
+    summary: 'Francisco Pizarro lured the Inca ruler into an ambush in the main square of Cajamarca in Peru and took him prisoner.',
+    wiki: 'Battle of Cajamarca',
+  },
+  'thirty-years-war-defenestration': {
+    summary: 'Protestant nobles threw two imperial governors and a secretary out of a window of Prague Castle; all three survived.',
+    wiki: 'Defenestrations of Prague',
+  },
+  'vasa-sinking': {
+    summary: 'The Swedish warship sank on its maiden voyage while still in Stockholm harbour and was raised almost intact in 1961.',
+    wiki: 'Vasa (ship)',
+  },
+  'galileo-trial': {
+    summary: 'At the convent of Santa Maria sopra Minerva in Rome, the Inquisition forced the scholar to renounce the idea that the Earth moves.',
+    wiki: 'Galileo affair',
+  },
+  'us-declaration-of-independence': {
+    summary: 'In today’s Independence Hall in Philadelphia, the Continental Congress declared the thirteen colonies’ separation from Great Britain.',
+    wiki: 'United States Declaration of Independence',
+  },
+  'cook-death': {
+    summary: 'On his third Pacific voyage, the British explorer was killed in a clash with islanders at Kealakekua Bay in Hawaii.',
+    wiki: 'Death of James Cook',
+  },
+  'first-manned-balloon-flight': {
+    summary: 'Pilâtre de Rozier and the Marquis d’Arlandes took off in a Montgolfier hot-air balloon from the Château de la Muette in Paris.',
+    wiki: 'Montgolfier brothers',
+  },
+  'marie-antoinette-execution': {
+    summary: 'Nine months after her husband, France’s deposed queen died under the guillotine on today’s Place de la Concorde in Paris.',
+    wiki: 'Marie Antoinette',
+  },
+  'napoleon-coronation': {
+    summary: 'Napoleon Bonaparte placed the crown on his own head in Notre-Dame Cathedral in Paris, in the presence of the Pope.',
+    wiki: 'Coronation of Napoleon',
+  },
+  'battle-of-the-nations': {
+    summary: 'Russia, Prussia, Austria and Sweden defeated Napoleon near Leipzig in the largest battle Europe had seen until then.',
+    wiki: 'Battle of Leipzig',
+  },
+  'napoleon-last-battle': {
+    summary: 'British-led and Prussian troops under Wellington and Blücher finally defeated the emperor south of Waterloo in present-day Belgium.',
+    wiki: 'Battle of Waterloo',
+  },
+  'napoleon-death': {
+    summary: 'The exiled emperor died at Longwood House on the British island of Saint Helena, far out in the South Atlantic.',
+    wiki: 'Napoleon',
+  },
+  'beethoven-ninth-premiere': {
+    summary: 'The almost completely deaf composer was on stage himself at the acclaimed premiere in the Kärntnertor Theatre in Vienna.',
+    wiki: 'Symphony No. 9 (Beethoven)',
+  },
+  'bolivar-death': {
+    summary: 'The man who freed much of South America from Spanish rule died on a country estate near Santa Marta in Colombia.',
+    wiki: 'Simón Bolívar',
+  },
+  'perry-black-ships': {
+    summary: 'The US officer landed at Kurihama, now part of Yokosuka, and pressed Japan to open up after more than 200 years.',
+    wiki: 'Perry Expedition',
+  },
+  'lincoln-assassination': {
+    summary: 'The actor John Wilkes Booth shot the US president during a performance at Ford’s Theatre in Washington, D.C.',
+    wiki: 'Assassination of Abraham Lincoln',
+  },
+  'transcontinental-railroad': {
+    summary: 'At Promontory Summit in Utah, a golden spike joined the tracks built across the United States from east and west.',
+    wiki: 'First transcontinental railroad',
+  },
+  'german-empire-proclamation': {
+    summary: 'With the war against France still going on, Prussia’s King Wilhelm I was proclaimed emperor in the Hall of Mirrors at Versailles.',
+    wiki: 'Proclamation of the German Empire',
+  },
+  'stanley-meets-livingstone': {
+    summary: 'The reporter Henry Morton Stanley found the missing explorer David Livingstone at Ujiji on Lake Tanganyika, in present-day Tanzania.',
+    wiki: 'David Livingstone',
+  },
+  'first-telephone-call': {
+    summary: 'In his laboratory in Boston, Alexander Graham Bell summoned his assistant Thomas Watson from another room over a wire.',
+    wiki: 'Alexander Graham Bell',
+  },
+  'x-ray-discovery': {
+    summary: 'Wilhelm Röntgen came across unknown rays at the University of Würzburg’s physics institute and won the first Nobel Prize in Physics.',
+    wiki: 'Wilhelm Röntgen',
+  },
+  'first-film-screening': {
+    summary: 'The Lumière brothers showed ten short films to a paying audience at the Grand Café in Paris, often seen as cinema’s birth.',
+    wiki: 'Lumière brothers',
+  },
+  'first-modern-olympics': {
+    summary: 'About 240 athletes from some 14 nations competed in Athens, mainly in the restored ancient Panathenaic Stadium.',
+    wiki: '1896 Summer Olympics',
+  },
+  'wright-first-flight': {
+    summary: 'Orville Wright flew a controlled, powered aircraft for twelve seconds at Kill Devil Hills in North Carolina.',
+    wiki: 'Wright brothers',
+  },
+  'titanic-sinking': {
+    summary: 'The largest ship of its time struck an iceberg in the North Atlantic on its maiden voyage; about 1,500 people died.',
+    wiki: 'Sinking of the Titanic',
+  },
+  'franz-ferdinand-assassination': {
+    summary: 'Gavrilo Princip shot the heir to the Austrian throne and his wife near the Latin Bridge in Sarajevo, triggering World War I.',
+    wiki: 'Assassination of Archduke Franz Ferdinand',
+  },
+  'endurance-sinking': {
+    summary: 'Pack ice crushed the expedition ship in Antarctica’s Weddell Sea; the whole crew survived, and the wreck was found in 2022.',
+    wiki: 'Endurance (1912 ship)',
+  },
+  'october-revolution': {
+    summary: 'The Bolsheviks under Lenin overthrew the government in the Winter Palace in Saint Petersburg (then Petrograd) and took power in Russia.',
+    wiki: 'October Revolution',
+  },
+  'romanov-murder': {
+    summary: 'Bolsheviks shot the deposed Tsar Nicholas II, his wife and their five children in the cellar of the Ipatiev House in Yekaterinburg.',
+    wiki: 'Murder of the Romanov family',
+  },
+  'ww1-armistice': {
+    summary: 'Germany and the Allies signed it on 11 November in a railway carriage in a forest clearing near Compiègne in France.',
+    wiki: 'Armistice of 11 November 1918',
+  },
+  'tutankhamun-tomb': {
+    summary: 'The archaeologist Howard Carter came upon the young pharaoh’s almost untouched tomb in Egypt’s Valley of the Kings.',
+    wiki: 'Discovery of the tomb of Tutankhamun',
+  },
+  'lindbergh-landing': {
+    summary: 'After more than 33 hours alone and non-stop from New York, the American landed at Le Bourget airfield near Paris.',
+    wiki: 'Charles Lindbergh',
+  },
+  'penicillin-discovery': {
+    summary: 'At St Mary’s Hospital in London, Alexander Fleming noticed that mould in a neglected culture dish was killing bacteria.',
+    wiki: 'Discovery of penicillin',
+  },
+  'first-world-cup-final': {
+    summary: 'Hosts Uruguay beat Argentina 4–2 in the newly built Estadio Centenario in Montevideo.',
+    wiki: '1930 FIFA World Cup final',
+  },
+  'hindenburg-fire': {
+    summary: 'The German zeppelin burst into flames while landing at Lakehurst in New Jersey; 36 people died.',
+    wiki: 'Hindenburg disaster',
+  },
+  'nuclear-fission-discovery': {
+    summary: 'Otto Hahn and Fritz Strassmann split uranium at the Kaiser Wilhelm Institute for Chemistry in Berlin-Dahlem; Lise Meitner explained it.',
+    wiki: 'Discovery of nuclear fission',
+  },
+  'trotsky-assassination': {
+    summary: 'Stalin’s agent Ramón Mercader killed the exiled revolutionary with an ice axe at his home in Coyoacán, Mexico City.',
+    wiki: 'Leon Trotsky',
+  },
+  'us-pacific-fleet-attack': {
+    summary: 'The surprise attack on the base at Pearl Harbor in Hawaii brought the United States into World War II.',
+    wiki: 'Attack on Pearl Harbor',
+  },
+  'july-20-plot': {
+    summary: 'Stauffenberg’s bomb failed to kill its target at the Wolf’s Lair headquarters near Kętrzyn (then Rastenburg) in present-day Poland.',
+    wiki: '20 July plot',
+  },
+  'anne-frank-arrest': {
+    summary: 'After two years in hiding, the Jewish girl and her family were discovered in the annex of Prinsengracht 263 in Amsterdam.',
+    wiki: 'Anne Frank',
+  },
+  'first-atomic-test': {
+    summary: 'The United States detonated the Manhattan Project’s Trinity bomb in the New Mexico desert, three weeks before the bombing of Hiroshima.',
+    wiki: 'Trinity (nuclear test)',
+  },
+  'hitler-suicide': {
+    summary: 'The dictator shot himself in the Führerbunker beneath the Reich Chancellery in Berlin as Soviet troops fought in the city.',
+    wiki: 'Death of Adolf Hitler',
+  },
+  'little-boy-bombing': {
+    summary: 'The first use of an atomic bomb in war destroyed the Japanese city of Hiroshima and killed tens of thousands instantly.',
+    wiki: 'Little Boy',
+  },
+  'un-charter-signing': {
+    summary: 'Delegates of 50 countries founded the United Nations in the Veterans Building in San Francisco.',
+    wiki: 'Charter of the United Nations',
+  },
+  'gandhi-assassination': {
+    summary: 'A Hindu nationalist shot the leader of India’s independence movement on his way to prayer at Birla House in New Delhi.',
+    wiki: 'Assassination of Mahatma Gandhi',
+  },
+  'rosa-parks-arrest': {
+    summary: 'In Montgomery, Alabama, she refused to give up her bus seat to a white passenger, which sparked a year-long bus boycott.',
+    wiki: 'Rosa Parks',
+  },
+  'eichmann-capture': {
+    summary: 'Israeli agents seized the organiser of the Holocaust near his home in San Fernando, outside Buenos Aires, to put him on trial.',
+    wiki: 'Adolf Eichmann',
+  },
+  'first-human-in-space': {
+    summary: 'Yuri Gagarin lifted off from the Baikonur Cosmodrome in present-day Kazakhstan and orbited the Earth once in 108 minutes.',
+    wiki: 'Vostok 1',
+  },
+  'jfk-assassination': {
+    summary: 'The US president was shot while riding in an open car through Dealey Plaza in Dallas.',
+    wiki: 'Assassination of John F. Kennedy',
+  },
+  'i-have-a-dream': {
+    summary: 'Martin Luther King called for equal rights for Black Americans before about 250,000 people at the Lincoln Memorial in Washington.',
+    wiki: 'I Have a Dream',
+  },
+  'che-guevara-execution': {
+    summary: 'Bolivian soldiers killed the captured guerrilla leader in the village school of La Higuera in Bolivia.',
+    wiki: 'Che Guevara',
+  },
+  'first-heart-transplant': {
+    summary: 'At Groote Schuur Hospital in Cape Town, Christiaan Barnard gave a patient a donor heart, with which he lived for 18 days.',
+    wiki: 'Heart transplantation',
+  },
+  'mlk-assassination': {
+    summary: 'The civil rights leader was shot on the balcony of the Lorraine Motel in Memphis, where he was supporting striking sanitation workers.',
+    wiki: 'Assassination of Martin Luther King Jr.',
+  },
+  'black-power-salute': {
+    summary: 'US sprinters Tommie Smith and John Carlos raised their fists in Mexico City’s Olympic stadium in protest against racism.',
+    wiki: '1968 Olympics Black Power salute',
+  },
+  'apollo-11-launch': {
+    summary: 'Neil Armstrong, Buzz Aldrin and Michael Collins lifted off from Kennedy Space Center in Florida for the first crewed Moon landing.',
+    wiki: 'Apollo 11',
+  },
+  'willy-brandt-kneeling': {
+    summary: 'The West German chancellor unexpectedly knelt at the monument to the ghetto’s heroes in Warsaw, a silent plea for forgiveness.',
+    wiki: 'Kniefall von Warschau',
+  },
+  'olympic-hostage-crisis': {
+    summary: 'Palestinian terrorists attacked Israel’s team in the Olympic Village in Munich; eleven Israelis and a police officer were killed.',
+    wiki: 'Munich massacre',
+  },
+  'allende-coup': {
+    summary: 'The military bombed the presidential palace La Moneda in Santiago, Chile; Allende died and General Pinochet took power.',
+    wiki: "1973 Chilean coup d'état",
+  },
+  'rumble-in-the-jungle': {
+    summary: 'Muhammad Ali knocked out George Foreman in the stadium of Kinshasa, in today’s DR Congo, to regain the world title.',
+    wiki: 'The Rumble in the Jungle',
+  },
+  'lucy-discovery': {
+    summary: 'Donald Johanson’s team unearthed the partial skeleton of a human ancestor, about 3.2 million years old, at Hadar in Ethiopia.',
+    wiki: 'Lucy (hominid)',
+  },
+  'us-embassy-hostages': {
+    summary: 'Iranian students stormed the embassy in Tehran and held 52 Americans captive for 444 days.',
+    wiki: 'Iran hostage crisis',
+  },
+  'solidarity-founding': {
+    summary: 'The strike at the Lenin Shipyard in Gdańsk led by Lech Wałęsa gave rise to the Eastern Bloc’s first free trade union.',
+    wiki: 'Solidarity (Polish trade union)',
+  },
+  'john-lennon-murder': {
+    summary: 'Mark David Chapman shot the former Beatle outside his home, the Dakota building beside Central Park in New York.',
+    wiki: 'Murder of John Lennon',
+  },
+  'first-test-tube-baby': {
+    summary: 'Louise Brown, the first child conceived by in vitro fertilisation, was born in the hospital of Oldham near Manchester.',
+    wiki: 'Louise Brown',
+  },
+  'sadat-assassination': {
+    summary: 'Islamists in the army shot the Egyptian president during a military parade in Nasr City, Cairo.',
+    wiki: 'Assassination of Anwar Sadat',
+  },
+  'rainbow-warrior-sinking': {
+    summary: 'French agents blew up the Greenpeace ship in the harbour of Auckland, New Zealand, to stop protests against nuclear tests.',
+    wiki: 'Sinking of the Rainbow Warrior',
+  },
+  'dian-fossey-murder': {
+    summary: 'The American, who had long fought poachers, was killed at her Karisoke research camp in the Virunga Mountains of Rwanda.',
+    wiki: 'Dian Fossey',
+  },
+  'olof-palme-assassination': {
+    summary: 'Sweden’s prime minister was shot on the street Sveavägen in Stockholm after a visit to the cinema; the killer was never conclusively identified.',
+    wiki: 'Assassination of Olof Palme',
+  },
+  'hand-of-god': {
+    summary: 'Argentina’s captain scored with his hand in the World Cup quarter-final against England at Mexico City’s Azteca Stadium, and it counted.',
+    wiki: 'The hand of God',
+  },
+  'tank-man': {
+    summary: 'The day after the protests were crushed, an unknown man stopped a column of tanks near Tiananmen Square in Beijing.',
+    wiki: 'Tank Man',
+  },
+  'fall-of-the-wall': {
+    summary: 'On 9 November, the Bornholmer Straße crossing in Berlin was the first to open its barriers to people from the East.',
+    wiki: 'Fall of the Berlin Wall',
+  },
+  'world-wide-web-invention': {
+    summary: 'At the CERN research centre near Geneva, the Briton Tim Berners-Lee designed a system of linked pages for sharing information.',
+    wiki: 'World Wide Web',
+  },
+  'mandela-release': {
+    summary: 'After 27 years in prison, the anti-apartheid leader walked out of Victor Verster Prison near Paarl in South Africa.',
+    wiki: 'Nelson Mandela',
+  },
+  'oetzi-discovery': {
+    summary: 'Hikers came across a man who had lain in the ice for over 5,000 years at the Tisenjoch in South Tyrol, Italy.',
+    wiki: 'Ötzi',
+  },
+  'dolly-the-sheep': {
+    summary: 'The first mammal cloned from an adult body cell was born at the Roslin Institute near Edinburgh.',
+    wiki: 'Dolly (sheep)',
+  },
+  'diana-death': {
+    summary: 'Pursued by photographers, her car hit a pillar in the underpass at the Pont de l’Alma in Paris.',
+    wiki: 'Death of Diana, Princess of Wales',
+  },
+  'twin-towers-collapse': {
+    summary: 'On 11 September, al-Qaeda terrorists flew two hijacked airliners into the towers of the World Trade Center in New York.',
+    wiki: 'Collapse of the World Trade Center',
+  },
+  'arab-spring-self-immolation': {
+    summary: 'In despair at harassment by officials, the street vendor Mohamed Bouazizi set himself on fire in Sidi Bouzid, Tunisia.',
+    wiki: 'Mohamed Bouazizi',
+  },
+  'bin-laden-killing': {
+    summary: 'US special forces shot the leader of al-Qaeda in a night raid on his hideout in Abbottabad, Pakistan.',
+    wiki: 'Killing of Osama bin Laden',
+  },
+  'ever-given-grounding': {
+    summary: 'The 400-metre container ship ran aground in Egypt’s Suez Canal and held up world trade for six days.',
+    wiki: '2021 Suez Canal obstruction',
+  },
+  'shinzo-abe-assassination': {
+    summary: 'Japan’s former prime minister was shot with a homemade gun during a campaign speech outside Yamato-Saidaiji Station in Nara.',
+    wiki: 'Assassination of Shinzo Abe',
   },
 }

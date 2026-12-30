@@ -12,7 +12,9 @@ Each entry has exactly one reason. If more than one applies, pick the first one 
 |---|---|
 | Owner's decision | The project owner decided against it. Details may give a motive. |
 | Excluded by spec | SPEC.md rules it out (e.g. too easy, too large). |
-| Ambiguous name | The name also means another well-known place. |
+| Ambiguous name | The name also means another well-known place, or could describe more than one event. |
+| Named after its place | Events only: the usual name contains the place, and a paraphrase would be unclear or only stand in for it (spec §4.4). |
+| No clear location | Events only: the site is disputed, only roughly known, or spread over a region (spec §4.1). |
 | Duplicate | It is already in the game as another place or in another category. |
 | No OSM boundary | OSM has only a point for the city, or a region far larger than it. |
 | Boundary too large | The only OSM boundary is a whole province (spec §4.3). |
@@ -62,3 +64,37 @@ Each entry has exactly one reason. If more than one applies, pick the first one 
 | Great Wall of China | Landmark | Excluded by spec | Too easy to find and very large (spec §4.1). | #27 |
 | Old Havana | Landmark | Duplicate | Havana is already a city. | #34 |
 | Statue of Liberty | Landmark | Not on drawn land | Liberty Island isn't drawn on the basemap. | #10, #18 |
+| 2004 Indian Ocean tsunami | Event | No clear location | Spread over a region. | #59 |
+| Amundsen at the South Pole | Event | Named after its place | Any name gives the place away. | #59 |
+| Battle of Marathon | Event | Named after its place | | #59 |
+| Battle of Tours | Event | No clear location | Only roughly known. | #59 |
+| Bhopal disaster | Event | Named after its place | | #59 |
+| Boston Tea Party | Event | Named after its place | | #59 |
+| Chernobyl disaster | Event | Named after its place | | #59 |
+| Collision of two jumbo jets (Tenerife) | Event | Owner's decision | | #59 |
+| Columbus's first landing in the Americas | Event | No clear location | The island is disputed. | #59 |
+| Custer's last stand | Event | Owner's decision | | #59 |
+| D-Day | Event | No clear location | Spread over about 80 km of coast. | #59 |
+| Eruption of Eyjafjallajökull | Event | Named after its place | | #59 |
+| Eruption of Krakatoa | Event | Named after its place | | #59 |
+| Eruption of Vesuvius | Event | Named after its place | | #59 |
+| Fall of Constantinople | Event | Named after its place | | #59 |
+| End of Gandhi's Salt March (Dandi) | Event | Not on drawn land | The drawn coast runs 5.7 km inland of the beach. | #59 |
+| First ascent of Mount Everest | Event | Named after its place | Any name gives the place away. | #59 |
+| Fukushima disaster | Event | Named after its place | | #59 |
+| Gettysburg Address | Event | Named after its place | | #59 |
+| Great Fire of London | Event | Named after its place | | #59 |
+| Hannibal's greatest victory (Cannae) | Event | Ambiguous name | Several of his victories could be meant. | #59 |
+| Lisbon earthquake | Event | Named after its place | | #59 |
+| Mutiny on the Bounty | Event | No clear location | The position at sea is only roughly known. | #59 |
+| Ned Kelly's last stand | Event | Owner's decision | | #59 |
+| Potsdam Conference | Event | Named after its place | | #59 |
+| Rescue of the 33 Chilean miners | Event | Ambiguous name | | #59 |
+| Rescue of the Thai youth football team from a cave | Event | Ambiguous name | | #59 |
+| Salem witch trials | Event | Named after its place | | #59 |
+| Storming of the Bastille | Event | Named after its place | | #59 |
+| Surrender of the 6th Army (Stalingrad) | Event | Owner's decision | | #59 |
+| Treaty of Versailles | Event | Named after its place | | #59 |
+| Wannsee Conference | Event | Named after its place | | #59 |
+| Woodstock | Event | Named after its place | | #59 |
+| Yalta Conference | Event | Named after its place | | #59 |
