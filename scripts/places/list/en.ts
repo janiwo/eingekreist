@@ -873,11 +873,14 @@ export const english: Record<string, Translation> = {
   'alexander-death': 'Death of Alexander the Great',
   'caesar-assassination': 'Assassination of Julius Caesar',
   'varus-battle': 'Varus’s defeat by Arminius',
+  'constantine-victory': 'Emperor Constantine’s victory under the sign of the cross',
   'charlemagne-coronation': 'Imperial coronation of Charlemagne',
   'norman-conquest-battle': 'William the Conqueror’s victory over King Harold',
   'henry-iv-penance': 'Henry IV’s penance before the Pope',
   'magna-carta': 'Sealing of Magna Carta',
   'joan-of-arc-execution': 'Execution of Joan of Arc',
+  'brunelleschi-dome': 'Completion of Brunelleschi’s cathedral dome',
+  'michelangelo-david': 'Unveiling of Michelangelo’s David',
   'luther-theses': 'Martin Luther’s posting of the 95 Theses',
   'moctezuma-death': 'Death of Moctezuma II',
   'magellan-death': 'Death of Ferdinand Magellan',
@@ -886,12 +889,15 @@ export const english: Record<string, Translation> = {
   'thirty-years-war-defenestration': 'Defenestration that sparked the Thirty Years’ War',
   'vasa-sinking': 'Sinking of the Vasa',
   'galileo-trial': 'Trial of Galileo Galilei',
+  'newton-apple': 'Isaac Newton’s idea of the falling apple',
+  'catherine-great-coronation': 'Coronation of Catherine the Great',
   'us-declaration-of-independence': 'Adoption of the American Declaration of Independence',
   'cook-death': 'Death of James Cook',
   'first-manned-balloon-flight': 'First manned balloon flight',
   'marie-antoinette-execution': 'Execution of Marie Antoinette',
   'first-smallpox-vaccination': 'First smallpox vaccination by Edward Jenner',
   'napoleon-coronation': 'Coronation of Napoleon as emperor',
+  'hidalgo-independence-call': 'Miguel Hidalgo’s call for independence',
   'ichthyosaur-discovery': 'Mary Anning’s discovery of the first ichthyosaur skeleton',
   'battle-of-the-nations': 'Battle of the Nations',
   'napoleon-last-battle': 'Napoleon’s last battle',
@@ -901,6 +907,7 @@ export const english: Record<string, Translation> = {
   'bolivar-death': 'Death of Simón Bolívar',
   'adler-locomotive': 'First journey of the locomotive “Adler”',
   'womens-rights-convention': 'First women’s rights convention in the United States',
+  'first-world-fair': 'First world’s fair',
   'perry-black-ships': 'Arrival of Commodore Perry’s Black Ships',
   'lincoln-assassination': 'Assassination of Abraham Lincoln',
   'mendel-heredity': 'Gregor Mendel’s presentation of his laws of heredity',
@@ -920,19 +927,24 @@ export const english: Record<string, Translation> = {
   'wright-first-flight': 'First powered flight of the Wright brothers',
   'special-relativity': 'Albert Einstein’s special theory of relativity',
   'titanic-sinking': 'Sinking of the Titanic',
+  'nefertiti-bust-discovery': 'Discovery of the Nefertiti bust',
   'franz-ferdinand-assassination': 'Assassination of Franz Ferdinand',
   'endurance-sinking': 'Sinking of Shackleton’s Endurance',
   'october-revolution': 'October Revolution',
   'romanov-murder': 'Murder of the Romanov family',
   'ww1-armistice': 'Armistice that ended World War I',
   'tutankhamun-tomb': 'Discovery of Tutankhamun’s tomb',
+  'agatha-christie-reappearance': 'Reappearance of the missing Agatha Christie',
   'lindbergh-landing': 'Landing of Charles Lindbergh after his Atlantic flight',
   'penicillin-discovery': 'Discovery of penicillin',
+  'first-pacific-flight': 'Landing after the first flight across the Pacific',
   'first-academy-awards': 'First Academy Awards ceremony',
   'first-world-cup-final': 'Final of the first football World Cup',
+  'haile-selassie-coronation': 'Coronation of Haile Selassie',
   'earhart-atlantic-landing': 'Landing of Amelia Earhart after her solo Atlantic flight',
   'hindenburg-fire': 'Fire of the airship Hindenburg',
   'nuclear-fission-discovery': 'Discovery of nuclear fission',
+  'ataturk-death': 'Death of Mustafa Kemal Atatürk',
   'trotsky-assassination': 'Assassination of Leon Trotsky',
   'us-pacific-fleet-attack': 'Japanese attack on the US Pacific Fleet',
   'scholl-arrest': 'Arrest of Hans and Sophie Scholl',
@@ -946,6 +958,8 @@ export const english: Record<string, Translation> = {
   'gandhi-assassination': 'Assassination of Mahatma Gandhi',
   'declaration-of-human-rights': 'Universal Declaration of Human Rights',
   'photo-51': 'Rosalind Franklin’s DNA image “Photo 51”',
+  'mother-teresa-hospice': 'Opening of Mother Teresa’s first home for the dying',
+  'evita-death': 'Death of Evita Perón',
   'elizabeth-ii-coronation': 'Coronation of Elizabeth II',
   'four-minute-mile': 'First mile in under four minutes',
   'rosa-parks-arrest': 'Arrest of Rosa Parks',
@@ -963,11 +977,14 @@ export const english: Record<string, Translation> = {
   'black-power-salute': 'Black Power salute at the Olympic medal ceremony',
   'apollo-11-launch': 'Launch of Apollo 11 to the Moon',
   'beatles-rooftop-concert': 'The Beatles’ final rooftop concert',
+  'concorde-first-flight': 'Maiden flight of Concorde',
   'willy-brandt-kneeling': 'Willy Brandt’s kneeling gesture',
   'olympic-hostage-crisis': 'Hostage crisis at the Olympic Games',
   'allende-coup': 'Military coup against Salvador Allende',
   'rumble-in-the-jungle': '“Rumble in the Jungle” boxing match',
   'lucy-discovery': 'Discovery of the early human skeleton “Lucy”',
+  'carnation-revolution': 'Carnation Revolution',
+  'apple-founding': 'Founding of Apple',
   'mothers-of-the-disappeared': 'First protest by the mothers of the disappeared',
   'first-test-tube-baby': 'Birth of the first test-tube baby',
   'early-human-footprints': 'Mary Leakey’s discovery of footprints 3.6 million years old',
@@ -979,10 +996,13 @@ export const english: Record<string, Translation> = {
   'dian-fossey-murder': 'Murder of the gorilla researcher Dian Fossey',
   'olof-palme-assassination': 'Assassination of Olof Palme',
   'hand-of-god': 'Maradona’s “Hand of God” goal',
+  'people-power-revolution': '“People Power” revolution around Corazon Aquino',
+  'mathias-rust-landing': 'Mathias Rust’s landing in a light aircraft',
   'tank-man': '“Tank Man” standing up to tanks',
   'fall-of-the-wall': 'Fall of the Wall',
   'world-wide-web-invention': 'Invention of the World Wide Web',
   'genscher-balcony-speech': 'Hans-Dietrich Genscher’s balcony speech',
+  'monday-demonstrations': 'Start of the Monday demonstrations',
   'mandela-release': 'Release of Nelson Mandela',
   'oetzi-discovery': 'Discovery of the glacier mummy “Ötzi”',
   'first-womens-world-cup-final': 'Final of the first women’s football World Cup',
@@ -993,10 +1013,12 @@ export const english: Record<string, Translation> = {
   'cathy-freeman-gold': 'Cathy Freeman’s Olympic victory over 400 metres',
   'twin-towers-collapse': 'Collapse of the Twin Towers',
   'first-elected-african-woman-president': 'Inauguration of Africa’s first elected woman president',
+  'iphone-presentation': 'Presentation of the first iPhone',
   'hudson-landing': 'Water landing by Captain “Sully”',
   'arab-spring-self-immolation': 'Self-immolation that sparked the Arab Spring',
   'bin-laden-killing': 'Killing of Osama bin Laden',
   'goetze-world-cup-goal': 'Mario Götze’s winning goal in the World Cup final',
+  'alphago-lee-sedol': 'Victory of the AI AlphaGo over Go master Lee Sedol',
   'greta-thunberg-strike': 'Greta Thunberg’s first school strike',
   'ever-given-grounding': 'Grounding of the Ever Given',
   'shinzo-abe-assassination': 'Assassination of Shinzo Abe',
@@ -1634,6 +1656,10 @@ export const englishInfo: Record<string, EnglishInfo> = {
     summary: 'Germanic tribes led by Arminius destroyed three Roman legions in the Teutoburg Forest, probably near Kalkriese; the exact site is still disputed.',
     wiki: 'Battle of the Teutoburg Forest',
   },
+  'constantine-victory': {
+    summary: 'At the Milvian Bridge in Rome he defeated his rival Maxentius, and afterwards he promoted Christianity.',
+    wiki: 'Battle of the Milvian Bridge',
+  },
   'charlemagne-coronation': {
     summary: 'Pope Leo III crowned the Frankish king emperor on Christmas Day in Old St. Peter’s Basilica in Rome.',
     wiki: 'Charlemagne',
@@ -1653,6 +1679,14 @@ export const englishInfo: Record<string, EnglishInfo> = {
   'joan-of-arc-execution': {
     summary: 'The French military leader was burned at the stake after a heresy trial in the Old Market Square of English-held Rouen.',
     wiki: 'Joan of Arc',
+  },
+  'brunelleschi-dome': {
+    summary: 'Without a supporting framework, he built what is still the world’s largest masonry dome over the cathedral of Florence.',
+    wiki: 'Florence Cathedral',
+  },
+  'michelangelo-david': {
+    summary: 'The marble statue, over five metres tall, was set up outside the town hall of Florence, where a copy stands today.',
+    wiki: 'David (Michelangelo)',
   },
   'luther-theses': {
     summary: 'Martin Luther is said to have nailed his theses against indulgences to the Castle Church door in Wittenberg, starting the Reformation.',
@@ -1686,6 +1720,14 @@ export const englishInfo: Record<string, EnglishInfo> = {
     summary: 'At the convent of Santa Maria sopra Minerva in Rome, the Inquisition forced the scholar to renounce the idea that the Earth moves.',
     wiki: 'Galileo affair',
   },
+  'newton-apple': {
+    summary: 'Back at his family’s farm in Woolsthorpe, England, during the plague, he saw an apple fall and began to think about gravity.',
+    wiki: 'Isaac Newton',
+  },
+  'catherine-great-coronation': {
+    summary: 'A few months after overthrowing her husband Peter III, she was crowned empress in a cathedral in the Moscow Kremlin.',
+    wiki: 'Catherine the Great',
+  },
   'us-declaration-of-independence': {
     summary: 'In today’s Independence Hall in Philadelphia, the Continental Congress declared the thirteen colonies’ separation from Great Britain.',
     wiki: 'United States Declaration of Independence',
@@ -1709,6 +1751,10 @@ export const englishInfo: Record<string, EnglishInfo> = {
   'napoleon-coronation': {
     summary: 'Napoleon Bonaparte placed the crown on his own head in Notre-Dame Cathedral in Paris, in the presence of the Pope.',
     wiki: 'Coronation of Napoleon',
+  },
+  'hidalgo-independence-call': {
+    summary: 'Outside his church in Dolores, the priest called for a revolt against Spanish rule, which began Mexico’s War of Independence.',
+    wiki: 'Grito de Dolores',
   },
   'ichthyosaur-discovery': {
     summary: 'Aged about twelve, she and her brother uncovered the skeleton of a marine reptile in the cliffs of Lyme Regis in England.',
@@ -1745,6 +1791,10 @@ export const englishInfo: Record<string, EnglishInfo> = {
   'womens-rights-convention': {
     summary: 'In a chapel in Seneca Falls, New York, about 300 people met to demand equal rights and the vote for women.',
     wiki: 'Seneca Falls Convention',
+  },
+  'first-world-fair': {
+    summary: 'In the purpose-built Crystal Palace in London’s Hyde Park, about six million people marvelled at technology and goods from around the world.',
+    wiki: 'Great Exhibition',
   },
   'perry-black-ships': {
     summary: 'The US officer landed at Kurihama, now part of Yokosuka, and pressed Japan to open up after more than 200 years.',
@@ -1822,6 +1872,10 @@ export const englishInfo: Record<string, EnglishInfo> = {
     summary: 'The largest ship of its time struck an iceberg in the North Atlantic on its maiden voyage; about 1,500 people died.',
     wiki: 'Sinking of the Titanic',
   },
+  'nefertiti-bust-discovery': {
+    summary: 'A German team led by Ludwig Borchardt found it at Amarna in Egypt, in the workshop of the sculptor Thutmose.',
+    wiki: 'Nefertiti Bust',
+  },
   'franz-ferdinand-assassination': {
     summary: 'Gavrilo Princip shot the heir to the Austrian throne and his wife near the Latin Bridge in Sarajevo, triggering World War I.',
     wiki: 'Assassination of Archduke Franz Ferdinand',
@@ -1846,6 +1900,10 @@ export const englishInfo: Record<string, EnglishInfo> = {
     summary: 'The archaeologist Howard Carter came upon the young pharaoh’s almost untouched tomb in Egypt’s Valley of the Kings.',
     wiki: 'Discovery of the tomb of Tutankhamun',
   },
+  'agatha-christie-reappearance': {
+    summary: 'All England searched for the crime writer for eleven days until she was found under a false name in a Harrogate hotel.',
+    wiki: 'Agatha Christie',
+  },
   'lindbergh-landing': {
     summary: 'After more than 33 hours alone and non-stop from New York, the American landed at Le Bourget airfield near Paris.',
     wiki: 'Charles Lindbergh',
@@ -1854,6 +1912,10 @@ export const englishInfo: Record<string, EnglishInfo> = {
     summary: 'At St Mary’s Hospital in London, Alexander Fleming noticed that mould in a neglected culture dish was killing bacteria.',
     wiki: 'Discovery of penicillin',
   },
+  'first-pacific-flight': {
+    summary: 'Charles Kingsford Smith and his crew landed in Brisbane nine days after leaving California, with two stops on the way.',
+    wiki: 'Charles Kingsford Smith',
+  },
   'first-academy-awards': {
     summary: 'The event at the Roosevelt Hotel in Hollywood lasted only about 15 minutes; the winners had been announced months earlier.',
     wiki: '1st Academy Awards',
@@ -1861,6 +1923,10 @@ export const englishInfo: Record<string, EnglishInfo> = {
   'first-world-cup-final': {
     summary: 'Hosts Uruguay beat Argentina 4–2 in the newly built Estadio Centenario in Montevideo.',
     wiki: '1930 FIFA World Cup final',
+  },
+  'haile-selassie-coronation': {
+    summary: 'He was crowned Emperor of Ethiopia in St George’s Cathedral in Addis Ababa; Rastafarians revere him to this day.',
+    wiki: 'Haile Selassie',
   },
   'earhart-atlantic-landing': {
     summary: 'The first woman to fly the ocean alone, she landed after 15 hours in a pasture near Derry in Northern Ireland.',
@@ -1873,6 +1939,10 @@ export const englishInfo: Record<string, EnglishInfo> = {
   'nuclear-fission-discovery': {
     summary: 'Otto Hahn and Fritz Strassmann split uranium at the Kaiser Wilhelm Institute for Chemistry in Berlin-Dahlem; Lise Meitner explained it.',
     wiki: 'Discovery of nuclear fission',
+  },
+  'ataturk-death': {
+    summary: 'The founder of the Republic of Turkey died in Dolmabahçe Palace in Istanbul, where clocks were long kept at 9:05, the time of his death.',
+    wiki: 'Mustafa Kemal Atatürk',
   },
   'trotsky-assassination': {
     summary: 'Stalin’s agent Ramón Mercader killed the exiled revolutionary with an ice axe at his home in Coyoacán, Mexico City.',
@@ -1925,6 +1995,14 @@ export const englishInfo: Record<string, EnglishInfo> = {
   'photo-51': {
     summary: 'The X-ray image from her laboratory at King’s College London gave the crucial clue to the double helix.',
     wiki: 'Photo 51',
+  },
+  'mother-teresa-hospice': {
+    summary: 'Next to the Kali temple in Kolkata (then Calcutta), the nun cared for dying people who would otherwise have been left on the streets.',
+    wiki: 'Mother Teresa',
+  },
+  'evita-death': {
+    summary: 'Argentina’s First Lady died aged 33 in the presidential residence in Buenos Aires, where the National Library stands today.',
+    wiki: 'Eva Perón',
   },
   'elizabeth-ii-coronation': {
     summary: 'The 27-year-old queen was crowned in Westminster Abbey in London, for the first time live on television before millions.',
@@ -1994,6 +2072,10 @@ export const englishInfo: Record<string, EnglishInfo> = {
     summary: 'On top of their office building in Savile Row, London, they played for 42 minutes until the police stepped in.',
     wiki: "The Beatles' rooftop concert",
   },
+  'concorde-first-flight': {
+    summary: 'The British-French supersonic airliner took off from Toulouse for a test flight of just under half an hour.',
+    wiki: 'Concorde',
+  },
   'willy-brandt-kneeling': {
     summary: 'The West German chancellor unexpectedly knelt at the monument to the ghetto’s heroes in Warsaw, a silent plea for forgiveness.',
     wiki: 'Kniefall von Warschau',
@@ -2013,6 +2095,14 @@ export const englishInfo: Record<string, EnglishInfo> = {
   'lucy-discovery': {
     summary: 'Donald Johanson’s team unearthed the partial skeleton of a human ancestor, about 3.2 million years old, at Hadar in Ethiopia.',
     wiki: 'Lucy (hominid)',
+  },
+  'carnation-revolution': {
+    summary: 'In a Lisbon barracks, Portugal’s prime minister surrendered to rebel soldiers, whose rifles people had decorated with carnations.',
+    wiki: 'Carnation Revolution',
+  },
+  'apple-founding': {
+    summary: 'Steve Jobs, Steve Wozniak and Ronald Wayne founded the company; its first computers were put together at Jobs’s family home in Los Altos, California.',
+    wiki: 'Apple Inc.',
   },
   'mothers-of-the-disappeared': {
     summary: 'On the Plaza de Mayo in Buenos Aires, women publicly asked the military dictatorship about their abducted children, then every week.',
@@ -2058,6 +2148,14 @@ export const englishInfo: Record<string, EnglishInfo> = {
     summary: 'Argentina’s captain scored with his hand in the World Cup quarter-final against England at Mexico City’s Azteca Stadium, and it counted.',
     wiki: 'The hand of God',
   },
+  'people-power-revolution': {
+    summary: 'Hundreds of thousands peacefully blocked a main road in Quezon City near Manila until dictator Marcos fled and Aquino became president.',
+    wiki: 'People Power Revolution',
+  },
+  'mathias-rust-landing': {
+    summary: 'The 18-year-old German flew through Soviet air defences without being stopped and landed next to Red Square in Moscow.',
+    wiki: 'Mathias Rust',
+  },
   'tank-man': {
     summary: 'The day after the protests were crushed, an unknown man stopped a column of tanks near Tiananmen Square in Beijing.',
     wiki: 'Tank Man',
@@ -2073,6 +2171,10 @@ export const englishInfo: Record<string, EnglishInfo> = {
   'genscher-balcony-speech': {
     summary: 'At the German embassy in Prague, the foreign minister told thousands of East German refugees they could leave, drowned out by cheers.',
     wiki: 'Hans-Dietrich Genscher',
+  },
+  'monday-demonstrations': {
+    summary: 'After prayers for peace at St Nicholas Church in Leipzig, people took to the streets for freedom; weeks later there were tens of thousands.',
+    wiki: 'Monday demonstrations in East Germany',
   },
   'mandela-release': {
     summary: 'After 27 years in prison, the anti-apartheid leader walked out of Victor Verster Prison near Paarl in South Africa.',
@@ -2114,6 +2216,10 @@ export const englishInfo: Record<string, EnglishInfo> = {
     summary: 'Ellen Johnson Sirleaf, later a Nobel Peace Prize winner, took the oath in Monrovia, Liberia, after a long civil war.',
     wiki: 'Ellen Johnson Sirleaf',
   },
+  'iphone-presentation': {
+    summary: 'At a convention centre in San Francisco, Steve Jobs showed a device that combined an iPod, a phone and the internet.',
+    wiki: 'iPhone (1st generation)',
+  },
   'hudson-landing': {
     summary: 'After a bird strike, Chesley Sullenberger brought his Airbus down on the Hudson River in New York; all 155 people survived.',
     wiki: 'US Airways Flight 1549',
@@ -2129,6 +2235,10 @@ export const englishInfo: Record<string, EnglishInfo> = {
   'goetze-world-cup-goal': {
     summary: 'His extra-time goal against Argentina at the Maracanã in Rio de Janeiro made Germany world champions for the fourth time.',
     wiki: '2014 FIFA World Cup final',
+  },
+  'alphago-lee-sedol': {
+    summary: 'In a hotel in Seoul, Google DeepMind’s program won four of five games against one of the world’s best players.',
+    wiki: 'AlphaGo versus Lee Sedol',
   },
   'greta-thunberg-strike': {
     summary: 'The 15-year-old sat down with a sign outside the parliament in Stockholm and sparked the worldwide Fridays for Future movement.',

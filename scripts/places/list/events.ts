@@ -46,6 +46,10 @@ export const events: Entry[] = [
     summary: 'Germanen unter Arminius vernichteten drei römische Legionen im Teutoburger Wald, vermutlich bei Kalkriese; der genaue Ort ist bis heute umstritten.',
     wiki: 'Varusschlacht',
   }, { bufferKm: 50 }),
+  at('constantine-victory', 'Kaiser Konstantins Sieg im Zeichen des Kreuzes', 312, [12.4669, 41.9355], {
+    summary: 'An der Milvischen Brücke in Rom schlug er seinen Rivalen Maxentius und förderte danach das Christentum.',
+    wiki: 'Schlacht an der Milvischen Brücke',
+  }),
   at('charlemagne-coronation', 'Kaiserkrönung Karls des Großen', 800, [12.4534, 41.9022], {
     summary: 'Papst Leo III. krönte den Frankenkönig am Weihnachtstag in der alten Peterskirche in Rom zum Kaiser.',
     wiki: 'Karl der Große',
@@ -66,7 +70,15 @@ export const events: Entry[] = [
     summary: 'Die französische Heerführerin wurde nach einem Ketzerprozess auf dem Alten Markt von Rouen verbrannt, das damals die Engländer beherrschten.',
     wiki: 'Jeanne d’Arc',
   }),
+  at('brunelleschi-dome', 'Vollendung von Brunelleschis Domkuppel', 1436, [11.256, 43.7731], {
+    summary: 'Ohne tragendes Gerüst mauerte er über dem Dom von Florenz die bis heute größte gemauerte Kuppel der Welt.',
+    wiki: 'Dom zu Florenz',
+  }),
   // 1500 to 1799
+  at('michelangelo-david', 'Enthüllung von Michelangelos David', 1504, [11.2556, 43.7697], {
+    summary: 'Die über fünf Meter hohe Marmorstatue wurde vor dem Rathaus von Florenz aufgestellt, wo heute eine Kopie steht.',
+    wiki: 'David (Michelangelo)',
+  }),
   at('luther-theses', 'Luthers Thesenanschlag', 1517, [12.6378, 51.8662], {
     summary: 'Martin Luther soll seine 95 Thesen gegen den Ablasshandel an die Tür der Schlosskirche in Wittenberg geschlagen haben, der Beginn der Reformation.',
     wiki: '95 Thesen',
@@ -99,6 +111,14 @@ export const events: Entry[] = [
     summary: 'Die Inquisition zwang den Gelehrten im Kloster Santa Maria sopra Minerva in Rom, der Lehre von der bewegten Erde abzuschwören.',
     wiki: 'Galileo Galilei',
   }),
+  at('newton-apple', 'Isaac Newtons Idee mit dem fallenden Apfel', 1666, [-0.6308, 52.809], {
+    summary: 'Während der Pest kehrte er auf den Familienhof in Woolsthorpe in England zurück, wo ihn ein fallender Apfel zum Nachdenken über die Schwerkraft brachte.',
+    wiki: 'Isaac Newton',
+  }),
+  at('catherine-great-coronation', 'Kaiserkrönung Katharinas der Großen', 1762, [37.6171, 55.7509], {
+    summary: 'Wenige Monate nach dem Sturz ihres Mannes Peter III. ließ sie sich in einer Kathedrale im Moskauer Kreml zur Zarin krönen.',
+    wiki: 'Katharina II.',
+  }),
   at('us-declaration-of-independence', 'Annahme der amerikanischen Unabhängigkeitserklärung', 1776, [-75.15, 39.9489], {
     summary: 'Der Kontinentalkongress erklärte in der heutigen Independence Hall in Philadelphia die Loslösung der dreizehn Kolonien von Großbritannien.',
     wiki: 'Unabhängigkeitserklärung der Vereinigten Staaten',
@@ -123,6 +143,10 @@ export const events: Entry[] = [
   at('napoleon-coronation', 'Kaiserkrönung Napoleons', 1804, [2.3499, 48.853], {
     summary: 'Napoleon Bonaparte setzte sich in der Kathedrale Notre-Dame in Paris in Anwesenheit des Papstes selbst die Kaiserkrone auf.',
     wiki: 'Kaiserkrönung Napoleons I.',
+  }),
+  at('hidalgo-independence-call', 'Miguel Hidalgos Ruf zur Unabhängigkeit', 1810, [-100.9333, 21.1575], {
+    summary: 'Vor seiner Kirche in Dolores rief der Priester zum Aufstand gegen die spanische Herrschaft auf, womit Mexikos Unabhängigkeitskrieg begann.',
+    wiki: 'Grito de Dolores',
   }),
   at('ichthyosaur-discovery', 'Mary Annings Fund des ersten Ichthyosaurier-Skeletts', [1811, 1812], [-2.915, 50.731], {
     summary: 'Die Zwölfjährige und ihr Bruder legten in den Klippen von Lyme Regis in England das Skelett eines Meeresreptils frei.',
@@ -159,6 +183,10 @@ export const events: Entry[] = [
   at('womens-rights-convention', 'Erster Frauenrechtskongress der USA', 1848, [-76.8003, 42.9107], {
     summary: 'In einer Kapelle in Seneca Falls im Staat New York forderten rund 300 Teilnehmende gleiche Rechte und das Wahlrecht für Frauen.',
     wiki: 'Seneca Falls Convention',
+  }),
+  at('first-world-fair', 'Erste Weltausstellung', 1851, [-0.1723, 51.503], {
+    summary: 'Im eigens gebauten Kristallpalast im Londoner Hyde Park bestaunten rund sechs Millionen Menschen Technik und Waren aus aller Welt.',
+    wiki: 'Great Exhibition',
   }),
   at('perry-black-ships', 'Ankunft von Commodore Perrys Schwarzen Schiffen', 1853, [139.7119, 35.2243], {
     summary: 'Der US-Offizier landete in Kurihama, heute ein Teil von Yokosuka, und zwang Japan, sich nach über 200 Jahren zu öffnen.',
@@ -237,6 +265,10 @@ export const events: Entry[] = [
     summary: 'Das größte Schiff seiner Zeit rammte auf der Jungfernfahrt im Nordatlantik einen Eisberg; rund 1500 Menschen starben.',
     wiki: 'Titanic (Schiff)',
   }, { atSea: true }),
+  at('nefertiti-bust-discovery', 'Fund der Büste der Nofretete', 1912, [30.8967, 27.645], {
+    summary: 'Ein deutsches Grabungsteam unter Ludwig Borchardt fand sie im ägyptischen Amarna in der Werkstatt des Bildhauers Thutmosis.',
+    wiki: 'Büste der Nofretete',
+  }, { bufferKm: 2 }),
   at('franz-ferdinand-assassination', 'Ermordung Franz Ferdinands', 1914, [18.429, 43.8579], {
     summary: 'Gavrilo Princip erschoss den österreichischen Thronfolger und seine Frau an der Lateinerbrücke in Sarajevo, was den Ersten Weltkrieg auslöste.',
     wiki: 'Attentat von Sarajevo',
@@ -261,6 +293,10 @@ export const events: Entry[] = [
     summary: 'Der Archäologe Howard Carter stieß im ägyptischen Tal der Könige auf die fast unversehrte Grabkammer des jungen Pharaos.',
     wiki: 'KV62',
   }),
+  at('agatha-christie-reappearance', 'Wiederauftauchen der verschwundenen Agatha Christie', 1926, [-1.5479, 53.9957], {
+    summary: 'Elf Tage lang suchte ganz England nach der Krimiautorin, bis man sie unter falschem Namen in einem Hotel in Harrogate entdeckte.',
+    wiki: 'Agatha Christie',
+  }),
   at('lindbergh-landing', 'Landung Charles Lindberghs nach dem Atlantikflug', 1927, [2.435, 48.96], {
     summary: 'Der Amerikaner landete nach über 33 Stunden allein und nonstop aus New York auf dem Flugfeld Le Bourget bei Paris.',
     wiki: 'Charles Lindbergh',
@@ -269,6 +305,10 @@ export const events: Entry[] = [
     summary: 'Alexander Fleming bemerkte im St Mary’s Hospital in London, dass ein Schimmelpilz in einer vergessenen Kulturschale Bakterien abtötete.',
     wiki: 'Penicilline',
   }),
+  at('first-pacific-flight', 'Landung nach dem ersten Flug über den Pazifik', 1928, [153.085, -27.425], {
+    summary: 'Charles Kingsford Smith und seine Crew landeten in Brisbane, neun Tage nach dem Start in Kalifornien und mit zwei Zwischenstopps.',
+    wiki: 'Charles Kingsford Smith',
+  }, { bufferKm: 2 }),
   at('first-academy-awards', 'Erste Oscarverleihung', 1929, [-118.3419, 34.1011], {
     summary: 'Die Feier im Roosevelt Hotel in Hollywood dauerte nur rund 15 Minuten; die Gewinner standen schon Monate vorher fest.',
     wiki: 'Oscarverleihung 1929',
@@ -276,6 +316,10 @@ export const events: Entry[] = [
   at('first-world-cup-final', 'Finale der ersten Fußball-Weltmeisterschaft', 1930, [-56.1528, -34.8945], {
     summary: 'Gastgeber Uruguay besiegte Argentinien im neu gebauten Estadio Centenario in Montevideo mit 4:2.',
     wiki: 'Fußball-Weltmeisterschaft 1930',
+  }),
+  at('haile-selassie-coronation', 'Kaiserkrönung Haile Selassies', 1930, [38.7517, 9.0378], {
+    summary: 'In der Georgskathedrale in Addis Abeba wurde er zum Kaiser von Äthiopien gekrönt; die Rastafari verehren ihn bis heute.',
+    wiki: 'Haile Selassie',
   }),
   at('earhart-atlantic-landing', 'Landung Amelia Earharts nach ihrem Alleinflug über den Atlantik', 1932, [-7.302, 55.035], {
     summary: 'Als erste Frau überquerte sie den Ozean allein im Flugzeug und landete nach 15 Stunden auf einer Weide bei Derry in Nordirland.',
@@ -288,6 +332,10 @@ export const events: Entry[] = [
   at('nuclear-fission-discovery', 'Entdeckung der Kernspaltung', 1938, [13.2843, 52.448], {
     summary: 'Otto Hahn und Fritz Straßmann spalteten im Kaiser-Wilhelm-Institut für Chemie in Berlin-Dahlem Uran; Lise Meitner lieferte die Erklärung.',
     wiki: 'Entdeckung der Kernspaltung',
+  }),
+  at('ataturk-death', 'Tod Mustafa Kemal Atatürks', 1938, [29.0003, 41.0392], {
+    summary: 'Der Gründer der Republik Türkei starb im Dolmabahçe-Palast in Istanbul, wo viele Uhren lange auf seine Todeszeit 9:05 Uhr gestellt blieben.',
+    wiki: 'Mustafa Kemal Atatürk',
   }),
   at('trotsky-assassination', 'Ermordung Leo Trotzkis', 1940, [-99.1596, 19.3578], {
     summary: 'Stalins Agent Ramón Mercader erschlug den verbannten Revolutionär in dessen Haus in Coyoacán in Mexiko-Stadt mit einem Eispickel.',
@@ -341,6 +389,14 @@ export const events: Entry[] = [
   at('photo-51', 'Rosalind Franklins DNA-Aufnahme „Foto 51“', 1952, [-0.1161, 51.5119], {
     summary: 'Das Röntgenbild aus ihrem Labor am King’s College in London lieferte den entscheidenden Hinweis auf die Doppelhelix.',
     wiki: 'Foto 51',
+  }),
+  at('mother-teresa-hospice', 'Eröffnung von Mutter Teresas erstem Sterbehospiz', 1952, [88.3415, 22.5203], {
+    summary: 'Neben dem Kali-Tempel in Kolkata (damals Kalkutta) pflegte die Ordensfrau Sterbende, die sonst auf der Straße geblieben wären.',
+    wiki: 'Mutter Teresa',
+  }),
+  at('evita-death', 'Tod Evita Peróns', 1952, [-58.3981, -34.5844], {
+    summary: 'Argentiniens First Lady starb mit 33 Jahren in der Präsidentenresidenz in Buenos Aires, an deren Stelle heute die Nationalbibliothek steht.',
+    wiki: 'Eva Perón',
   }),
   at('elizabeth-ii-coronation', 'Krönung Elisabeths II.', 1953, [-0.1274, 51.4994], {
     summary: 'Die 27-jährige Königin wurde in der Westminster Abbey in London gekrönt, erstmals live im Fernsehen vor Millionen Zuschauern.',
@@ -410,6 +466,10 @@ export const events: Entry[] = [
     summary: 'Auf ihrem Bürohaus in der Savile Row in London spielten sie 42 Minuten lang, bis die Polizei einschritt.',
     wiki: 'Rooftop Concert',
   }),
+  at('concorde-first-flight', 'Jungfernflug der Concorde', 1969, [1.3678, 43.635], {
+    summary: 'Das britisch-französische Überschallflugzeug hob in Toulouse zu einem knapp halbstündigen Testflug ab.',
+    wiki: 'Concorde',
+  }, { bufferKm: 2 }),
   at('willy-brandt-kneeling', 'Kniefall Willy Brandts', 1970, [20.9941, 52.2494], {
     summary: 'Der Bundeskanzler kniete überraschend vor dem Denkmal für die Helden des Ghettos in Warschau nieder und bat stumm um Vergebung.',
     wiki: 'Kniefall von Warschau',
@@ -430,6 +490,14 @@ export const events: Entry[] = [
     summary: 'Donald Johansons Team grub bei Hadar in Äthiopien das rund 3,2 Millionen Jahre alte Teilskelett eines Vormenschen aus.',
     wiki: 'Lucy',
   }, { bufferKm: 5 }),
+  at('carnation-revolution', 'Nelkenrevolution', 1974, [-9.1406, 38.712], {
+    summary: 'In einer Kaserne in Lissabon ergab sich Portugals Regierungschef den aufständischen Soldaten, denen die Menschen Nelken in die Gewehrläufe steckten.',
+    wiki: 'Nelkenrevolution',
+  }),
+  at('apple-founding', 'Gründung von Apple', 1976, [-122.0689, 37.3403], {
+    summary: 'Steve Jobs, Steve Wozniak und Ronald Wayne gründeten die Firma; die ersten Computer entstanden in Jobs’ Elternhaus in Los Altos in Kalifornien.',
+    wiki: 'Apple',
+  }),
   at('mothers-of-the-disappeared', 'Erster Protest der Mütter der Verschwundenen', 1977, [-58.3722, -34.6084], {
     summary: 'Auf der Plaza de Mayo in Buenos Aires fragten Frauen die Militärdiktatur öffentlich nach ihren verschleppten Kindern, danach jede Woche.',
     wiki: 'Madres de Plaza de Mayo',
@@ -474,6 +542,14 @@ export const events: Entry[] = [
     summary: 'Argentiniens Kapitän erzielte im WM-Viertelfinale gegen England im Aztekenstadion in Mexiko-Stadt ein Tor mit der Hand, das zählte.',
     wiki: 'Hand Gottes (Fußball)',
   }),
+  at('people-power-revolution', '„People Power“-Revolution um Corazon Aquino', 1986, [121.058, 14.604], {
+    summary: 'Hunderttausende blockierten friedlich eine Hauptstraße in Quezon City bei Manila, bis Diktator Marcos floh und Aquino Präsidentin wurde.',
+    wiki: 'EDSA-Revolution',
+  }, { bufferKm: 2 }),
+  at('mathias-rust-landing', 'Landung Mathias Rusts im Kleinflugzeug', 1987, [37.6232, 55.7507], {
+    summary: 'Der 18-jährige Deutsche flog unbehelligt durch die sowjetische Luftabwehr und landete neben dem Roten Platz in Moskau.',
+    wiki: 'Mathias Rust',
+  }),
   at('tank-man', '„Tank Man“ stellt sich Panzern entgegen', 1989, [116.4005, 39.9065], {
     summary: 'Am Tag nach der Niederschlagung der Proteste stoppte ein Unbekannter nahe dem Tiananmen-Platz in Peking eine Panzerkolonne.',
     wiki: 'Tank Man',
@@ -489,6 +565,10 @@ export const events: Entry[] = [
   at('genscher-balcony-speech', 'Hans-Dietrich Genschers Balkonrede', 1989, [14.398, 50.0873], {
     summary: 'In der deutschen Botschaft in Prag verkündete der Außenminister Tausenden DDR-Flüchtlingen ihre Ausreise; der Rest ging im Jubel unter.',
     wiki: 'Hans-Dietrich Genscher',
+  }),
+  at('monday-demonstrations', 'Beginn der Montagsdemonstrationen', 1989, [12.3786, 51.3403], {
+    summary: 'Nach dem Friedensgebet in der Leipziger Nikolaikirche forderten Menschen auf der Straße Freiheit; wenige Wochen später waren es Zehntausende.',
+    wiki: 'Montagsdemonstrationen 1989/1990 in der DDR',
   }),
   // Since 1990
   at('mandela-release', 'Freilassung Nelson Mandelas', 1990, [19.0161, -33.8436], {
@@ -531,6 +611,10 @@ export const events: Entry[] = [
     summary: 'Ellen Johnson Sirleaf, später Friedensnobelpreisträgerin, legte in Monrovia in Liberia nach langem Bürgerkrieg den Amtseid ab.',
     wiki: 'Ellen Johnson Sirleaf',
   }),
+  at('iphone-presentation', 'Vorstellung des ersten iPhones', 2007, [-122.4041, 37.7831], {
+    summary: 'Steve Jobs zeigte in einem Kongresszentrum in San Francisco ein Gerät, das iPod, Telefon und Internet vereinte.',
+    wiki: 'iPhone (1. Generation)',
+  }),
   at('hudson-landing', 'Notwasserung von Flugkapitän „Sully“', 2009, [-74.0046, 40.7695], {
     summary: 'Nach Vogelschlag setzte Chesley Sullenberger seinen Airbus auf dem Hudson River in New York auf; alle 155 Menschen überlebten.',
     wiki: 'US-Airways-Flug 1549',
@@ -546,6 +630,10 @@ export const events: Entry[] = [
   at('goetze-world-cup-goal', 'Mario Götzes Siegtor im WM-Finale', 2014, [-43.2302, -22.9122], {
     summary: 'Sein Treffer in der Verlängerung gegen Argentinien machte Deutschland im Maracanã-Stadion in Rio de Janeiro zum vierten Mal zum Weltmeister.',
     wiki: 'Finale der Fußball-Weltmeisterschaft 2014',
+  }),
+  at('alphago-lee-sedol', 'Sieg der KI AlphaGo über den Go-Meister Lee Sedol', 2016, [126.975, 37.5707], {
+    summary: 'In einem Hotel in Seoul gewann das Programm von Google DeepMind vier von fünf Partien gegen einen der weltbesten Spieler.',
+    wiki: 'AlphaGo gegen Lee Sedol',
   }),
   at('greta-thunberg-strike', 'Erster Schulstreik Greta Thunbergs', 2018, [18.068, 59.3266], {
     summary: 'Die 15-Jährige setzte sich mit einem Schild vor den Reichstag in Stockholm und löste die weltweite Bewegung Fridays for Future aus.',
