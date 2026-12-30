@@ -1,10 +1,10 @@
 # Eingekreist – Specification (version 1)
 
-Last updated: 2026-12-05
+Last updated: 2026-12-27
 
 ## 1. Game concept
 
-- 2–8 players take turns on **one device** (hotseat).
+- 2–8 players play either on **one device**, taking turns (hotseat), or **online**, each on their own device (§1.1).
 - Each player enters a name at the start and is automatically assigned a color (changeable).
 - Each round names a place. Every player **secretly** places a circle of any size on a 3D globe.
 - The point goes to whoever overlaps the place's outline with the **smallest circle**.
@@ -18,7 +18,34 @@ Last updated: 2026-12-05
     - Only the players tied on top play in sudden death; everyone else is out.
     - After each sudden-death round, whoever is no longer tied on top is out as well (e.g. three tied, two hit with the same radius, one misses → only those two play on).
 
+### 1.1 Online
+
+The start screen has a switch „Ein Gerät | Online“ / "One device | Online" under the title. „Ein Gerät“ shows the hotseat setup as before.
+
+- **Online tab**: „Raum erstellen“; below a divider „oder“, „Raum beitreten“ with a code field and „Beitreten“. No name here.
+- **Name step**: „Raum erstellen“, „Beitreten“ and a shared link all lead to the same screen: the heading „Dein Name“ / "Your name", the color dot and the name field, then „Weiter“ / "Next" and „Zurück zum Start“. Name and color are remembered on the device and filled in next time. An empty name becomes the first free „Player N“. The room is only created on „Weiter“.
+- **Room**: whoever creates it is the **host**. Others join with the **room code** (4 characters, case-insensitive, no lookalikes such as 0/O or 1/I) or a shared link / QR code (`?room=CODE`). A link to the room the device is already in goes straight back there. If the name is taken, the name step asks again; other errors go to the start screen's online tab.
+  - No accounts, no matchmaking. Joining is only possible in the lobby, up to 8 players, one per device, under a name nobody in the room has.
+  - A room is deleted once nobody is in it, or 30 minutes after it was created if nobody ever joined. There is no game history.
+- **Lobby**: the room code large at the top, with „Link teilen“ (system share sheet, else copy) and „QR-Code“ (a dialog). Below: the players with „Host“ and „Du“ badges and an offline hint; then the settings (§3) and „Spiel starten“.
+  - Only the host changes the settings, and they apply to everyone, country borders included. Others see them read-only. The language stays per device.
+  - „Spiel starten“ needs at least two players. Guests see „Warte, bis <Host> das Spiel startet …“.
+  - Players change their color by tapping their own dot (only free colors).
+- **Round**: everyone draws **at the same time**, with a shared timer that starts with the round. There is no handover screen and no turn order.
+  - After submitting, a card over the globe shows „Dein Kreis ist abgegeben.“, „Warte auf Anna, Ben …“ and per player ✓ „abgegeben“ or „zeichnet noch“, never their circles. A submit is final.
+  - The placed circle stays on the device (a reload keeps it) and goes to the room only on „Abgeben“ or when the device's time runs out: then it counts as submitted, as in hotseat. A device that is offline at that moment doesn't submit; the room scores 1 s after the deadline, so a circle still on its way counts.
+  - The round ends when everyone has submitted or the timer runs out.
+- **Reveal**: as in §2, on every device independently. „Nächste Runde“ becomes **„Bereit“**: a ✓ marks every player who is ready, and the next round (or the end screen) comes when the last connected player is ready. „Bereit“ can't be taken back.
+- **Sudden death**: players who are out keep watching (prompt, others' progress, reveal) but don't draw and aren't part of the ready check.
+- **Connections**: a reload or a dropped connection returns the player to their seat (the device keeps a token), score intact.
+  - After **60 seconds** offline a player is removed for good: their score goes, and they can't rejoin the running game. With fewer than 2 players left, the game ends with the current standings.
+  - If the host is offline for 30 seconds, the host role passes to the next connected player in join order. A host who leaves hands it on at once.
+- **End screen**: the host chooses „Nochmal spielen“ (same room and players, scores reset) or „Neues Spiel“ (back to the lobby, where others can join). Everyone else sees „<Host> entscheidet, wie es weitergeht.“ Anyone can leave the room („Raum verlassen“, also in the game bar's menu, with a confirmation).
+- **Trust**: friends are trusted. Circles and the next place stay on the server until the reveal; there is no further protection against cheating.
+
 ## 2. Round flow
+
+The round flow of a hotseat game. Online, everyone draws at once instead (§1.1).
 
 1. **Prompt**: show the place with its category (e.g. „🏙️ Stadt: Luxemburg“).
 2. **Turns**: players go one after another. The starting player is **the same** every round.
@@ -51,13 +78,17 @@ Last updated: 2026-12-05
    - **Sight info**: for a landmark, an ⓘ button follows the place's name in the prompt card. Tapping it unfolds, inside the card, one sentence on what the sight is and why it matters, plus a link „Mehr auf Wikipedia ↗“ / "More on Wikipedia ↗". The link goes to the article in the UI language and opens in a new tab. Where German Wikipedia has no article, it links to the English one, labelled „Mehr auf Wikipedia (englisch) ↗“.
      - Only in the reveal and only for landmarks: never during a turn, on the handover screen or on the end screen. Other categories have no ⓘ.
      - Every reveal starts folded. Tapping ⓘ again or pressing Escape folds it. Tapping the globe doesn't.
-     - The unfolded text lies over the globe and moves nothing: the globe, the result card and later flights ignore it. The prompt card keeps clear of the buttons beside it, and on wide screens the text wraps at about 40 characters.
+     - The unfolded text lies over the globe and moves nothing: the globe, the result card and later flights ignore it. The prompt card keeps clear of the menu button beside it, and on wide screens the text wraps at about 40 characters.
 
 ### 2.1 Instructions
 
-- A „So wird gespielt“ dialog explains the game, briefly: goal, a round, scoring (with an illustration, and the 1 km minimum and 4000 km maximum radius and the minimum's button as a tip), end of the game and sudden death.
+- A „So wird gespielt“ dialog explains the game, briefly: goal, a round, scoring (with an illustration, and the 1 km minimum and 4000 km maximum radius and the minimum's button as a tip), end of the game and sudden death, and playing online.
 - The text is fixed: it doesn't change with the settings (target score, timer).
-- It opens from the start screen and from the game bar on the handover and reveal screens. It is not available during a turn (the timer runs) or on the end screen.
+- It opens from the start screen, the lobby and the game bar's menu on the handover, waiting and reveal screens. It is not available during a turn (the timer runs) or on the end screen.
+
+### 2.2 Game bar
+
+- Beside the prompt card, the game bar has one button, a menu („Menü“ / "Menu"). It holds „So wird gespielt“ (not during a turn, see 2.1), the language switch (also during a turn) and the way out: „Neues Spiel“ on one device, „Raum verlassen“ online. Both ask for confirmation first.
 - It never opens by itself.
 
 ## 3. Settings
@@ -69,6 +100,8 @@ Last updated: 2026-12-05
 | Timer per turn | 60 s, can be disabled |
 | Show country borders | on |
 | Active categories | all |
+
+Online, the host sets them in the lobby for the whole room (§1.1).
 
 ## 4. Content
 
@@ -111,7 +144,7 @@ Last updated: 2026-12-05
 
 - Languages: German and English, for the UI and the place names (e.g. „Elfenbeinküste“ / "Ivory Coast", „Mailand“ / "Milan"). English names are the most common English name, with the English Wikipedia title as the fallback.
   - The app starts in German if the browser's preferred language is German (`de`, `de-AT` …), otherwise in English.
-  - A "DE | EN" switch on the start screen and in the instructions changes it. The choice is remembered on the device.
+  - A "DE | EN" switch on the start screen, in the lobby and in the game bar's menu changes it. The choice is remembered on the device.
   - The app name stays „Eingekreist“, distances stay in km, and default player names are "Player 1", "Player 2" … in both languages.
   - The place pool is the same in both languages.
 - The prompt always shows the category. If a name is ambiguous within a category, a suffix is added.
@@ -143,19 +176,19 @@ Last updated: 2026-12-05
 
 ## 6. Technology
 
-- Static web app **without a backend**: TypeScript, React (Vite), MapLibre GL JS in globe mode, Turf.js.
-- Hosting as a static site on GitHub Pages (https://janiwo.github.io/eingekreist/), deployed automatically from `main`.
+- Web app: TypeScript, React (Vite), MapLibre GL JS in globe mode, Turf.js. Hotseat games need no server.
+- **Room server** for online play: a Cloudflare Worker with one Durable Object per room (`worker/`). The room's rules are a pure state machine (`src/online/room.ts`) shared with the client's types. Devices talk to their room over a WebSocket (`/api/rooms/<code>/ws`); `POST /api/rooms` creates a room. The server holds the place data, draws the places and scores the rounds.
+- **Hosting**: Cloudflare Workers (static assets plus the room server) on the free `workers.dev` address, deployed by Cloudflare's Git integration on every push to the production branch. The old GitHub Pages address (https://janiwo.github.io/eingekreist/) redirects there. The address lives in `src/meta/site.ts`.
 - **Search and link previews**: search engines see the page in English. `index.html` carries the English title and description, Open Graph and Twitter card tags with a share image, structured data (schema.org `WebApplication`) and, for browsers without JavaScript, a short note in English and German. No visible text sits in the page before the app starts, so nothing flashes before the start screen. All these texts live in the i18n files (`meta`), and every place that uses the tagline reads it from there; German has no tagline yet. The share image (`public/og-image.jpg`) shows a real round around Denmark. No sitemap and no Search Console for now.
-- **Analytics**: cookieless visitor statistics with GoatCounter (https://eingekreist.goatcounter.com/), on the live site only. Besides page views it counts two events, `game-started` and `game-finished`, without further details. Every game counts, even several in one visit. No consent banner and no privacy note yet; both may come later.
+- **Analytics**: cookieless visitor statistics with GoatCounter (https://eingekreist.goatcounter.com/), on the live site only. Besides page views it counts two events, `game-started` and `game-finished`, without further details; online games count as `game-started/online` and `game-finished/online`, once per device. Every game counts, even several in one visit. Player names reach the room server only for the room's lifetime and are never logged. No consent banner and no privacy note yet; both may come later.
 - **Circle size**: true radius on the Earth's surface in km. The circle is rendered as a geodesic circle.
 - **Hit test**: a circle hits if and only if
   - the center lies inside the place **or**
   - the geodesic distance from the center to the nearest point of the outline is ≤ the radius.
-- **Persistence**: the game state is stored in `localStorage`. After a reload, the running game continues.
+- **Persistence**: the hotseat game state is stored in `localStorage`. After a reload, the running game continues. Online, the device stores its token, name, color and current room, and rejoins after a reload; the room's state lives in its Durable Object.
 
 ## 7. Not in version 1
 
-- Online multiplayer (own devices, room code)
 - Provinces and states
 - Satellite map
 - Difficulty levels

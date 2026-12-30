@@ -1,9 +1,20 @@
 {
   "files": [],
   "references": [
-    { "path": "./tsconfig.app.json" },
-    { "path": "./tsconfig.node.json" },
-    { "path": "./tsconfig.scripts.json" },
-    { "path": "./tsconfig.scripts.test.json" }
+    {
+      "path": "./tsconfig.app.json"
+    },
+    {
+      "path": "./tsconfig.node.json"
+    },
+    {
+      "path": "./tsconfig.scripts.json"
+    },
+    {
+      "path": "./tsconfig.scripts.test.json"
+    },
+    {
+      "path": "./tsconfig.worker.json"
+    }
   ]
 }

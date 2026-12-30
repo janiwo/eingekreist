@@ -30,3 +30,9 @@ screenshots
 
 # Raw downloads of the place build
 .cache
+
+# Local state of the room server (wrangler / the Cloudflare Vite plugin)
+.wrangler
+
+# Redirect page for the old GitHub Pages address (scripts/build-redirect.ts)
+redirect

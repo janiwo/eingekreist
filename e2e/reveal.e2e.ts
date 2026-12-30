@@ -110,7 +110,6 @@ async function settledCamera(page: Page) {
 }
 
 test('flies to a player\'s circle and back to the place', async ({ page }) => {
-  test.setTimeout(60_000)
   const { expectNoErrors } = await openGlobe(page)
   await nameInput(page, 1).fill('Anna')
   await nameInput(page, 2).fill('Ben')
@@ -161,7 +160,6 @@ test('flies to a player\'s circle and back to the place', async ({ page }) => {
 })
 
 test('collapses the result card to a bar and expands it again, without moving the globe', async ({ page }) => {
-  test.setTimeout(60_000)
   const { expectNoErrors } = await openGlobe(page)
   await nameInput(page, 1).fill('Anna')
   await nameInput(page, 2).fill('Ben')
@@ -212,7 +210,6 @@ test('collapses the result card to a bar and expands it again, without moving th
 })
 
 test('explains a landmark on request in the reveal, without moving anything', async ({ page }) => {
-  test.setTimeout(60_000)
   const { expectNoErrors } = await openGlobe(page)
   for (const c of ['Länder', 'Städte', 'Inseln', 'Landschaften', 'Gewässer']) {
     await page.getByRole('button', { name: c }).click()
@@ -277,7 +274,6 @@ test('has no sight info for places other than landmarks', async ({ page }) => {
 })
 
 test('pins a landmark in the middle of the view, with every circle around it', async ({ page }) => {
-  test.setTimeout(60_000)
   const { expectNoErrors } = await openGlobe(page)
   for (const c of ['Länder', 'Städte', 'Inseln', 'Landschaften', 'Gewässer']) {
     await page.getByRole('button', { name: c }).click()

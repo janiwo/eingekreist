@@ -7,8 +7,9 @@
 import { de } from '../i18n/de'
 import { en } from '../i18n/en'
 
-/** Where the production build is served (vite.config.ts `base`). Link previews need absolute URLs. */
-export const SITE_URL = 'https://janiwo.github.io/eingekreist/'
+import { SITE_URL } from './site'
+
+export { SITE_URL }
 
 /** The share image in public/, made by `npm run build:og`. */
 export const OG_IMAGE = { file: 'og-image.jpg', width: 1200, height: 630 }

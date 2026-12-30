@@ -40,6 +40,9 @@ npm run lint
 npm run build
 ```
 
+- **Run the full e2e suite once, as the last step before the PR** (and again only if code changed after it). While working, run just the e2e files the change touches: `npm run e2e -- e2e/online.e2e.ts --project=desktop`. A full run takes minutes and loads the whole machine.
+- `npm run e2e` runs one suite at a time per machine (`scripts/e2e.ts`); a second run, also from another checkout, waits. Playwright retries a failed test once: a test that passes on retry is reported as flaky, which is load, not a bug. Only a test that fails twice needs fixing.
+
 - **Look at the result.** Run `npm run screenshot` (start screen; `-- --game / name` for the game screen, `-- --handover / name` for the handover screen, plus `lng,lat,zoom` for a camera view) and inspect the PNGs in `screenshots/`, for both desktop and mobile. After geometry changes, also check polar and antimeridian views.
 - New logic gets unit tests. New user flows get at least one e2e test.
 - No console errors in the browser (the e2e helper `openGlobe` checks this).
@@ -48,6 +51,7 @@ npm run build
 
 - **Geometry**: GeoJSON `[lng, lat]` throughout. Distances in km on the sphere. Hit test lives in `src/geo/hitTest.ts`.
 - **MapLibre**: import from `src/map/maplibre.ts`, never from `maplibre-gl` directly, because of the worker setup. In dev, the map is exposed as `window.__eingekreist.map` for tests.
+- **Online rooms**: the rules live in `src/online/room.ts` as a pure state machine with unit tests; the Durable Object (`worker/room.ts`) only feeds it messages and the clock, stores the state and sends each member `roomView()`. Never put a secret (tokens, other players' circles before the reveal) into a view. Messages from devices are untrusted: parse them with `parseClientMessage`.
 - **Generated data**: don't edit it by hand. Change the script that generates it and re-run that.
   - `src/data/basemap/`: `npm run fetch:basemap`
   - place data: its build script (see M2)

@@ -66,7 +66,11 @@ export const HIT = 'hit'
  * (a unit test in hitTest.test.ts checks this for every place).
  */
 export async function hitCircle(page: Page): Promise<Circle> {
-  const { placeId } = (await stored(page)).round
+  return hitCircleFor((await stored(page)).round.placeId)
+}
+
+/** A 100 km circle on the first point of the place's outline: it hits the place. */
+export function hitCircleFor(placeId: string): Circle {
   const place = places.find((p) => p.id === placeId)
   if (!place) throw new Error(`unknown place ${placeId}`)
   const [[[[lng, lat]]]] = polygonsOf(place.geometry)
@@ -99,4 +103,10 @@ export async function playTurn(page: Page, name: string, circle: Circle | typeof
   const c = circle === HIT ? await hitCircle(page) : circle
   await page.evaluate((c) => window.__eingekreist!.setCircle!(c), c)
   await page.getByRole('button', { name: 'Abgeben' }).click()
+}
+
+/** Opens the game bar's menu (how to play, language, new game or leave room). */
+export async function openMenu(page: Page) {
+  await page.getByRole('button', { name: 'Menü' }).click()
+  await expect(page.getByRole('dialog', { name: 'Menü' })).toBeVisible()
 }

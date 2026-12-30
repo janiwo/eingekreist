@@ -7,7 +7,7 @@ test('search engines and link previews get the description, the start screen sho
   const html = await response.text()
   expect(html).toContain('<html lang="en">')
   expect(html).toMatch(/<meta name="description" content="[^"]{50,}" \/>/)
-  expect(html).toContain('<meta property="og:image" content="https://janiwo.github.io/eingekreist/og-image.jpg" />')
+  expect(html).toContain('<meta property="og:image" content="https://eingekreist.my-apps-playground.workers.dev/og-image.jpg" />')
   // Nothing visible in #root before the app starts, so no text flashes before the start screen.
   expect(html).toMatch(/<div id="root"><noscript>.*<\/noscript><\/div>/)
 

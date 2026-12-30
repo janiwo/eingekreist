@@ -7,7 +7,7 @@ import { CATEGORY_THEME } from './categoryTheme'
 import { CircleEditor } from '../map/CircleEditor'
 import type { Map as MapLibreMap } from '../map/maplibre'
 import { FOCUS_FLIGHT_MS, START_VIEW, zoomForRadius } from '../map/view'
-import { HowToPlay } from './HowToPlay'
+import { GameMenu } from './GameMenu'
 import { ignoreKeyRepeat } from './keys'
 import { Reveal } from './Reveal'
 import { TurnTimer } from './TurnTimer'
@@ -34,20 +34,22 @@ export function GameScreen({ state, place, placesFailed, onRetry, map, dispatch,
   const player = playerOnTurn(state)
   const headerRef = useRef<HTMLElement>(null)
   const playing = player !== null && round.turnStartedAt !== null
-  const loadError = !place && placesFailed && (
-    <span className="load-error" role="alert">
-      {t.game.loadError}{' '}
-      <button type="button" className="link-button" onClick={onRetry}>
-        {t.game.retry}
-      </button>
-    </span>
-  )
+  const loadError = !place && placesFailed && <LoadError onRetry={onRetry} />
 
   let body: ReactNode
   if (!player) {
     // The app scores the round as soon as the place is there.
     body = round.result && place ? (
-      <Reveal state={state} result={round.result} place={place} map={map} headerRef={headerRef} onNext={onNextRound} />
+      <Reveal
+        players={state.players}
+        round={round}
+        targetScore={state.settings.targetScore}
+        result={round.result}
+        place={place}
+        map={map}
+        headerRef={headerRef}
+        onNext={onNextRound}
+      />
     ) : (
       <Evaluating />
     )
@@ -72,11 +74,27 @@ export function GameScreen({ state, place, placesFailed, onRetry, map, dispatch,
       {body}
       {/* Always rendered in the same place, so an open dialog survives the end of a turn. */}
       <header ref={headerRef} className="game-bar">
-        {(playing || !player) && <Prompt state={state} player={player} place={place} loadError={loadError} />}
+        {(playing || !player) && (
+          <Prompt
+            round={round}
+            targetScore={state.settings.targetScore}
+            player={player}
+            revealed={!player}
+            place={place}
+            loadError={loadError}
+          />
+        )}
         <div className="game-bar__actions">
-          {/* Not during a turn: the timer runs, and the dialog would hide the globe. */}
-          {!playing && <HowToPlay compact />}
-          <NewGameButton onConfirm={() => dispatch({ type: 'newGame' })} />
+          <GameMenu
+            howToPlay={!playing}
+            exit={{
+              label: t.game.newGame,
+              question: t.game.confirmNewGame,
+              confirm: t.game.confirm,
+              cancel: t.game.cancel,
+              onConfirm: () => dispatch({ type: 'newGame' }),
+            }}
+          />
         </div>
       </header>
     </>
@@ -127,21 +145,24 @@ function Handover({ round, player, ready, loadError, onStart }: HandoverProps) {
 }
 
 interface PromptProps {
-  state: PlayingState
-  /** The player on turn; `null` during the reveal. */
+  round: Pick<PlayingState['round'], 'number' | 'category'>
+  targetScore: number
+  /** The player on turn, shown in the meta line; `null` when nobody is (reveal, online play). */
   player: Player | null
+  /** During the reveal: a landmark's ⓘ shows. */
+  revealed: boolean
   place: Place | undefined
   loadError: ReactNode
 }
 
-function Prompt({ state, player, place, loadError }: PromptProps) {
+/** The round's place with its category, plus round and target score: the top of the game bar. */
+export function Prompt({ round, targetScore, player, revealed, place, loadError }: PromptProps) {
   const { t, locale } = useI18n()
-  const { round, settings } = state
   const category = t.categories[round.category]
   const theme = CATEGORY_THEME[round.category]
-  // A landmark's info, only during the reveal (no player on turn), only on request. The prompt
-  // unmounts on the handover screen, so every reveal starts folded.
-  const info = player === null ? place?.info : undefined
+  // A landmark's info, only during the reveal, only on request. The prompt remounts every round
+  // (the screens are keyed by round), so every reveal starts folded.
+  const info = revealed ? place?.info : undefined
   const [infoOpen, setInfoOpen] = useState(false)
   const infoButtonRef = useRef<HTMLButtonElement>(null)
   const infoRef = useRef<HTMLDivElement>(null)
@@ -207,7 +228,7 @@ function Prompt({ state, player, place, loadError }: PromptProps) {
             </>
           )}
           <span className="nowrap">{t.game.round(round.number)}</span> ·{' '}
-          <span className="nowrap">{t.game.targetScore(settings.targetScore)}</span>
+          <span className="nowrap">{t.game.targetScore(targetScore)}</span>
         </span>
         {loadError}
       </div>
@@ -236,15 +257,40 @@ interface TurnProps {
 }
 
 function Turn({ state, player, map, dispatch }: TurnProps) {
-  const { t } = useI18n()
-  const circle = state.round.draft
-  const deadline = turnDeadline(state)
   const setCircle = useCallback((c: Circle) => dispatch({ type: 'setDraft', circle: c }), [dispatch])
+  return (
+    <TurnControls
+      map={map}
+      circle={state.round.draft}
+      color={player.color}
+      deadline={turnDeadline(state)}
+      onChange={setCircle}
+      onTimeUp={(now) => dispatch({ type: 'timeUp', now })}
+      onSubmit={() => dispatch({ type: 'submitTurn' })}
+    />
+  )
+}
+
+interface TurnControlsProps {
+  map: MapLibreMap | null
+  /** The circle placed so far. */
+  circle: Circle | null
+  color: string
+  /** When time runs out (ms since the epoch, this device's clock); `null` without a time limit. */
+  deadline: number | null
+  onChange: (circle: Circle) => void
+  onTimeUp: (now: number) => void
+  onSubmit: () => void
+}
+
+/** One player's turn: the circle editor on the globe, the radius, the timer and „Submit“. */
+export function TurnControls({ map, circle, color, deadline, onChange, onTimeUp, onSubmit }: TurnControlsProps) {
+  const { t } = useI18n()
 
   // Shrinks the circle to the minimum radius and zooms in (never out) until its handles separate.
   const shrinkToMin = () => {
     if (!circle) return
-    setCircle({ ...circle, radiusKm: MIN_RADIUS_KM })
+    onChange({ ...circle, radiusKm: MIN_RADIUS_KM })
     if (!map) return
     const zoom = Math.min(map.getMaxZoom(), zoomForRadius(MIN_RADIUS_KM, MIN_RADIUS_HANDLE_GAP_PX, circle.center[1]))
     // flyTo, not easeTo: easeTo blends center and zoom linearly, so most of the visible panning
@@ -263,15 +309,15 @@ function Turn({ state, player, map, dispatch }: TurnProps) {
 
   useEffect(() => {
     if (!import.meta.env.DEV || !window.__eingekreist) return
-    window.__eingekreist.setCircle = setCircle
+    window.__eingekreist.setCircle = onChange
     return () => {
       if (window.__eingekreist) delete window.__eingekreist.setCircle
     }
-  }, [map, setCircle])
+  }, [map, onChange])
 
   return (
     <>
-      {map && <CircleEditor map={map} circle={circle} onChange={setCircle} color={player.color} />}
+      {map && <CircleEditor map={map} circle={circle} onChange={onChange} color={color} />}
 
       <footer className="turn-bar">
         <div className="radius-row">
@@ -297,15 +343,8 @@ function Turn({ state, player, map, dispatch }: TurnProps) {
           </button>
         </div>
         <div className="turn-actions">
-          {deadline !== null && (
-            <TurnTimer deadline={deadline} onTimeUp={(now) => dispatch({ type: 'timeUp', now })} />
-          )}
-          <button
-            type="button"
-            className="button button--primary"
-            disabled={!circle}
-            onClick={() => dispatch({ type: 'submitTurn' })}
-          >
+          {deadline !== null && <TurnTimer deadline={deadline} onTimeUp={onTimeUp} />}
+          <button type="button" className="button button--primary" disabled={!circle} onClick={onSubmit}>
             {t.game.submit}
           </button>
         </div>
@@ -341,7 +380,21 @@ function TargetIcon() {
 }
 
 /** Every player has had a turn; the round is being scored (the prompt shows a load error, if any). */
-function Evaluating() {
+/** The place data didn't load; with a retry. */
+export function LoadError({ onRetry }: { onRetry: () => void }) {
+  const { t } = useI18n()
+  return (
+    <span className="load-error" role="alert">
+      {t.game.loadError}{' '}
+      <button type="button" className="link-button" onClick={onRetry}>
+        {t.game.retry}
+      </button>
+    </span>
+  )
+}
+
+/** While the round's place is still loading. */
+export function Evaluating() {
   const { t } = useI18n()
   return (
     <div className="screen screen--opaque">
@@ -352,35 +405,3 @@ function Evaluating() {
   )
 }
 
-function NewGameButton({ onConfirm }: { onConfirm: () => void }) {
-  const { t } = useI18n()
-  const dialogRef = useRef<HTMLDialogElement>(null)
-  return (
-    <>
-      <button
-        type="button"
-        className="button button--secondary button--panel button--small new-game-button"
-        // The label shrinks to a symbol on narrow screens; the name stays.
-        aria-label={t.game.newGame}
-        onClick={() => dialogRef.current?.showModal()}
-      >
-        <span className="new-game-button__label">{t.game.newGame}</span>
-        <span className="new-game-button__symbol" aria-hidden="true">
-          {t.game.newGameSymbol}
-        </span>
-      </button>
-      {/* Native modal: focus trap, Escape and backdrop come for free. */}
-      <dialog ref={dialogRef} className="card dialog" aria-labelledby="confirm-new-game">
-        <p id="confirm-new-game">{t.game.confirmNewGame}</p>
-        <form method="dialog" className="dialog__actions">
-          <button className="button button--secondary" autoFocus>
-            {t.game.cancel}
-          </button>
-          <button type="button" className="button button--primary" onClick={onConfirm}>
-            {t.game.confirm}
-          </button>
-        </form>
-      </dialog>
-    </>
-  )
-}

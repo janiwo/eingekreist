@@ -18,6 +18,16 @@ export const LOCALE_STORAGE_KEY = 'eingekreist.locale'
 
 const isLocale = (s: unknown): s is Locale => LOCALES.includes(s as Locale)
 
+/**
+ * The browser APIs this module uses, described here rather than taken from the DOM types: the
+ * place data's types import this module, and the room server (worker/) has no DOM.
+ */
+interface KeyValueStorage {
+  getItem(key: string): string | null
+  setItem(key: string, value: string): void
+}
+const browser = globalThis as { navigator?: { languages?: readonly string[]; language?: string }; localStorage?: KeyValueStorage }
+
 /** German for a browser that prefers German (`de`, `de-AT` …), English for everyone else. */
 export function detectLocale(languages: readonly string[]): Locale {
   return languages[0]?.toLowerCase().split('-')[0] === 'de' ? 'de' : 'en'
@@ -25,14 +35,14 @@ export function detectLocale(languages: readonly string[]): Locale {
 
 /** The browser's preferred languages; some browsers only give the one. */
 function browserLanguages(): readonly string[] {
-  const nav = globalThis.navigator
+  const nav = browser.navigator
   if (nav?.languages?.length) return nav.languages
   return nav?.language ? [nav.language] : []
 }
 
 /** The language the player chose earlier, else the browser's. Never throws. */
 export function loadLocale(
-  storage: Pick<Storage, 'getItem'> | undefined = globalThis.localStorage,
+  storage: Pick<KeyValueStorage, 'getItem'> | undefined = browser.localStorage,
   languages: readonly string[] = browserLanguages(),
 ): Locale {
   try {
@@ -45,7 +55,7 @@ export function loadLocale(
 }
 
 /** Remembers the player's choice. Never throws. */
-export function saveLocale(locale: Locale, storage: Pick<Storage, 'setItem'> | undefined = globalThis.localStorage) {
+export function saveLocale(locale: Locale, storage: Pick<KeyValueStorage, 'setItem'> | undefined = browser.localStorage) {
   try {
     storage?.setItem(LOCALE_STORAGE_KEY, locale)
   } catch {

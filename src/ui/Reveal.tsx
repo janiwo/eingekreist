@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState, type CSSProperties, type MouseEvent, type RefObject } from 'react'
 import { isSuddenDeath, leaders } from '../game/scoring'
-import type { PlayingState, RoundResult, Turn } from '../game/state'
-import type { Circle, Place } from '../game/types'
+import type { RoundResult, Turn } from '../game/state'
+import type { Circle, Place, Player } from '../game/types'
 import { useI18n } from '../i18n/context'
 import type { Strings } from '../i18n/de'
 import type { ColoredCircle } from '../map/circleLayer'
@@ -16,14 +16,27 @@ const GAP = 16
 /** Never let the padding squeeze the place below this many pixels. */
 const MIN_VIEW = 80
 
+/** The button that moves on, if the caller words it differently (online: „Ready“, spec §1.1). */
+export interface NextButton {
+  label: string
+  disabled: boolean
+}
+
 interface RevealProps {
-  state: PlayingState
+  players: Player[]
+  round: { number: number; turns: Turn[] }
+  targetScore: number
   result: RoundResult
   place: Place
   map: MapLibreMap | null
   /** The bar above the globe; the place is kept clear of it. */
   headerRef: RefObject<HTMLElement | null>
+  /** „Next round“, or online „Ready“. */
   onNext: () => void
+  /** Replaces „Next round“ / „To the results“. */
+  next?: NextButton
+  /** Online: who has tapped „Ready“, marked with ✓. */
+  readyIds?: string[]
 }
 
 /** Turn result in words: the radius, or why there is no circle. */
@@ -33,9 +46,8 @@ function circleText(turn: Turn | undefined, t: Strings): string {
 }
 
 /** After every turn: all circles and the place on the globe, plus the round's result and the standings. */
-export function Reveal({ state, result, place, map, headerRef, onNext }: RevealProps) {
+export function Reveal({ players, round, targetScore, result, place, map, headerRef, onNext, next, readyIds }: RevealProps) {
   const { t, locale } = useI18n()
-  const { players, round, settings } = state
   const placeName = place.name[locale]
   const cardRef = useRef<HTMLElement>(null)
   const nextRef = useRef<HTMLButtonElement>(null)
@@ -49,14 +61,15 @@ export function Reveal({ state, result, place, map, headerRef, onNext }: RevealP
   // Whether the globe has left the place's view: then the button back to it shows.
   const [away, setAway] = useState(false)
 
-  const circles = useMemo(
-    () =>
-      round.turns.flatMap((turn): ColoredCircle[] => {
-        const color = players.find((p) => p.id === turn.playerId)?.color
-        return turn.circle && color ? [{ circle: turn.circle, color }] : []
-      }),
-    [round.turns, players],
+  // Kept by content: online, every room message (someone tapping „Ready“) brings new objects for
+  // the same round, and a new array would start the flight to the place anew (RevealLayers).
+  const circlesJson = JSON.stringify(
+    round.turns.flatMap((turn): ColoredCircle[] => {
+      const color = players.find((p) => p.id === turn.playerId)?.color
+      return turn.circle && color ? [{ circle: turn.circle, color }] : []
+    }),
   )
+  const circles = useMemo((): ColoredCircle[] => JSON.parse(circlesJson), [circlesJson])
 
   // Keeps the place clear of the header (top) and of this card (collapsed or not: the card
   // stays laid out, invisibly, so every flight goes to the same view): in the larger free area,
@@ -130,10 +143,11 @@ export function Reveal({ state, result, place, map, headerRef, onNext }: RevealP
   useEffect(() => nextRef.current?.focus({ preventScroll: true }), [])
 
   const winners = players.filter((p) => result.winnerIds.includes(p.id))
-  const suddenDeath = !result.gameOver && isSuddenDeath(players, settings.targetScore)
+  const suddenDeath = !result.gameOver && isSuddenDeath(players, targetScore)
   const top = leaders(players)
   const winnerText = winners.length > 0 ? t.reveal.winners(winners.map((p) => p.name)) : t.reveal.noWinner
-  const nextText = result.gameOver ? t.reveal.toResults : t.reveal.nextRound
+  const nextText = next?.label ?? (result.gameOver ? t.reveal.toResults : t.reveal.nextRound)
+  const nextDisabled = next?.disabled ?? false
   const targetButton = (extraClass: string) => (
     <button
       type="button"
@@ -220,6 +234,11 @@ export function Reveal({ state, result, place, map, headerRef, onNext }: RevealP
                       ) : (
                         <span className="player-tag">{player.name}</span>
                       )}
+                      {readyIds?.includes(player.id) && (
+                        <span className="ready-mark" role="img" aria-label={t.online.isReady} title={t.online.isReady}>
+                          ✓
+                        </span>
+                      )}
                     </th>
                     <td>{circleText(turn, t)}</td>
                     <td className={hit ? 'results__hit' : 'results__miss'}>
@@ -242,6 +261,7 @@ export function Reveal({ state, result, place, map, headerRef, onNext }: RevealP
             ref={nextRef}
             type="button"
             className="button button--primary reveal__next"
+            disabled={nextDisabled}
             onKeyDown={ignoreKeyRepeat}
             onClick={onNext}
           >
@@ -275,6 +295,7 @@ export function Reveal({ state, result, place, map, headerRef, onNext }: RevealP
               ref={barNextRef}
               type="button"
               className="button button--primary reveal-bar__next"
+              disabled={nextDisabled}
               onKeyDown={ignoreKeyRepeat}
               onClick={onNext}
             >
