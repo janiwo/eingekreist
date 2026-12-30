@@ -114,8 +114,9 @@ test('flies to a player\'s circle and back to the place', async ({ page }) => {
   const { expectNoErrors } = await openGlobe(page)
   await nameInput(page, 1).fill('Anna')
   await nameInput(page, 2).fill('Ben')
-  // A fixed seed, so a fixed place (Australia): zoomed in on Ben's circle, the globe renders
+  // One category and a fixed seed, so a fixed place (Australia): zoomed in on Ben's circle, the globe renders
   // as Mercator, and from there MapLibre's own fit missed this place by about 90° of longitude.
+  await keepCategories(page, 'country')
   await page.evaluate(() => window.__eingekreist!.startGame!(7, { turnSeconds: null }))
   await playTurn(page, 'Anna', HIT)
   await playTurn(page, 'Ben', MISS)
@@ -164,8 +165,9 @@ test('collapses the result card to a bar and expands it again, without moving th
   const { expectNoErrors } = await openGlobe(page)
   await nameInput(page, 1).fill('Anna')
   await nameInput(page, 2).fill('Ben')
-  // A fixed seed, so a fixed place (the Sahara).
-  await page.evaluate(() => window.__eingekreist!.startGame!(6, { turnSeconds: null }))
+  // One category and a fixed seed, so a fixed place (the Sahara).
+  await keepCategories(page, 'landscape')
+  await page.evaluate(() => window.__eingekreist!.startGame!(1, { turnSeconds: null }))
   await playTurn(page, 'Anna', HIT)
   await playTurn(page, 'Ben', MISS)
   await expect(reveal(page)).toHaveAttribute('data-ready', 'true', { timeout: 15_000 })

@@ -881,6 +881,7 @@ export const english: Record<string, Translation> = {
   'luther-theses': 'Martin Luther’s posting of the 95 Theses',
   'moctezuma-death': 'Death of Moctezuma II',
   'magellan-death': 'Death of Ferdinand Magellan',
+  'first-circumnavigation': 'Completion of the first voyage around the world',
   'atahualpa-capture': 'Capture of the Inca ruler Atahualpa',
   'thirty-years-war-defenestration': 'Defenestration that sparked the Thirty Years’ War',
   'vasa-sinking': 'Sinking of the Vasa',
@@ -889,22 +890,35 @@ export const english: Record<string, Translation> = {
   'cook-death': 'Death of James Cook',
   'first-manned-balloon-flight': 'First manned balloon flight',
   'marie-antoinette-execution': 'Execution of Marie Antoinette',
+  'first-smallpox-vaccination': 'First smallpox vaccination by Edward Jenner',
   'napoleon-coronation': 'Coronation of Napoleon as emperor',
+  'ichthyosaur-discovery': 'Mary Anning’s discovery of the first ichthyosaur skeleton',
   'battle-of-the-nations': 'Battle of the Nations',
   'napoleon-last-battle': 'Napoleon’s last battle',
   'napoleon-death': 'Death of Napoleon',
+  'hieroglyphs-deciphered': 'Decipherment of hieroglyphs by Champollion',
   'beethoven-ninth-premiere': 'Premiere of Beethoven’s Ninth Symphony',
   'bolivar-death': 'Death of Simón Bolívar',
+  'adler-locomotive': 'First journey of the locomotive “Adler”',
+  'womens-rights-convention': 'First women’s rights convention in the United States',
   'perry-black-ships': 'Arrival of Commodore Perry’s Black Ships',
   'lincoln-assassination': 'Assassination of Abraham Lincoln',
+  'mendel-heredity': 'Gregor Mendel’s presentation of his laws of heredity',
   'transcontinental-railroad': 'Completion of the first transcontinental railroad',
   'german-empire-proclamation': 'Proclamation of the German Empire',
   'stanley-meets-livingstone': 'Meeting of Stanley and Livingstone',
   'first-telephone-call': 'First telephone call',
+  'edison-light-bulb': 'Demonstration of Thomas Edison’s light bulb',
+  'bertha-benz-drive': 'Start of Bertha Benz’s first long-distance car journey',
+  'golden-law': 'Abolition of slavery by the “Golden Law”',
+  'womens-suffrage-law': 'First nationwide introduction of women’s suffrage',
   'x-ray-discovery': 'Discovery of X-rays',
-  'first-film-screening': 'First public film screening',
+  'first-film-screening': 'First public film screening by the Lumière brothers',
   'first-modern-olympics': 'First modern Olympic Games',
+  'radium-discovery': 'Marie Curie’s discovery of radium',
+  'marconi-transatlantic-signal': 'Marconi’s first radio signal across the Atlantic',
   'wright-first-flight': 'First powered flight of the Wright brothers',
+  'special-relativity': 'Albert Einstein’s special theory of relativity',
   'titanic-sinking': 'Sinking of the Titanic',
   'franz-ferdinand-assassination': 'Assassination of Franz Ferdinand',
   'endurance-sinking': 'Sinking of Shackleton’s Endurance',
@@ -914,37 +928,52 @@ export const english: Record<string, Translation> = {
   'tutankhamun-tomb': 'Discovery of Tutankhamun’s tomb',
   'lindbergh-landing': 'Landing of Charles Lindbergh after his Atlantic flight',
   'penicillin-discovery': 'Discovery of penicillin',
+  'first-academy-awards': 'First Academy Awards ceremony',
   'first-world-cup-final': 'Final of the first football World Cup',
+  'earhart-atlantic-landing': 'Landing of Amelia Earhart after her solo Atlantic flight',
   'hindenburg-fire': 'Fire of the airship Hindenburg',
   'nuclear-fission-discovery': 'Discovery of nuclear fission',
   'trotsky-assassination': 'Assassination of Leon Trotsky',
   'us-pacific-fleet-attack': 'Japanese attack on the US Pacific Fleet',
+  'scholl-arrest': 'Arrest of Hans and Sophie Scholl',
   'july-20-plot': '20 July plot against Hitler',
   'anne-frank-arrest': 'Arrest of Anne Frank',
   'first-atomic-test': 'First atomic bomb test',
   'hitler-suicide': 'Suicide of Adolf Hitler',
   'little-boy-bombing': 'Dropping of the atomic bomb “Little Boy”',
   'un-charter-signing': 'Signing of the UN Charter',
+  'nehru-independence-speech': 'Nehru’s independence speech',
   'gandhi-assassination': 'Assassination of Mahatma Gandhi',
+  'declaration-of-human-rights': 'Universal Declaration of Human Rights',
+  'photo-51': 'Rosalind Franklin’s DNA image “Photo 51”',
+  'elizabeth-ii-coronation': 'Coronation of Elizabeth II',
+  'four-minute-mile': 'First mile in under four minutes',
   'rosa-parks-arrest': 'Arrest of Rosa Parks',
+  'nkrumah-independence': 'Kwame Nkrumah’s proclamation of independence',
   'eichmann-capture': 'Capture of Adolf Eichmann',
+  'bikila-marathon': 'Abebe Bikila’s barefoot marathon victory',
   'first-human-in-space': 'Launch of the first human into space',
   'jfk-assassination': 'Assassination of John F. Kennedy',
   'i-have-a-dream': '“I Have a Dream” speech',
+  'first-woman-in-space': 'Launch of the first woman into space',
   'che-guevara-execution': 'Execution of Che Guevara',
   'first-heart-transplant': 'First heart transplant',
+  'first-pulsar': 'Jocelyn Bell’s discovery of the first pulsar',
   'mlk-assassination': 'Assassination of Martin Luther King',
   'black-power-salute': 'Black Power salute at the Olympic medal ceremony',
   'apollo-11-launch': 'Launch of Apollo 11 to the Moon',
+  'beatles-rooftop-concert': 'The Beatles’ final rooftop concert',
   'willy-brandt-kneeling': 'Willy Brandt’s kneeling gesture',
   'olympic-hostage-crisis': 'Hostage crisis at the Olympic Games',
   'allende-coup': 'Military coup against Salvador Allende',
   'rumble-in-the-jungle': '“Rumble in the Jungle” boxing match',
   'lucy-discovery': 'Discovery of the early human skeleton “Lucy”',
+  'mothers-of-the-disappeared': 'First protest by the mothers of the disappeared',
+  'first-test-tube-baby': 'Birth of the first test-tube baby',
+  'early-human-footprints': 'Mary Leakey’s discovery of footprints 3.6 million years old',
   'us-embassy-hostages': 'US embassy hostage crisis',
   'solidarity-founding': 'Founding of Solidarity',
   'john-lennon-murder': 'Murder of John Lennon',
-  'first-test-tube-baby': 'Birth of the first test-tube baby',
   'sadat-assassination': 'Assassination of Anwar Sadat',
   'rainbow-warrior-sinking': 'Sinking of the Rainbow Warrior',
   'dian-fossey-murder': 'Murder of the gorilla researcher Dian Fossey',
@@ -953,13 +982,22 @@ export const english: Record<string, Translation> = {
   'tank-man': '“Tank Man” standing up to tanks',
   'fall-of-the-wall': 'Fall of the Wall',
   'world-wide-web-invention': 'Invention of the World Wide Web',
+  'genscher-balcony-speech': 'Hans-Dietrich Genscher’s balcony speech',
   'mandela-release': 'Release of Nelson Mandela',
   'oetzi-discovery': 'Discovery of the glacier mummy “Ötzi”',
+  'first-womens-world-cup-final': 'Final of the first women’s football World Cup',
+  'mandela-inauguration': 'Inauguration of Nelson Mandela as president',
   'dolly-the-sheep': 'Birth of Dolly, the cloned sheep',
   'diana-death': 'Fatal car crash of Princess Diana',
+  'good-friday-agreement': 'Signing of the Good Friday Agreement',
+  'cathy-freeman-gold': 'Cathy Freeman’s Olympic victory over 400 metres',
   'twin-towers-collapse': 'Collapse of the Twin Towers',
+  'first-elected-african-woman-president': 'Inauguration of Africa’s first elected woman president',
+  'hudson-landing': 'Water landing by Captain “Sully”',
   'arab-spring-self-immolation': 'Self-immolation that sparked the Arab Spring',
   'bin-laden-killing': 'Killing of Osama bin Laden',
+  'goetze-world-cup-goal': 'Mario Götze’s winning goal in the World Cup final',
+  'greta-thunberg-strike': 'Greta Thunberg’s first school strike',
   'ever-given-grounding': 'Grounding of the Ever Given',
   'shinzo-abe-assassination': 'Assassination of Shinzo Abe',
 }
@@ -1628,6 +1666,10 @@ export const englishInfo: Record<string, EnglishInfo> = {
     summary: 'The explorer fell fighting Lapulapu’s warriors on Mactan in the Philippines; his fleet completed the first circumnavigation without him.',
     wiki: 'Battle of Mactan',
   },
+  'first-circumnavigation': {
+    summary: 'Juan Sebastián Elcano brought the Victoria and its 18 survivors into Sanlúcar de Barrameda in Spain, three years after setting out.',
+    wiki: 'Magellan expedition',
+  },
   'atahualpa-capture': {
     summary: 'Francisco Pizarro lured the Inca ruler into an ambush in the main square of Cajamarca in Peru and took him prisoner.',
     wiki: 'Battle of Cajamarca',
@@ -1660,9 +1702,17 @@ export const englishInfo: Record<string, EnglishInfo> = {
     summary: 'Nine months after her husband, France’s deposed queen died under the guillotine on today’s Place de la Concorde in Paris.',
     wiki: 'Marie Antoinette',
   },
+  'first-smallpox-vaccination': {
+    summary: 'In Berkeley, England, the country doctor inoculated a boy with cowpox; today smallpox has been eradicated worldwide.',
+    wiki: 'Edward Jenner',
+  },
   'napoleon-coronation': {
     summary: 'Napoleon Bonaparte placed the crown on his own head in Notre-Dame Cathedral in Paris, in the presence of the Pope.',
     wiki: 'Coronation of Napoleon',
+  },
+  'ichthyosaur-discovery': {
+    summary: 'Aged about twelve, she and her brother uncovered the skeleton of a marine reptile in the cliffs of Lyme Regis in England.',
+    wiki: 'Mary Anning',
   },
   'battle-of-the-nations': {
     summary: 'Russia, Prussia, Austria and Sweden defeated Napoleon near Leipzig in the largest battle Europe had seen until then.',
@@ -1676,6 +1726,10 @@ export const englishInfo: Record<string, EnglishInfo> = {
     summary: 'The exiled emperor died at Longwood House on the British island of Saint Helena, far out in the South Atlantic.',
     wiki: 'Napoleon',
   },
+  'hieroglyphs-deciphered': {
+    summary: 'Working in Paris with the help of the Rosetta Stone, the linguist found the key to the ancient Egyptians’ writing.',
+    wiki: 'Jean-François Champollion',
+  },
   'beethoven-ninth-premiere': {
     summary: 'The almost completely deaf composer was on stage himself at the acclaimed premiere in the Kärntnertor Theatre in Vienna.',
     wiki: 'Symphony No. 9 (Beethoven)',
@@ -1684,6 +1738,14 @@ export const englishInfo: Record<string, EnglishInfo> = {
     summary: 'The man who freed much of South America from Spanish rule died on a country estate near Santa Marta in Colombia.',
     wiki: 'Simón Bolívar',
   },
+  'adler-locomotive': {
+    summary: 'The run from Nuremberg to Fürth began Germany’s railway age; the line was six kilometres long.',
+    wiki: 'Adler (locomotive)',
+  },
+  'womens-rights-convention': {
+    summary: 'In a chapel in Seneca Falls, New York, about 300 people met to demand equal rights and the vote for women.',
+    wiki: 'Seneca Falls Convention',
+  },
   'perry-black-ships': {
     summary: 'The US officer landed at Kurihama, now part of Yokosuka, and pressed Japan to open up after more than 200 years.',
     wiki: 'Perry Expedition',
@@ -1691,6 +1753,10 @@ export const englishInfo: Record<string, EnglishInfo> = {
   'lincoln-assassination': {
     summary: 'The actor John Wilkes Booth shot the US president during a performance at Ford’s Theatre in Washington, D.C.',
     wiki: 'Assassination of Abraham Lincoln',
+  },
+  'mendel-heredity': {
+    summary: 'In Brno (then Brünn), now in Czechia, the monk reported on his experiments crossing pea plants, the foundation of genetics.',
+    wiki: 'Gregor Mendel',
   },
   'transcontinental-railroad': {
     summary: 'At Promontory Summit in Utah, a golden spike joined the tracks built across the United States from east and west.',
@@ -1708,6 +1774,22 @@ export const englishInfo: Record<string, EnglishInfo> = {
     summary: 'In his laboratory in Boston, Alexander Graham Bell summoned his assistant Thomas Watson from another room over a wire.',
     wiki: 'Alexander Graham Bell',
   },
+  'edison-light-bulb': {
+    summary: 'On New Year’s Eve, the inventor lit up his laboratory in Menlo Park, New Jersey, before an amazed public.',
+    wiki: 'Thomas Edison',
+  },
+  'bertha-benz-drive': {
+    summary: 'Without telling her husband, she drove his motor car with two of their sons from Mannheim to Pforzheim, over 100 kilometres.',
+    wiki: 'Bertha Benz',
+  },
+  'golden-law': {
+    summary: 'Princess Isabel signed it in the city palace of Rio de Janeiro; Brazil was the last country in the Americas to end slavery.',
+    wiki: 'Lei Áurea',
+  },
+  'womens-suffrage-law': {
+    summary: 'After years of campaigning by Kate Sheppard, a law passed in Wellington let New Zealand’s women vote for parliament.',
+    wiki: "Women's suffrage in New Zealand",
+  },
   'x-ray-discovery': {
     summary: 'Wilhelm Röntgen came across unknown rays at the University of Würzburg’s physics institute and won the first Nobel Prize in Physics.',
     wiki: 'Wilhelm Röntgen',
@@ -1720,9 +1802,21 @@ export const englishInfo: Record<string, EnglishInfo> = {
     summary: 'About 240 athletes from some 14 nations competed in Athens, mainly in the restored ancient Panathenaic Stadium.',
     wiki: '1896 Summer Olympics',
   },
+  'radium-discovery': {
+    summary: 'With her husband Pierre, she detected the highly radioactive element in a makeshift laboratory in Paris; she later won two Nobel Prizes.',
+    wiki: 'Marie Curie',
+  },
+  'marconi-transatlantic-signal': {
+    summary: 'On Signal Hill in St. John’s, Newfoundland, he received the letter S in Morse code, sent from Cornwall in England.',
+    wiki: 'Guglielmo Marconi',
+  },
   'wright-first-flight': {
     summary: 'Orville Wright flew a controlled, powered aircraft for twelve seconds at Kill Devil Hills in North Carolina.',
     wiki: 'Wright brothers',
+  },
+  'special-relativity': {
+    summary: 'While working at the patent office in Bern, he published the theory that changed our understanding of space and time.',
+    wiki: 'Special relativity',
   },
   'titanic-sinking': {
     summary: 'The largest ship of its time struck an iceberg in the North Atlantic on its maiden voyage; about 1,500 people died.',
@@ -1760,9 +1854,17 @@ export const englishInfo: Record<string, EnglishInfo> = {
     summary: 'At St Mary’s Hospital in London, Alexander Fleming noticed that mould in a neglected culture dish was killing bacteria.',
     wiki: 'Discovery of penicillin',
   },
+  'first-academy-awards': {
+    summary: 'The event at the Roosevelt Hotel in Hollywood lasted only about 15 minutes; the winners had been announced months earlier.',
+    wiki: '1st Academy Awards',
+  },
   'first-world-cup-final': {
     summary: 'Hosts Uruguay beat Argentina 4–2 in the newly built Estadio Centenario in Montevideo.',
     wiki: '1930 FIFA World Cup final',
+  },
+  'earhart-atlantic-landing': {
+    summary: 'The first woman to fly the ocean alone, she landed after 15 hours in a pasture near Derry in Northern Ireland.',
+    wiki: 'Amelia Earhart',
   },
   'hindenburg-fire': {
     summary: 'The German zeppelin burst into flames while landing at Lakehurst in New Jersey; 36 people died.',
@@ -1779,6 +1881,10 @@ export const englishInfo: Record<string, EnglishInfo> = {
   'us-pacific-fleet-attack': {
     summary: 'The surprise attack on the base at Pearl Harbor in Hawaii brought the United States into World War II.',
     wiki: 'Attack on Pearl Harbor',
+  },
+  'scholl-arrest': {
+    summary: 'The siblings of the White Rose resistance group were caught handing out leaflets against Hitler at the University of Munich.',
+    wiki: 'Sophie Scholl',
   },
   'july-20-plot': {
     summary: 'Stauffenberg’s bomb failed to kill its target at the Wolf’s Lair headquarters near Kętrzyn (then Rastenburg) in present-day Poland.',
@@ -1804,17 +1910,45 @@ export const englishInfo: Record<string, EnglishInfo> = {
     summary: 'Delegates of 50 countries founded the United Nations in the Veterans Building in San Francisco.',
     wiki: 'Charter of the United Nations',
   },
+  'nehru-independence-speech': {
+    summary: 'Shortly before midnight, India’s first prime minister announced the end of British colonial rule in the parliament in New Delhi.',
+    wiki: 'Tryst with Destiny',
+  },
   'gandhi-assassination': {
     summary: 'A Hindu nationalist shot the leader of India’s independence movement on his way to prayer at Birla House in New Delhi.',
     wiki: 'Assassination of Mahatma Gandhi',
+  },
+  'declaration-of-human-rights': {
+    summary: 'The United Nations adopted it at the Palais de Chaillot in Paris; Eleanor Roosevelt had chaired the drafting.',
+    wiki: 'Universal Declaration of Human Rights',
+  },
+  'photo-51': {
+    summary: 'The X-ray image from her laboratory at King’s College London gave the crucial clue to the double helix.',
+    wiki: 'Photo 51',
+  },
+  'elizabeth-ii-coronation': {
+    summary: 'The 27-year-old queen was crowned in Westminster Abbey in London, for the first time live on television before millions.',
+    wiki: 'Coronation of Elizabeth II',
+  },
+  'four-minute-mile': {
+    summary: 'The medical student Roger Bannister ran 3:59.4 minutes on the Iffley Road track in Oxford.',
+    wiki: 'Four-minute mile',
   },
   'rosa-parks-arrest': {
     summary: 'In Montgomery, Alabama, she refused to give up her bus seat to a white passenger, which sparked a year-long bus boycott.',
     wiki: 'Rosa Parks',
   },
+  'nkrumah-independence': {
+    summary: 'In Accra he declared Ghana free from British rule, an inspiration to many other colonies in Africa.',
+    wiki: 'Kwame Nkrumah',
+  },
   'eichmann-capture': {
     summary: 'Israeli agents seized the organiser of the Holocaust near his home in San Fernando, outside Buenos Aires, to put him on trial.',
     wiki: 'Adolf Eichmann',
+  },
+  'bikila-marathon': {
+    summary: 'The Ethiopian ran to Olympic gold in Rome without shoes, finishing by torchlight at the Arch of Constantine.',
+    wiki: 'Abebe Bikila',
   },
   'first-human-in-space': {
     summary: 'Yuri Gagarin lifted off from the Baikonur Cosmodrome in present-day Kazakhstan and orbited the Earth once in 108 minutes.',
@@ -1828,6 +1962,10 @@ export const englishInfo: Record<string, EnglishInfo> = {
     summary: 'Martin Luther King called for equal rights for Black Americans before about 250,000 people at the Lincoln Memorial in Washington.',
     wiki: 'I Have a Dream',
   },
+  'first-woman-in-space': {
+    summary: 'Valentina Tereshkova lifted off from the Baikonur Cosmodrome in present-day Kazakhstan and orbited the Earth 48 times in almost three days.',
+    wiki: 'Vostok 6',
+  },
   'che-guevara-execution': {
     summary: 'Bolivian soldiers killed the captured guerrilla leader in the village school of La Higuera in Bolivia.',
     wiki: 'Che Guevara',
@@ -1835,6 +1973,10 @@ export const englishInfo: Record<string, EnglishInfo> = {
   'first-heart-transplant': {
     summary: 'At Groote Schuur Hospital in Cape Town, Christiaan Barnard gave a patient a donor heart, with which he lived for 18 days.',
     wiki: 'Heart transplantation',
+  },
+  'first-pulsar': {
+    summary: 'The doctoral student noticed regular radio signals at the Mullard observatory near Cambridge; the Nobel Prize went to her supervisor.',
+    wiki: 'Jocelyn Bell Burnell',
   },
   'mlk-assassination': {
     summary: 'The civil rights leader was shot on the balcony of the Lorraine Motel in Memphis, where he was supporting striking sanitation workers.',
@@ -1847,6 +1989,10 @@ export const englishInfo: Record<string, EnglishInfo> = {
   'apollo-11-launch': {
     summary: 'Neil Armstrong, Buzz Aldrin and Michael Collins lifted off from Kennedy Space Center in Florida for the first crewed Moon landing.',
     wiki: 'Apollo 11',
+  },
+  'beatles-rooftop-concert': {
+    summary: 'On top of their office building in Savile Row, London, they played for 42 minutes until the police stepped in.',
+    wiki: "The Beatles' rooftop concert",
   },
   'willy-brandt-kneeling': {
     summary: 'The West German chancellor unexpectedly knelt at the monument to the ghetto’s heroes in Warsaw, a silent plea for forgiveness.',
@@ -1868,6 +2014,18 @@ export const englishInfo: Record<string, EnglishInfo> = {
     summary: 'Donald Johanson’s team unearthed the partial skeleton of a human ancestor, about 3.2 million years old, at Hadar in Ethiopia.',
     wiki: 'Lucy (hominid)',
   },
+  'mothers-of-the-disappeared': {
+    summary: 'On the Plaza de Mayo in Buenos Aires, women publicly asked the military dictatorship about their abducted children, then every week.',
+    wiki: 'Mothers of Plaza de Mayo',
+  },
+  'first-test-tube-baby': {
+    summary: 'Louise Brown, the first child conceived by in vitro fertilisation, was born in the hospital of Oldham near Manchester.',
+    wiki: 'Louise Brown',
+  },
+  'early-human-footprints': {
+    summary: 'At Laetoli in Tanzania, her team uncovered prints in volcanic ash, proof that human ancestors already walked upright.',
+    wiki: 'Mary Leakey',
+  },
   'us-embassy-hostages': {
     summary: 'Iranian students stormed the embassy in Tehran and held 52 Americans captive for 444 days.',
     wiki: 'Iran hostage crisis',
@@ -1879,10 +2037,6 @@ export const englishInfo: Record<string, EnglishInfo> = {
   'john-lennon-murder': {
     summary: 'Mark David Chapman shot the former Beatle outside his home, the Dakota building beside Central Park in New York.',
     wiki: 'Murder of John Lennon',
-  },
-  'first-test-tube-baby': {
-    summary: 'Louise Brown, the first child conceived by in vitro fertilisation, was born in the hospital of Oldham near Manchester.',
-    wiki: 'Louise Brown',
   },
   'sadat-assassination': {
     summary: 'Islamists in the army shot the Egyptian president during a military parade in Nasr City, Cairo.',
@@ -1916,6 +2070,10 @@ export const englishInfo: Record<string, EnglishInfo> = {
     summary: 'At the CERN research centre near Geneva, the Briton Tim Berners-Lee designed a system of linked pages for sharing information.',
     wiki: 'World Wide Web',
   },
+  'genscher-balcony-speech': {
+    summary: 'At the German embassy in Prague, the foreign minister told thousands of East German refugees they could leave, drowned out by cheers.',
+    wiki: 'Hans-Dietrich Genscher',
+  },
   'mandela-release': {
     summary: 'After 27 years in prison, the anti-apartheid leader walked out of Victor Verster Prison near Paarl in South Africa.',
     wiki: 'Nelson Mandela',
@@ -1923,6 +2081,14 @@ export const englishInfo: Record<string, EnglishInfo> = {
   'oetzi-discovery': {
     summary: 'Hikers came across a man who had lain in the ice for over 5,000 years at the Tisenjoch in South Tyrol, Italy.',
     wiki: 'Ötzi',
+  },
+  'first-womens-world-cup-final': {
+    summary: 'The United States beat Norway 2–1 at Tianhe Stadium in Guangzhou, China, in front of more than 60,000 spectators.',
+    wiki: "1991 FIFA Women's World Cup final",
+  },
+  'mandela-inauguration': {
+    summary: 'After the first free elections, he was sworn in at the Union Buildings in Pretoria as South Africa’s first Black president.',
+    wiki: 'Nelson Mandela',
   },
   'dolly-the-sheep': {
     summary: 'The first mammal cloned from an adult body cell was born at the Roslin Institute near Edinburgh.',
@@ -1932,9 +2098,25 @@ export const englishInfo: Record<string, EnglishInfo> = {
     summary: 'Pursued by photographers, her car hit a pillar in the underpass at the Pont de l’Alma in Paris.',
     wiki: 'Death of Diana, Princess of Wales',
   },
+  'good-friday-agreement': {
+    summary: 'The deal reached at Stormont in Belfast ended three decades of violence between unionists and nationalists in Northern Ireland.',
+    wiki: 'Good Friday Agreement',
+  },
+  'cathy-freeman-gold': {
+    summary: 'The runner, who had also lit the Olympic flame, won in Sydney and celebrated with the Aboriginal flag.',
+    wiki: 'Cathy Freeman',
+  },
   'twin-towers-collapse': {
     summary: 'On 11 September, al-Qaeda terrorists flew two hijacked airliners into the towers of the World Trade Center in New York.',
     wiki: 'Collapse of the World Trade Center',
+  },
+  'first-elected-african-woman-president': {
+    summary: 'Ellen Johnson Sirleaf, later a Nobel Peace Prize winner, took the oath in Monrovia, Liberia, after a long civil war.',
+    wiki: 'Ellen Johnson Sirleaf',
+  },
+  'hudson-landing': {
+    summary: 'After a bird strike, Chesley Sullenberger brought his Airbus down on the Hudson River in New York; all 155 people survived.',
+    wiki: 'US Airways Flight 1549',
   },
   'arab-spring-self-immolation': {
     summary: 'In despair at harassment by officials, the street vendor Mohamed Bouazizi set himself on fire in Sidi Bouzid, Tunisia.',
@@ -1943,6 +2125,14 @@ export const englishInfo: Record<string, EnglishInfo> = {
   'bin-laden-killing': {
     summary: 'US special forces shot the leader of al-Qaeda in a night raid on his hideout in Abbottabad, Pakistan.',
     wiki: 'Killing of Osama bin Laden',
+  },
+  'goetze-world-cup-goal': {
+    summary: 'His extra-time goal against Argentina at the Maracanã in Rio de Janeiro made Germany world champions for the fourth time.',
+    wiki: '2014 FIFA World Cup final',
+  },
+  'greta-thunberg-strike': {
+    summary: 'The 15-year-old sat down with a sign outside the parliament in Stockholm and sparked the worldwide Fridays for Future movement.',
+    wiki: 'Greta Thunberg',
   },
   'ever-given-grounding': {
     summary: 'The 400-metre container ship ran aground in Egypt’s Suez Canal and held up world trade for six days.',

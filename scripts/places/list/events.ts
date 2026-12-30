@@ -79,6 +79,10 @@ export const events: Entry[] = [
     summary: 'Der Seefahrer fiel auf der philippinischen Insel Mactan im Kampf gegen Krieger Lapu-Lapus; seine Flotte vollendete die Weltumsegelung ohne ihn.',
     wiki: 'Ferdinand Magellan',
   }, { bufferKm: 2 }),
+  at('first-circumnavigation', 'Vollendung der ersten Weltumsegelung', 1522, [-6.35, 36.7667], {
+    summary: 'Juan Sebastián Elcano erreichte mit der Victoria und 18 Überlebenden Sanlúcar de Barrameda in Spanien, drei Jahre nach dem Aufbruch.',
+    wiki: 'Juan Sebastián Elcano',
+  }),
   at('atahualpa-capture', 'Gefangennahme des Inka-Herrschers Atahualpa', 1532, [-78.5175, -7.1567], {
     summary: 'Francisco Pizarro lockte den Inka-Herrscher auf dem Hauptplatz von Cajamarca in Peru in einen Hinterhalt und nahm ihn gefangen.',
     wiki: 'Schlacht von Cajamarca',
@@ -111,11 +115,19 @@ export const events: Entry[] = [
     summary: 'Die gestürzte Königin Frankreichs starb neun Monate nach ihrem Mann unter der Guillotine auf der heutigen Place de la Concorde in Paris.',
     wiki: 'Marie-Antoinette von Österreich-Lothringen',
   }),
+  at('first-smallpox-vaccination', 'Erste Pockenimpfung durch Edward Jenner', 1796, [-2.4572, 51.6897], {
+    summary: 'Der Landarzt impfte in Berkeley in England einen Jungen mit Kuhpocken; heute sind die Pocken weltweit ausgerottet.',
+    wiki: 'Edward Jenner',
+  }),
   // 1800 to 1899
   at('napoleon-coronation', 'Kaiserkrönung Napoleons', 1804, [2.3499, 48.853], {
     summary: 'Napoleon Bonaparte setzte sich in der Kathedrale Notre-Dame in Paris in Anwesenheit des Papstes selbst die Kaiserkrone auf.',
     wiki: 'Kaiserkrönung Napoleons I.',
   }),
+  at('ichthyosaur-discovery', 'Mary Annings Fund des ersten Ichthyosaurier-Skeletts', [1811, 1812], [-2.915, 50.731], {
+    summary: 'Die Zwölfjährige und ihr Bruder legten in den Klippen von Lyme Regis in England das Skelett eines Meeresreptils frei.',
+    wiki: 'Mary Anning',
+  }, { bufferKm: 2 }),
   at('battle-of-the-nations', 'Völkerschlacht', 1813, [12.4131, 51.3124], {
     summary: 'Russland, Preußen, Österreich und Schweden besiegten Napoleon bei Leipzig in der bis dahin größten Schlacht Europas.',
     wiki: 'Völkerschlacht bei Leipzig',
@@ -128,6 +140,10 @@ export const events: Entry[] = [
     summary: 'Der verbannte Kaiser starb im Longwood House auf der britischen Insel St. Helena, weit draußen im Südatlantik.',
     wiki: 'Napoleon Bonaparte',
   }),
+  at('hieroglyphs-deciphered', 'Entzifferung der Hieroglyphen durch Champollion', 1822, [2.3373, 48.8551], {
+    summary: 'Der Sprachforscher fand in Paris mithilfe des Steins von Rosetta den Schlüssel zur Schrift der alten Ägypter.',
+    wiki: 'Jean-François Champollion',
+  }),
   at('beethoven-ninth-premiere', 'Uraufführung von Beethovens 9. Sinfonie', 1824, [16.3694, 48.2039], {
     summary: 'Der fast völlig taube Komponist stand bei der umjubelten Premiere im Theater am Kärntnertor in Wien selbst mit auf der Bühne.',
     wiki: '9. Sinfonie (Beethoven)',
@@ -136,6 +152,14 @@ export const events: Entry[] = [
     summary: 'Der Befreier großer Teile Südamerikas von der spanischen Herrschaft starb auf einem Landgut bei Santa Marta in Kolumbien.',
     wiki: 'Simón Bolívar',
   }),
+  at('adler-locomotive', 'Erste Fahrt der Lokomotive „Adler“', 1835, [11.0649, 49.4489], {
+    summary: 'Mit der Fahrt von Nürnberg nach Fürth begann das Eisenbahnzeitalter in Deutschland; die Strecke war sechs Kilometer lang.',
+    wiki: 'LEG – Adler und Pfeil',
+  }),
+  at('womens-rights-convention', 'Erster Frauenrechtskongress der USA', 1848, [-76.8003, 42.9107], {
+    summary: 'In einer Kapelle in Seneca Falls im Staat New York forderten rund 300 Teilnehmende gleiche Rechte und das Wahlrecht für Frauen.',
+    wiki: 'Seneca Falls Convention',
+  }),
   at('perry-black-ships', 'Ankunft von Commodore Perrys Schwarzen Schiffen', 1853, [139.7119, 35.2243], {
     summary: 'Der US-Offizier landete in Kurihama, heute ein Teil von Yokosuka, und zwang Japan, sich nach über 200 Jahren zu öffnen.',
     wiki: 'Matthew Calbraith Perry',
@@ -143,6 +167,10 @@ export const events: Entry[] = [
   at('lincoln-assassination', 'Ermordung Abraham Lincolns', 1865, [-77.0258, 38.8967], {
     summary: 'Der Schauspieler John Wilkes Booth erschoss den US-Präsidenten während einer Vorstellung in Ford’s Theatre in Washington.',
     wiki: 'Attentat auf Abraham Lincoln',
+  }),
+  at('mendel-heredity', 'Gregor Mendels Vorstellung seiner Vererbungsregeln', 1865, [16.6116, 49.1949], {
+    summary: 'Der Mönch berichtete in Brünn (heute Brno in Tschechien) über seine Kreuzungsversuche mit Erbsen, die Grundlage der Genetik.',
+    wiki: 'Gregor Mendel',
   }),
   at('transcontinental-railroad', 'Vollendung der ersten transkontinentalen Eisenbahn', 1869, [-112.5516, 41.618], {
     summary: 'Am Promontory Summit in Utah verband ein goldener Nagel die Gleise, die von Osten und Westen durch die USA gebaut wurden.',
@@ -160,11 +188,27 @@ export const events: Entry[] = [
     summary: 'Alexander Graham Bell rief in seinem Labor in Boston über einen Draht seinen Assistenten Thomas Watson aus dem Nebenzimmer herbei.',
     wiki: 'Alexander Graham Bell',
   }),
+  at('edison-light-bulb', 'Vorführung von Thomas Edisons Glühlampe', 1879, [-74.3396, 40.5637], {
+    summary: 'An Silvester ließ der Erfinder sein Labor in Menlo Park in New Jersey vor staunendem Publikum elektrisch erstrahlen.',
+    wiki: 'Thomas Alva Edison',
+  }),
+  at('bertha-benz-drive', 'Start von Bertha Benz zur ersten Fernfahrt mit dem Auto', 1888, [8.4745, 49.4885], {
+    summary: 'Ohne Wissen ihres Mannes fuhr sie mit zwei Söhnen im Motorwagen von Mannheim nach Pforzheim, gut 100 Kilometer weit.',
+    wiki: 'Bertha Benz',
+  }),
+  at('golden-law', 'Abschaffung der Sklaverei durch das „Goldene Gesetz“', 1888, [-43.1741, -22.9037], {
+    summary: 'Prinzessin Isabel unterzeichnete das Gesetz im Stadtpalast von Rio de Janeiro; Brasilien gab die Sklaverei als letztes Land Amerikas auf.',
+    wiki: 'Lei Áurea',
+  }),
+  at('womens-suffrage-law', 'Einführung des ersten landesweiten Frauenwahlrechts', 1893, [174.7767, -41.2784], {
+    summary: 'Nach jahrelangem Einsatz von Kate Sheppard erlaubte ein in Wellington verabschiedetes Gesetz den Frauen Neuseelands, das Parlament zu wählen.',
+    wiki: 'Kate Sheppard',
+  }),
   at('x-ray-discovery', 'Entdeckung der Röntgenstrahlen', 1895, [9.9309, 49.8], {
     summary: 'Wilhelm Conrad Röntgen stieß im Physikalischen Institut der Universität Würzburg auf unbekannte Strahlen und erhielt dafür den ersten Physiknobelpreis.',
     wiki: 'Wilhelm Conrad Röntgen',
   }),
-  at('first-film-screening', 'Erste öffentliche Filmvorführung', 1895, [2.3295, 48.8703], {
+  at('first-film-screening', 'Erste öffentliche Filmvorführung der Brüder Lumière', 1895, [2.3295, 48.8703], {
     summary: 'Die Brüder Lumière zeigten zahlendem Publikum im Grand Café in Paris zehn kurze Filme, die als Beginn des Kinos gelten.',
     wiki: 'Brüder Lumière',
   }),
@@ -172,10 +216,22 @@ export const events: Entry[] = [
     summary: 'Rund 240 Athleten aus etwa 14 Ländern traten in Athen an, vor allem im wiederaufgebauten antiken Panathinaiko-Stadion.',
     wiki: 'Olympische Sommerspiele 1896',
   }),
+  at('radium-discovery', 'Marie Curies Entdeckung des Radiums', 1898, [2.3474, 48.8413], {
+    summary: 'Mit ihrem Mann Pierre wies sie in einem einfachen Labor in Paris das stark strahlende Element nach; später erhielt sie zwei Nobelpreise.',
+    wiki: 'Marie Curie',
+  }),
   // 1900 to 1945
+  at('marconi-transatlantic-signal', 'Marconis erstes Funksignal über den Atlantik', 1901, [-52.6836, 47.5736], {
+    summary: 'Auf dem Signal Hill in St. John’s in Neufundland empfing er den Morsebuchstaben S, gesendet aus dem englischen Cornwall.',
+    wiki: 'Guglielmo Marconi',
+  }),
   at('wright-first-flight', 'Erster Motorflug der Brüder Wright', 1903, [-75.6679, 36.0143], {
     summary: 'Orville Wright flog bei Kill Devil Hills in North Carolina zwölf Sekunden lang in einem gesteuerten Flugzeug mit Motor.',
     wiki: 'Brüder Wright',
+  }),
+  at('special-relativity', 'Albert Einsteins Spezielle Relativitätstheorie', 1905, [7.4499, 46.9479], {
+    summary: 'Als Angestellter des Patentamts in Bern veröffentlichte er in seinem „Wunderjahr“ die Theorie, die Raum und Zeit neu verstand.',
+    wiki: 'Spezielle Relativitätstheorie',
   }),
   at('titanic-sinking', 'Untergang der Titanic', 1912, [-49.9469, 41.7256], {
     summary: 'Das größte Schiff seiner Zeit rammte auf der Jungfernfahrt im Nordatlantik einen Eisberg; rund 1500 Menschen starben.',
@@ -213,10 +269,18 @@ export const events: Entry[] = [
     summary: 'Alexander Fleming bemerkte im St Mary’s Hospital in London, dass ein Schimmelpilz in einer vergessenen Kulturschale Bakterien abtötete.',
     wiki: 'Penicilline',
   }),
+  at('first-academy-awards', 'Erste Oscarverleihung', 1929, [-118.3419, 34.1011], {
+    summary: 'Die Feier im Roosevelt Hotel in Hollywood dauerte nur rund 15 Minuten; die Gewinner standen schon Monate vorher fest.',
+    wiki: 'Oscarverleihung 1929',
+  }),
   at('first-world-cup-final', 'Finale der ersten Fußball-Weltmeisterschaft', 1930, [-56.1528, -34.8945], {
     summary: 'Gastgeber Uruguay besiegte Argentinien im neu gebauten Estadio Centenario in Montevideo mit 4:2.',
     wiki: 'Fußball-Weltmeisterschaft 1930',
   }),
+  at('earhart-atlantic-landing', 'Landung Amelia Earharts nach ihrem Alleinflug über den Atlantik', 1932, [-7.302, 55.035], {
+    summary: 'Als erste Frau überquerte sie den Ozean allein im Flugzeug und landete nach 15 Stunden auf einer Weide bei Derry in Nordirland.',
+    wiki: 'Amelia Earhart',
+  }, { bufferKm: 2 }),
   at('hindenburg-fire', 'Brand des Luftschiffs Hindenburg', 1937, [-74.3257, 40.0304], {
     summary: 'Der deutsche Zeppelin ging bei der Landung in Lakehurst in New Jersey in Flammen auf; 36 Menschen starben.',
     wiki: 'LZ 129',
@@ -233,6 +297,10 @@ export const events: Entry[] = [
     summary: 'Der Überraschungsangriff auf den Stützpunkt Pearl Harbor auf Hawaii brachte die USA in den Zweiten Weltkrieg.',
     wiki: 'Angriff auf Pearl Harbor',
   }, { bufferKm: 2 }),
+  at('scholl-arrest', 'Verhaftung der Geschwister Scholl', 1943, [11.5805, 48.1508], {
+    summary: 'Sophie und Hans Scholl von der Weißen Rose wurden beim Verteilen von Flugblättern gegen Hitler in der Universität München ertappt.',
+    wiki: 'Geschwister Scholl',
+  }),
   at('july-20-plot', 'Attentat vom 20. Juli auf Hitler', 1944, [21.4935, 54.0793], {
     summary: 'Stauffenbergs Bombe verfehlte ihr Ziel im Hauptquartier Wolfsschanze bei Kętrzyn (damals Rastenburg) im heutigen Polen.',
     wiki: 'Attentat vom 20. Juli 1944',
@@ -258,18 +326,46 @@ export const events: Entry[] = [
     wiki: 'Charta der Vereinten Nationen',
   }),
   // 1946 to 1989
+  at('nehru-independence-speech', 'Nehrus Rede zur Unabhängigkeit', 1947, [77.2081, 28.6172], {
+    summary: 'Kurz vor Mitternacht verkündete der erste Premierminister Indiens im Parlament in Neu-Delhi das Ende der britischen Kolonialherrschaft.',
+    wiki: 'Jawaharlal Nehru',
+  }),
   at('gandhi-assassination', 'Ermordung Mahatma Gandhis', 1948, [77.2143, 28.6017], {
     summary: 'Ein Hindu-Nationalist erschoss den Führer der indischen Unabhängigkeitsbewegung auf dem Weg zum Gebet im Garten des Birla House in Neu-Delhi.',
     wiki: 'Mohandas Karamchand Gandhi',
+  }),
+  at('declaration-of-human-rights', 'Allgemeine Erklärung der Menschenrechte', 1948, [2.2884, 48.8622], {
+    summary: 'Die Vereinten Nationen verabschiedeten sie im Palais de Chaillot in Paris; Eleanor Roosevelt hatte die Arbeit daran geleitet.',
+    wiki: 'Allgemeine Erklärung der Menschenrechte',
+  }),
+  at('photo-51', 'Rosalind Franklins DNA-Aufnahme „Foto 51“', 1952, [-0.1161, 51.5119], {
+    summary: 'Das Röntgenbild aus ihrem Labor am King’s College in London lieferte den entscheidenden Hinweis auf die Doppelhelix.',
+    wiki: 'Foto 51',
+  }),
+  at('elizabeth-ii-coronation', 'Krönung Elisabeths II.', 1953, [-0.1274, 51.4994], {
+    summary: 'Die 27-jährige Königin wurde in der Westminster Abbey in London gekrönt, erstmals live im Fernsehen vor Millionen Zuschauern.',
+    wiki: 'Krönung von Elisabeth II.',
+  }),
+  at('four-minute-mile', 'Erste Meile unter vier Minuten', 1954, [-1.2431, 51.7459], {
+    summary: 'Der Medizinstudent Roger Bannister lief auf der Bahn an der Iffley Road in Oxford 3:59,4 Minuten.',
+    wiki: 'Roger Bannister',
   }),
   at('rosa-parks-arrest', 'Verhaftung von Rosa Parks', 1955, [-86.3115, 32.377], {
     summary: 'Sie weigerte sich in Montgomery in Alabama, ihren Sitzplatz im Bus einem Weißen zu überlassen, was einen einjährigen Busboykott auslöste.',
     wiki: 'Rosa Parks',
   }),
+  at('nkrumah-independence', 'Kwame Nkrumahs Ausrufung der Unabhängigkeit', 1957, [-0.2027, 5.5446], {
+    summary: 'In Accra erklärte er Ghana von britischer Herrschaft frei, ein Vorbild für viele andere Kolonien in Afrika.',
+    wiki: 'Kwame Nkrumah',
+  }),
   at('eichmann-capture', 'Entführung Adolf Eichmanns', 1960, [-58.597, -34.4737], {
     summary: 'Israelische Agenten ergriffen den Organisator des Holocaust nahe seinem Haus in San Fernando bei Buenos Aires und brachten ihn vor Gericht.',
     wiki: 'Adolf Eichmann',
   }, { bufferKm: 2 }),
+  at('bikila-marathon', 'Abebe Bikilas Marathonsieg barfuß', 1960, [12.4906, 41.8898], {
+    summary: 'Der Äthiopier lief in Rom ohne Schuhe zu olympischem Gold; das Ziel lag nachts im Fackelschein am Konstantinsbogen.',
+    wiki: 'Abebe Bikila',
+  }),
   at('first-human-in-space', 'Start des ersten Menschen ins All', 1961, [63.3422, 45.9203], {
     summary: 'Juri Gagarin hob vom Kosmodrom Baikonur im heutigen Kasachstan ab und umrundete in 108 Minuten einmal die Erde.',
     wiki: 'Wostok 1',
@@ -282,6 +378,10 @@ export const events: Entry[] = [
     summary: 'Martin Luther King forderte vor rund 250.000 Menschen am Lincoln Memorial in Washington gleiche Rechte für Schwarze.',
     wiki: 'I Have a Dream',
   }),
+  at('first-woman-in-space', 'Start der ersten Frau ins All', 1963, [63.3422, 45.9203], {
+    summary: 'Walentina Tereschkowa hob vom Kosmodrom Baikonur im heutigen Kasachstan ab und umrundete in fast drei Tagen 48-mal die Erde.',
+    wiki: 'Wostok 6',
+  }),
   at('che-guevara-execution', 'Erschießung Che Guevaras', 1967, [-64.1983, -18.7956], {
     summary: 'Bolivianische Soldaten töteten den gefangenen Guerillaführer in der Dorfschule von La Higuera in Bolivien.',
     wiki: 'Che Guevara',
@@ -289,6 +389,10 @@ export const events: Entry[] = [
   at('first-heart-transplant', 'Erste Herztransplantation', 1967, [18.4631, -33.9411], {
     summary: 'Christiaan Barnard setzte im Groote-Schuur-Krankenhaus in Kapstadt einem Patienten ein fremdes Herz ein, mit dem dieser 18 Tage lebte.',
     wiki: 'Herztransplantation',
+  }),
+  at('first-pulsar', 'Jocelyn Bells Entdeckung des ersten Pulsars', 1967, [0.0326, 52.1674], {
+    summary: 'Die Doktorandin bemerkte am Mullard-Observatorium bei Cambridge regelmäßige Radiosignale; den Nobelpreis dafür erhielt ihr Betreuer.',
+    wiki: 'Jocelyn Bell Burnell',
   }),
   at('mlk-assassination', 'Ermordung von Martin Luther King', 1968, [-90.0576, 35.1345], {
     summary: 'Der Bürgerrechtler wurde auf dem Balkon des Lorraine Motels in Memphis erschossen, wo er streikende Müllarbeiter unterstützte.',
@@ -301,6 +405,10 @@ export const events: Entry[] = [
   at('apollo-11-launch', 'Start von Apollo 11 zum Mond', 1969, [-80.6041, 28.6083], {
     summary: 'Neil Armstrong, Buzz Aldrin und Michael Collins hoben vom Kennedy Space Center in Florida zur ersten bemannten Mondlandung ab.',
     wiki: 'Apollo 11',
+  }),
+  at('beatles-rooftop-concert', 'Letztes Konzert der Beatles auf dem Dach', 1969, [-0.1395, 51.5106], {
+    summary: 'Auf ihrem Bürohaus in der Savile Row in London spielten sie 42 Minuten lang, bis die Polizei einschritt.',
+    wiki: 'Rooftop Concert',
   }),
   at('willy-brandt-kneeling', 'Kniefall Willy Brandts', 1970, [20.9941, 52.2494], {
     summary: 'Der Bundeskanzler kniete überraschend vor dem Denkmal für die Helden des Ghettos in Warschau nieder und bat stumm um Vergebung.',
@@ -322,6 +430,18 @@ export const events: Entry[] = [
     summary: 'Donald Johansons Team grub bei Hadar in Äthiopien das rund 3,2 Millionen Jahre alte Teilskelett eines Vormenschen aus.',
     wiki: 'Lucy',
   }, { bufferKm: 5 }),
+  at('mothers-of-the-disappeared', 'Erster Protest der Mütter der Verschwundenen', 1977, [-58.3722, -34.6084], {
+    summary: 'Auf der Plaza de Mayo in Buenos Aires fragten Frauen die Militärdiktatur öffentlich nach ihren verschleppten Kindern, danach jede Woche.',
+    wiki: 'Madres de Plaza de Mayo',
+  }),
+  at('first-test-tube-baby', 'Geburt des ersten Retortenbabys', 1978, [-2.1217, 53.553], {
+    summary: 'Louise Brown, das erste durch künstliche Befruchtung im Labor gezeugte Kind, kam im Krankenhaus von Oldham bei Manchester zur Welt.',
+    wiki: 'Louise Brown',
+  }),
+  at('early-human-footprints', 'Mary Leakeys Fund 3,6 Millionen Jahre alter Fußspuren', 1978, [35.3524, -2.9962], {
+    summary: 'Ihr Team legte in Laetoli in Tansania Abdrücke in Vulkanasche frei, die belegen, dass Vormenschen schon aufrecht gingen.',
+    wiki: 'Mary Leakey',
+  }, { bufferKm: 2 }),
   at('us-embassy-hostages', 'Geiselnahme in der US-Botschaft', [1979, 1981], [51.4238, 35.7081], {
     summary: 'Iranische Studenten besetzten die Botschaft in Teheran und hielten 52 Amerikaner 444 Tage lang fest.',
     wiki: 'Geiselnahme von Teheran',
@@ -333,10 +453,6 @@ export const events: Entry[] = [
   at('john-lennon-murder', 'Ermordung John Lennons', 1980, [-73.976, 40.7765], {
     summary: 'Mark David Chapman erschoss den früheren Beatle vor dessen Wohnhaus, dem Dakota Building am Central Park in New York.',
     wiki: 'John Lennon',
-  }),
-  at('first-test-tube-baby', 'Geburt des ersten Retortenbabys', 1978, [-2.1217, 53.553], {
-    summary: 'Louise Brown, das erste durch künstliche Befruchtung im Labor gezeugte Kind, kam im Krankenhaus von Oldham bei Manchester zur Welt.',
-    wiki: 'Louise Brown',
   }),
   at('sadat-assassination', 'Ermordung Anwar as-Sadats', 1981, [31.3138, 30.0654], {
     summary: 'Islamisten in der Armee erschossen den ägyptischen Präsidenten bei einer Militärparade in Nasr City in Kairo.',
@@ -370,6 +486,10 @@ export const events: Entry[] = [
     summary: 'Der Brite Tim Berners-Lee entwarf am Forschungszentrum CERN bei Genf ein System verknüpfter Seiten zum Austausch von Informationen.',
     wiki: 'World Wide Web',
   }),
+  at('genscher-balcony-speech', 'Hans-Dietrich Genschers Balkonrede', 1989, [14.398, 50.0873], {
+    summary: 'In der deutschen Botschaft in Prag verkündete der Außenminister Tausenden DDR-Flüchtlingen ihre Ausreise; der Rest ging im Jubel unter.',
+    wiki: 'Hans-Dietrich Genscher',
+  }),
   // Since 1990
   at('mandela-release', 'Freilassung Nelson Mandelas', 1990, [19.0161, -33.8436], {
     summary: 'Nach 27 Jahren Haft verließ der Kämpfer gegen die Apartheid das Victor-Verster-Gefängnis bei Paarl in Südafrika.',
@@ -379,6 +499,14 @@ export const events: Entry[] = [
     summary: 'Wanderer stießen am Tisenjoch in Südtirol, nahe der Grenze zu Österreich, auf einen über 5000 Jahre alten Toten im Eis.',
     wiki: 'Ötzi',
   }),
+  at('first-womens-world-cup-final', 'Finale der ersten Frauenfußball-Weltmeisterschaft', 1991, [113.3206, 23.1378], {
+    summary: 'Die USA besiegten Norwegen im Tianhe-Stadion im chinesischen Guangzhou vor über 60.000 Zuschauern mit 2:1.',
+    wiki: 'Fußball-Weltmeisterschaft der Frauen 1991',
+  }),
+  at('mandela-inauguration', 'Amtseinführung Nelson Mandelas als Präsident', 1994, [28.212, -25.7402], {
+    summary: 'Nach den ersten freien Wahlen wurde er vor den Union Buildings in Pretoria als erster schwarzer Präsident Südafrikas vereidigt.',
+    wiki: 'Nelson Mandela',
+  }),
   at('dolly-the-sheep', 'Geburt von Klonschaf Dolly', 1996, [-3.1694, 55.8582], {
     summary: 'Am Roslin-Institut bei Edinburgh kam das erste aus einer erwachsenen Körperzelle geklonte Säugetier zur Welt.',
     wiki: 'Dolly (Schaf)',
@@ -387,9 +515,25 @@ export const events: Entry[] = [
     summary: 'Ihr Wagen prallte auf der Flucht vor Fotografen in der Unterführung an der Pont de l’Alma in Paris gegen einen Pfeiler.',
     wiki: 'Diana, Princess of Wales',
   }),
+  at('good-friday-agreement', 'Unterzeichnung des Karfreitagsabkommens', 1998, [-5.842, 54.604], {
+    summary: 'In Stormont in Belfast einigten sich die Parteien und beendeten drei Jahrzehnte Gewalt zwischen Protestanten und Katholiken in Nordirland.',
+    wiki: 'Karfreitagsabkommen',
+  }),
+  at('cathy-freeman-gold', 'Olympiasieg Cathy Freemans über 400 Meter', 2000, [151.0634, -33.8472], {
+    summary: 'Die Läuferin, die auch das olympische Feuer entzündet hatte, siegte in Sydney und feierte mit der Flagge der Aborigines.',
+    wiki: 'Cathy Freeman',
+  }),
   at('twin-towers-collapse', 'Einsturz der Twin Towers', 2001, [-74.0131, 40.7118], {
     summary: 'Terroristen von al-Qaida lenkten am 11. September zwei entführte Flugzeuge in die Türme des World Trade Center in New York.',
     wiki: 'Einsturz des World Trade Centers',
+  }),
+  at('first-elected-african-woman-president', 'Amtseinführung der ersten gewählten Präsidentin Afrikas', 2006, [-10.7957, 6.3018], {
+    summary: 'Ellen Johnson Sirleaf, später Friedensnobelpreisträgerin, legte in Monrovia in Liberia nach langem Bürgerkrieg den Amtseid ab.',
+    wiki: 'Ellen Johnson Sirleaf',
+  }),
+  at('hudson-landing', 'Notwasserung von Flugkapitän „Sully“', 2009, [-74.0046, 40.7695], {
+    summary: 'Nach Vogelschlag setzte Chesley Sullenberger seinen Airbus auf dem Hudson River in New York auf; alle 155 Menschen überlebten.',
+    wiki: 'US-Airways-Flug 1549',
   }),
   at('arab-spring-self-immolation', 'Selbstverbrennung, die den Arabischen Frühling auslöste', 2010, [9.4858, 35.0381], {
     summary: 'Der Gemüsehändler Mohamed Bouazizi zündete sich in Sidi Bouzid in Tunesien aus Verzweiflung über Behördenwillkür an.',
@@ -398,6 +542,14 @@ export const events: Entry[] = [
   at('bin-laden-killing', 'Tötung Osama bin Ladens', 2011, [73.2425, 34.1693], {
     summary: 'Ein US-Spezialkommando erschoss den Anführer von al-Qaida nachts in seinem Versteck in Abbottabad in Pakistan.',
     wiki: 'Operation Neptune Spear',
+  }),
+  at('goetze-world-cup-goal', 'Mario Götzes Siegtor im WM-Finale', 2014, [-43.2302, -22.9122], {
+    summary: 'Sein Treffer in der Verlängerung gegen Argentinien machte Deutschland im Maracanã-Stadion in Rio de Janeiro zum vierten Mal zum Weltmeister.',
+    wiki: 'Finale der Fußball-Weltmeisterschaft 2014',
+  }),
+  at('greta-thunberg-strike', 'Erster Schulstreik Greta Thunbergs', 2018, [18.068, 59.3266], {
+    summary: 'Die 15-Jährige setzte sich mit einem Schild vor den Reichstag in Stockholm und löste die weltweite Bewegung Fridays for Future aus.',
+    wiki: 'Greta Thunberg',
   }),
   at('ever-given-grounding', 'Havarie der Ever Given', 2021, [32.5802, 30.0176], {
     summary: 'Das 400 Meter lange Containerschiff lief im Suezkanal in Ägypten auf Grund und blockierte den Welthandel sechs Tage lang.',

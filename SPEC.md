@@ -115,7 +115,7 @@ Online, the host sets them in the lobby for the whole room (§1.1).
 | Landscapes (deserts, mountain ranges, plains …) | ~50 | Natural Earth (geography regions) |
 | Waters (seas, lakes, rivers) | ~60 | Natural Earth |
 | Landmarks | ~150 | point + buffer |
-| Events | ~95 | point + buffer |
+| Events | ~130 | point + buffer |
 
 - Provinces and states are **not** part of version 1.
 - Selection principle: a generally educated person should have heard of every place.

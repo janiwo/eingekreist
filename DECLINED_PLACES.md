@@ -67,6 +67,7 @@ Each entry has exactly one reason. If more than one applies, pick the first one 
 | 2004 Indian Ocean tsunami | Event | No clear location | Spread over a region. | #59 |
 | Amundsen at the South Pole | Event | Named after its place | Any name gives the place away. | #59 |
 | Battle of Marathon | Event | Named after its place | | #59 |
+| Battle of the Sexes (tennis) | Event | Owner's decision | | #59 |
 | Battle of Tours | Event | No clear location | Only roughly known. | #59 |
 | Bhopal disaster | Event | Named after its place | | #59 |
 | Boston Tea Party | Event | Named after its place | | #59 |
@@ -75,19 +76,30 @@ Each entry has exactly one reason. If more than one applies, pick the first one 
 | Columbus's first landing in the Americas | Event | No clear location | The island is disputed. | #59 |
 | Custer's last stand | Event | Owner's decision | | #59 |
 | D-Day | Event | No clear location | Spread over about 80 km of coast. | #59 |
+| End of Gandhi's Salt March (Dandi) | Event | Not on drawn land | The drawn coast runs 5.7 km inland of the beach. | #59 |
 | Eruption of Eyjafjallajökull | Event | Named after its place | | #59 |
 | Eruption of Krakatoa | Event | Named after its place | | #59 |
 | Eruption of Vesuvius | Event | Named after its place | | #59 |
 | Fall of Constantinople | Event | Named after its place | | #59 |
-| End of Gandhi's Salt March (Dandi) | Event | Not on drawn land | The drawn coast runs 5.7 km inland of the beach. | #59 |
+| Fields Medal for Maryam Mirzakhani | Event | Owner's decision | | #59 |
 | First ascent of Mount Everest | Event | Named after its place | Any name gives the place away. | #59 |
+| First run of the Shinkansen | Event | Owner's decision | | #59 |
+| Florence Nightingale in the Crimean War | Event | Owner's decision | | #59 |
 | Fukushima disaster | Event | Named after its place | | #59 |
 | Gettysburg Address | Event | Named after its place | | #59 |
 | Great Fire of London | Event | Named after its place | | #59 |
+| Handshake of Kim Jong-un and Moon Jae-in | Event | Owner's decision | Handshakes don't work as events. | #59 |
+| Handshake of Mitterrand and Kohl | Event | Owner's decision | Handshakes don't work as events. | #59 |
+| Handshake of Rabin and Arafat | Event | Owner's decision | Handshakes don't work as events. | #59 |
 | Hannibal's greatest victory (Cannae) | Event | Ambiguous name | Several of his victories could be meant. | #59 |
+| Introduction of the Hangul script | Event | Owner's decision | | #59 |
+| Jane Goodall's chimpanzee research | Event | Owner's decision | | #59 |
 | Lisbon earthquake | Event | Named after its place | | #59 |
 | Mutiny on the Bounty | Event | No clear location | The position at sea is only roughly known. | #59 |
+| Nadia Comăneci's perfect 10 | Event | Owner's decision | | #59 |
 | Ned Kelly's last stand | Event | Owner's decision | | #59 |
+| Nellie Bly's return from her trip around the world | Event | Owner's decision | | #59 |
+| Nobel Peace Prize for Malala Yousafzai | Event | Owner's decision | | #59 |
 | Potsdam Conference | Event | Named after its place | | #59 |
 | Rescue of the 33 Chilean miners | Event | Ambiguous name | | #59 |
 | Rescue of the Thai youth football team from a cave | Event | Ambiguous name | | #59 |
