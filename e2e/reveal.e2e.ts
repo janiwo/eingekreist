@@ -165,7 +165,7 @@ test('collapses the result card to a bar and expands it again, without moving th
   await nameInput(page, 1).fill('Anna')
   await nameInput(page, 2).fill('Ben')
   // A fixed seed, so a fixed place (the Sahara).
-  await page.evaluate(() => window.__eingekreist!.startGame!(1, { turnSeconds: null }))
+  await page.evaluate(() => window.__eingekreist!.startGame!(6, { turnSeconds: null }))
   await playTurn(page, 'Anna', HIT)
   await playTurn(page, 'Ben', MISS)
   await expect(reveal(page)).toHaveAttribute('data-ready', 'true', { timeout: 15_000 })

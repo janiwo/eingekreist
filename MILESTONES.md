@@ -184,7 +184,7 @@ An English language option next to German. Place pool unchanged; rebalancing it 
 - The existing e2e tests run pinned to German; a new e2e test switches to English and plays a turn.
 - Screenshots of all screens in English on desktop and mobile have been checked.
 
-## [ ] M9 – Events
+## [x] M9 – Events
 
 A new category of historical events; the target is where they happened. Scope and rules: [#59](https://github.com/janiwo/eingekreist/issues/59).
 
