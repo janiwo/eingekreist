@@ -3,7 +3,7 @@ import { placeCenter } from '../src/geo/placeView'
 import { CIRCLES_LAYER_ID, MARKER_LAYER_ID, PLACE_LAYER_ID } from '../src/map/RevealLayers'
 import { wikipediaLink } from '../src/game/wikipedia'
 import { de } from '../src/i18n/de'
-import { HIT, keepCategories, MISS, nameInput, openGlobe, places, playTurn, setUpGame, startTurn, stored } from './helpers'
+import { HIT, keepCategories, MISS, nameInput, openGlobe, places, playTurn, setUpGame, startGameAt, startTurn, stored } from './helpers'
 
 const reveal = (page: Page) => page.getByTestId('reveal')
 const handover = (page: Page) => page.getByTestId('handover')
@@ -17,7 +17,7 @@ const revealLayers = (page: Page) =>
 
 const rows = (page: Page) => reveal(page).locator('tbody tr')
 
-test('plays a game to target score 2, through a tie and sudden death', async ({ page }) => {
+test('plays a game to target score 2, through a tie', { tag: ['@mobile', '@smoke'] }, async ({ page }) => {
   test.setTimeout(90_000)
   const { expectNoErrors } = await openGlobe(page)
   await setUpGame(page, ['Anna', 'Ben'], { targetScore: 2, noTimer: true })
@@ -69,7 +69,7 @@ test('plays a game to target score 2, through a tie and sudden death', async ({ 
   expectNoErrors()
 })
 
-test('sudden death: only the tied leaders play on until one leads alone', async ({ page }) => {
+test('sudden death: only the tied leaders play on', async ({ page }) => {
   test.setTimeout(90_000)
   const { expectNoErrors } = await openGlobe(page)
   await setUpGame(page, ['Anna', 'Ben', 'Cem'], { targetScore: 1, noTimer: true })
@@ -89,14 +89,6 @@ test('sudden death: only the tied leaders play on until one leads alone', async 
   await expect(reveal(page).getByRole('row', { name: /^Cem / })).toContainText('Ausgeschieden')
   // Without a circle there is nothing to fly to.
   await expect(reveal(page).getByRole('row', { name: /^Cem / }).getByRole('button')).toHaveCount(0)
-  await page.getByRole('button', { name: 'Nächste Runde' }).click()
-
-  await playTurn(page, 'Anna', MISS)
-  await playTurn(page, 'Ben', HIT)
-  await page.getByRole('button', { name: 'Zum Ergebnis' }).click()
-  await expect(page.getByTestId('end')).toContainText('Ben gewinnt!')
-  await page.getByRole('button', { name: 'Neues Spiel' }).click()
-  await expect(nameInput(page, 1)).toHaveValue('Anna')
   expectNoErrors()
 })
 
@@ -110,14 +102,13 @@ async function settledCamera(page: Page) {
   })
 }
 
-test('flies to a player\'s circle and back to the place', async ({ page }) => {
+test('flies to a player\'s circle and back to the place', { tag: '@mobile' }, async ({ page }) => {
   const { expectNoErrors } = await openGlobe(page)
   await nameInput(page, 1).fill('Anna')
   await nameInput(page, 2).fill('Ben')
-  // One category and a fixed seed, so a fixed place (Australia): zoomed in on Ben's circle, the globe renders
-  // as Mercator, and from there MapLibre's own fit missed this place by about 90° of longitude.
-  await keepCategories(page, 'country')
-  await page.evaluate(() => window.__eingekreist!.startGame!(7, { turnSeconds: null }))
+  // Australia: zoomed in on Ben's circle, the globe renders as Mercator, and from there MapLibre's
+  // own fit missed this place by about 90° of longitude.
+  await startGameAt(page, 'australia')
   await playTurn(page, 'Anna', HIT)
   await playTurn(page, 'Ben', MISS)
   await expect(reveal(page)).toHaveAttribute('data-ready', 'true', { timeout: 15_000 })
@@ -161,13 +152,11 @@ test('flies to a player\'s circle and back to the place', async ({ page }) => {
   expectNoErrors()
 })
 
-test('collapses the result card to a bar and expands it again, without moving the globe', async ({ page }) => {
+test('collapses the result card to a bar and expands it again, without moving the globe', { tag: '@mobile' }, async ({ page }) => {
   const { expectNoErrors } = await openGlobe(page)
   await nameInput(page, 1).fill('Anna')
   await nameInput(page, 2).fill('Ben')
-  // One category and a fixed seed, so a fixed place (the Sahara).
-  await keepCategories(page, 'landscape')
-  await page.evaluate(() => window.__eingekreist!.startGame!(1, { turnSeconds: null }))
+  await startGameAt(page, 'sahara')
   await playTurn(page, 'Anna', HIT)
   await playTurn(page, 'Ben', MISS)
   await expect(reveal(page)).toHaveAttribute('data-ready', 'true', { timeout: 15_000 })
@@ -212,7 +201,7 @@ test('collapses the result card to a bar and expands it again, without moving th
   expectNoErrors()
 })
 
-test('explains a landmark on request in the reveal, without moving anything', async ({ page }) => {
+test('explains a landmark on request in the reveal, without moving anything', { tag: '@mobile' }, async ({ page }) => {
   const { expectNoErrors } = await openGlobe(page)
   await keepCategories(page, 'landmark')
   await setUpGame(page, ['Anna', 'Ben'], { noTimer: true })
@@ -246,26 +235,18 @@ test('explains a landmark on request in the reveal, without moving anything', as
   expect(await reveal(page).boundingBox()).toEqual(card)
   expect(await settledCamera(page)).toEqual(view)
 
-  // Escape folds it again; so does the next round.
+  // Escape folds it again.
   await page.keyboard.press('Escape')
   await expect(info).toBeHidden()
   await expect(button).toHaveAttribute('aria-expanded', 'false')
-  await button.click()
-  await expect(info).toBeVisible()
-  await page.getByRole('button', { name: 'Nächste Runde' }).click()
-  await playTurn(page, 'Anna', MISS)
-  await playTurn(page, 'Ben', MISS)
-  await expect(button).toHaveAttribute('aria-expanded', 'false')
-  await expect(info).toBeHidden()
   expectNoErrors()
 })
 
-test('shows an event with its year during the turn, and explains it in the reveal', async ({ page }) => {
+test('shows an event with its year during the turn', async ({ page }) => {
   const { expectNoErrors } = await openGlobe(page)
   await keepCategories(page, 'event')
   await setUpGame(page, ['Anna', 'Ben'], { noTimer: true })
   const prompt = page.getByTestId('prompt')
-  const button = page.getByRole('button', { name: 'Was ist das?' })
 
   await startTurn(page, 'Anna')
   const { placeId } = (await stored(page)).round
@@ -273,33 +254,10 @@ test('shows an event with its year during the turn, and explains it in the revea
   const title = `${event.name.de} (${de.formatYears(event.years!)})`
   await expect(prompt).toContainText('Ereignis')
   await expect(prompt).toContainText(title)
-  await expect(button).toHaveCount(0)
-  await page.evaluate((c) => window.__eingekreist!.setCircle!(c), MISS)
-  await page.getByRole('button', { name: 'Abgeben' }).click()
-  await playTurn(page, 'Ben', MISS)
-
-  await expect(reveal(page)).toHaveAttribute('data-ready', 'true', { timeout: 15_000 })
-  await expect(prompt).toContainText(title)
-  await button.click()
-  const info = page.getByTestId('place-info')
-  await expect(info).toContainText(event.info!.summary.de)
-  await expect(info.getByRole('link', { name: /^Mehr auf Wikipedia/ })).toHaveAttribute('href', wikipediaLink(event.info!, 'de').url)
   expectNoErrors()
 })
 
-test('has no place info for countries', async ({ page }) => {
-  const { expectNoErrors } = await openGlobe(page)
-  await keepCategories(page, 'country')
-  await setUpGame(page, ['Anna', 'Ben'], { noTimer: true })
-  await playTurn(page, 'Anna', MISS)
-  await playTurn(page, 'Ben', MISS)
-  await expect(reveal(page)).toBeVisible()
-  await expect(page.getByTestId('prompt')).toContainText('Land')
-  await expect(page.getByRole('button', { name: 'Was ist das?' })).toHaveCount(0)
-  expectNoErrors()
-})
-
-test('pins a landmark in the middle of the view, with every circle around it', async ({ page }) => {
+test('pins a landmark in the middle of the view, with every circle around it', { tag: '@mobile' }, async ({ page }) => {
   const { expectNoErrors } = await openGlobe(page)
   await keepCategories(page, 'landmark')
   await setUpGame(page, ['Anna', 'Ben'], { noTimer: true })

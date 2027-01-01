@@ -1,5 +1,5 @@
 import { expect, test, type Page } from '@playwright/test'
-import { openGlobe, openMenu, setUpGame, startTurn } from './helpers'
+import { openGlobe } from './helpers'
 
 const helpButton = (page: Page) => page.getByRole('button', { name: 'So wird gespielt' })
 const dialog = (page: Page) => page.getByRole('dialog', { name: 'So wird gespielt' })
@@ -27,23 +27,3 @@ test('opens the instructions from the start screen', async ({ page }) => {
   expectNoErrors()
 })
 
-test('opens the instructions from the game menu at the handover, but not during a turn', async ({ page }) => {
-  const { expectNoErrors } = await openGlobe(page)
-  await setUpGame(page, ['Anna', 'Ben'], { targetScore: 3 })
-
-  await expect(page.getByTestId('handover')).toBeVisible()
-  await openMenu(page)
-  await helpButton(page).click()
-  await expect(dialog(page)).toContainText('Ihr spielt reihum auf einem Gerät.')
-  // The menu closed behind it.
-  await expect(page.getByRole('dialog', { name: 'Menü' })).toBeHidden()
-  // The language lives in the menu now, not in the instructions.
-  await expect(dialog(page).getByRole('group', { name: 'Sprache' })).toHaveCount(0)
-  await dialog(page).getByRole('button', { name: 'Schließen' }).click()
-  await expect(dialog(page)).toBeHidden()
-
-  await startTurn(page, 'Anna')
-  await openMenu(page)
-  await expect(helpButton(page)).toHaveCount(0)
-  expectNoErrors()
-})

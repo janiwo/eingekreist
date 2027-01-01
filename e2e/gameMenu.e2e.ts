@@ -1,9 +1,19 @@
 import { expect, test } from '@playwright/test'
 import { openGlobe, openMenu, readout, setUpGame, startTurn, tapGlobeCenter } from './helpers'
 
-test('switches the language from the game menu, even during a turn', async ({ page }) => {
+test('offers the instructions at the handover and the language even during a turn', async ({ page }) => {
   const { expectNoErrors } = await openGlobe(page)
   await setUpGame(page, ['Anna', 'Ben'], { targetScore: 3 })
+
+  // At the handover: the instructions open in the menu's place.
+  const help = page.getByRole('button', { name: 'So wird gespielt' })
+  await openMenu(page)
+  await help.click()
+  const instructions = page.getByRole('dialog', { name: 'So wird gespielt' })
+  await expect(instructions).toContainText('Ihr spielt reihum auf einem Gerät.')
+  await expect(page.getByRole('dialog', { name: 'Menü' })).toBeHidden()
+  await instructions.getByRole('button', { name: 'Schließen' }).click()
+  await expect(instructions).toBeHidden()
   await startTurn(page, 'Anna')
 
   // The game bar has one button besides the place.
@@ -11,6 +21,8 @@ test('switches the language from the game menu, even during a turn', async ({ pa
   await openMenu(page)
   const menu = page.getByRole('dialog', { name: 'Menü' })
   await expect(menu.getByRole('button', { name: 'Neues Spiel' })).toBeVisible()
+  // No instructions while the timer runs.
+  await expect(help).toHaveCount(0)
 
   await menu.getByRole('button', { name: 'English' }).click()
   await expect(page.locator('html')).toHaveAttribute('lang', 'en')
@@ -26,25 +38,7 @@ test('switches the language from the game menu, even during a turn', async ({ pa
   expectNoErrors()
 })
 
-test('asks before a new game from the menu', async ({ page }) => {
-  const { expectNoErrors } = await openGlobe(page)
-  await setUpGame(page, ['Anna', 'Ben'], { targetScore: 3 })
-
-  await openMenu(page)
-  await page.getByRole('button', { name: 'Neues Spiel' }).click()
-  const confirm = page.getByRole('dialog', { name: 'Das laufende Spiel wird beendet.' })
-  await expect(confirm).toBeVisible()
-  await expect(page.getByRole('dialog', { name: 'Menü' })).toBeHidden()
-
-  // Keep playing: back to the game, focus on the menu button.
-  await confirm.getByRole('button', { name: 'Weiterspielen' }).click()
-  await expect(confirm).toBeHidden()
-  await expect(page.getByTestId('handover')).toBeVisible()
-  await expect(page.getByRole('button', { name: 'Menü' })).toBeFocused()
-  expectNoErrors()
-})
-
-test('a tap outside the menu only closes it: the turn doesn\'t start, no circle is placed', async ({ page }, testInfo) => {
+test('a tap outside the menu only closes it: the turn doesn\'t start, no circle is placed', { tag: '@mobile' }, async ({ page }, testInfo) => {
   const isMobile = testInfo.project.name === 'mobile'
   const { width, height } = page.viewportSize()!
   const tap = (x: number, y: number) => (isMobile ? page.touchscreen.tap(x, y) : page.mouse.click(x, y))

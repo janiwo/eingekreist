@@ -18,7 +18,7 @@ const circleTraces = (page: Page) =>
     }
   })
 
-test('plays a round with three players: submit, submit, timeout', async ({ page }, testInfo) => {
+test('plays a round with three players: submit, submit, timeout', { tag: '@mobile' }, async ({ page }, testInfo) => {
   const isMobile = testInfo.project.name === 'mobile'
   // Fake clock (runs normally until fast-forwarded), so the 60 s timeout needs no waiting.
   await page.clock.install()

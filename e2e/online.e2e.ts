@@ -52,7 +52,7 @@ async function joinByLink(page: Page, code: string, name: string) {
   await expect(page.getByTestId('room-code')).toHaveText(code)
 }
 
-test('plays an online game on two devices: lobby, a simultaneous round, ready check, end', async ({ page, browser }, testInfo) => {
+test('plays an online game on two devices: lobby, a simultaneous round, ready check, end', { tag: '@mobile' }, async ({ page, browser }, testInfo) => {
   const host = await openGlobe(page)
   const code = await createRoom(page, 'Anna')
   await expect(page.getByText('Spieler (1/8)')).toBeVisible()

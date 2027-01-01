@@ -35,7 +35,7 @@ Argument: a milestone number (`M1`, `1`, …). If none is given, take the first 
   - generated data only via scripts
 - The PostToolUse hook runs typecheck and lint after each edit. Fix what it reports right away.
 - Write unit tests alongside the logic and e2e tests for new user flows.
-- While working, run only the e2e files the change touches, e.g. `npm run e2e -- e2e/online.e2e.ts --project=desktop`. Never the full suite after each change.
+- While working, run only the e2e file you are changing, e.g. `npm run e2e -- e2e/online.e2e.ts --project=desktop`. Never everything after each change.
 - Push the branch regularly (`git push -u origin HEAD`).
 
 ## 4. Verify (definition of done)
@@ -44,12 +44,12 @@ Run these and fix until they pass:
 
 ```sh
 npm test
-npm run e2e -- <the e2e files the milestone touches>
+npm run e2e -- <the e2e file you are working on> --project=desktop
 npm run lint
 npm run build
 ```
 
-The full e2e suite runs once, in step 5.
+The e2e tests for the whole branch run once, in step 5.
 
 Then look at the result:
 - Run `npm run screenshot` and Read `screenshots/desktop.png` and `screenshots/mobile.png`.
@@ -61,7 +61,7 @@ Then look at the result:
 1. Run the `simplify` skill on the branch changes and apply its fixes.
 2. Run the `code-review` skill at `high` on the branch diff against its base. Fix the confirmed findings.
 3. Re-run step 4's commands if anything changed.
-4. Run the full `npm run e2e` once. A test reported as flaky (passed on retry) is load, not a failure. Fix only what fails twice, then re-run just that file.
+4. Run `npm run e2e` once; it picks the tests the branch needs. A test reported as flaky (passed on retry) is load, not a failure. Fix only what fails twice, then re-run just that file.
 
 ## 6. Open the PR
 

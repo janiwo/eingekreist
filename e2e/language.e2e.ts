@@ -46,7 +46,9 @@ test('switches the language on the start screen and remembers it', async ({ page
   await expect(page.getByRole('button', { name: 'Start game' })).toBeVisible()
   await expect(page.locator('html')).toHaveAttribute('lang', 'en')
   // The map's own credits follow too.
-  await expect(page.locator('.maplibregl-ctrl-attrib')).toContainText('© OpenStreetMap contributors')
+  const credits = page.locator('.maplibregl-ctrl-attrib')
+  await expect(credits).toContainText('© OpenStreetMap contributors')
+  await expect(credits).toContainText('Natural Earth')
   expect(await page.evaluate((key) => localStorage.getItem(key), LOCALE_STORAGE_KEY)).toBe('en')
 
   await page.reload()
