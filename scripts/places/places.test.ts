@@ -2,7 +2,7 @@ import { readFileSync } from 'node:fs'
 import { describe, expect, it } from 'vitest'
 import { decodePlaces, type PlaceFile } from '../../src/data/placeCodec'
 import { loadPlaces } from '../../src/data/places'
-import { INFO_CATEGORIES, type Circle, type LngLat, type Place, type PlaceInfo } from '../../src/game/types'
+import { type Circle, type LngLat, type Place, type PlaceInfo } from '../../src/game/types'
 import { circleHits } from '../../src/geo/hitTest'
 import { english, englishInfo } from './list/en'
 import { placeSources } from './list/index'
@@ -69,7 +69,7 @@ describe('place dataset', () => {
     expect(errors.filter((e) => e.startsWith('b:') && /name|qualifier/.test(e))).toEqual([])
   })
 
-  describe('landmark and event info', () => {
+  describe('place info', () => {
     const geometry: Place['geometry'] = { type: 'Polygon', coordinates: [[[0, 0], [1, 0], [1, 1], [0, 0]]] }
     const info = (de: string, en = 'One sentence.', wiki: PlaceInfo['wiki'] = { en: 'Article' }): PlaceInfo => ({
       summary: { de, en },
@@ -83,7 +83,15 @@ describe('place dataset', () => {
       geometry,
     })
 
-    it('belongs to every landmark and event and to nothing else', () => {
+    it('is optional for landscapes and waters, but checked the same', () => {
+      for (const category of ['landscape', 'water'] as const) {
+        expect(infoErrors(place('a', category))).toEqual([])
+        expect(infoErrors(place('a', category, info('Ein Satz.')))).toEqual([])
+        expect(infoErrors(place('a', category, info('Ohne Punkt')))).toEqual(['de summary is not one sentence'])
+      }
+    })
+
+    it('belongs to every landmark and event, and never to a country, city or island', () => {
       expect(infoErrors(place('tower', 'landmark'))).toEqual(['landmark without info'])
       expect(infoErrors(place('paris', 'city', info('Ein Satz.')))).toEqual(['info on a city'])
       expect(infoErrors(place('moon-landing', 'event'))).toEqual(['event without info'])
@@ -113,8 +121,8 @@ describe('place dataset', () => {
       ])
     })
 
-    it('has English text only for landmarks and events of the list', () => {
-      const withInfo = new Set(placeSources.filter((p) => INFO_CATEGORIES.includes(p.category)).map((p) => p.id))
+    it('has English text only for places with a German one', () => {
+      const withInfo = new Set(placeSources.filter((p) => p.info).map((p) => p.id))
       expect(Object.keys(englishInfo).filter((id) => !withInfo.has(id))).toEqual([])
     })
   })
@@ -478,6 +486,16 @@ describe('hit test on real places', () => {
     // Canals come from the same Natural Earth layer
     expect(hits('panama-canal', [-79.9205, 9.2717], 1)).toBe(true) // Gatún Locks
     expect(hits('panama-canal', [-79.5913, 9.0168], 1)).toBe(true) // Miraflores Locks
+  })
+
+  it('gives natural areas their real outline instead of a circle', () => {
+    expect(hits('salar-de-uyuni', [-67.49, -20.13], 1)).toBe(true)
+    expect(hits('salar-de-uyuni', [-68.05, -20.3], 1)).toBe(true) // the western salt flat, ~60 km from the middle
+    expect(hits('salar-de-uyuni', [-66.82, -20.46], 1)).toBe(false) // the town of Uyuni, ~20 km off the salt
+    expect(hits('perito-moreno', [-73.2, -50.57], 1)).toBe(true) // up the glacier
+    expect(hits('perito-moreno', [-72.27, -50.34], 20)).toBe(false) // El Calafate
+    expect(hits('ngorongoro', [35.588, -3.1618], 1)).toBe(true) // the crater floor
+    expect(hits('ngorongoro', [35.35, -2.99], 5)).toBe(false) // Olduvai Gorge, in the conservation area only
   })
 
   it('buffers landmarks', () => {

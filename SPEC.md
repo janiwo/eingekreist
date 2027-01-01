@@ -75,8 +75,8 @@ The round flow of a hotseat game. Online, everyone draws at once instead (§1.1)
    - These flights take as long as the zoom of the minimum-radius button (1 s) and interrupt any running flight.
    - A chevron button (▾) collapses the card into a slim bar, so the whole map shows. It is in the card's top right corner, or next to the „📍“ button on short landscape screens. The bar shows the winner line, the „📍 <place>“ button (when the globe has left the place's view), "Next round" and a ▴ button. Tapping anywhere on the bar except its buttons expands the card again. This works on every screen size, and every reveal starts expanded.
    - Collapsing and expanding never move the globe. Flights always keep clear of the expanded card, whether it is open or not, so they land on the same view either way.
-   - **Sight info**: for a landmark or an event, an ⓘ button follows the name in the prompt card. Tapping it unfolds, inside the card, one sentence on what the sight is and why it matters, or on what happened and where, plus a link „Mehr auf Wikipedia ↗“ / "More on Wikipedia ↗". The link goes to the article in the UI language and opens in a new tab. Where German Wikipedia has no article, it links to the English one, labelled „Mehr auf Wikipedia (englisch) ↗“.
-     - Only in the reveal and only for landmarks and events: never during a turn, on the handover screen or on the end screen. Other categories have no ⓘ.
+   - **Sight info**: for a landmark, an event, and those landscapes and waters that have one, an ⓘ button follows the name in the prompt card. Tapping it unfolds, inside the card, one sentence on what the place is and why it matters, or on what happened and where, plus a link „Mehr auf Wikipedia ↗“ / "More on Wikipedia ↗". The link goes to the article in the UI language and opens in a new tab. Where German Wikipedia has no article, it links to the English one, labelled „Mehr auf Wikipedia (englisch) ↗“.
+     - Only in the reveal and only for places with an info: never during a turn, on the handover screen or on the end screen. Every landmark and event has one, landscapes and waters only some so far. Countries, cities and islands have no ⓘ.
      - Every reveal starts folded. Tapping ⓘ again or pressing Escape folds it. Tapping the globe doesn't.
      - The unfolded text lies over the globe and moves nothing: the globe, the result card and later flights ignore it. The prompt card keeps clear of the menu button beside it, and on wide screens the text wraps at about 40 characters.
 
@@ -112,15 +112,16 @@ Online, the host sets them in the lobby for the whole room (§1.1).
 | Countries | ~195: all except Canada, Russia and the United States | Natural Earth |
 | Cities | ~300 (capitals and major cities) | OSM administrative boundaries |
 | Islands | ~50 | Natural Earth |
-| Landscapes (deserts, mountain ranges, plains …) | ~50 | Natural Earth (geography regions) |
-| Waters (seas, lakes, rivers) | ~60 | Natural Earth |
-| Landmarks | ~150 | point + buffer |
+| Landscapes (deserts, mountain ranges, single mountains, plains …) | ~100 | Natural Earth (geography regions), OSM outline or point + buffer |
+| Waters (seas, bays, reefs, lakes, rivers) | ~70 | Natural Earth; Ha Long Bay: point + buffer |
+| Landmarks | ~120 | point + buffer |
 | Events | ~150 | point + buffer |
 
 - Provinces and states are **not** part of version 1.
 - Selection principle: a generally educated person should have heard of every place.
 - Left out because they are too easy to find and their outlines are very large: Canada, Russia, the United States and the Great Wall of China.
 - There are **no difficulty levels**.
+- **Landscape or landmark**: mountains, single rocks and natural areas (Mount Everest, Uluru, Salar de Uyuni) are landscapes. Buildings, ruins and single spots to visit are landmarks, natural ones included (waterfalls, cliffs, capes, geysers).
 - **Events** are historical events from all eras and continents; the target is the place where they happened.
   - Every event has a known spot, buffered like a landmark. A whole city is not a target. The one exception is the Varusschlacht: its site is disputed, so its area (50 km radius) covers the main candidates.
   - Events spread over a region, or lasting longer than about 5 years, are left out.
@@ -140,7 +141,7 @@ Online, the host sets them in the lobby for the whole room (§1.1).
 
 - **Cities**: OSM administrative boundary. Outliers with absurd extent (e.g. Chongqing) are excluded.
 - **Coasts**: places from OSM boundaries follow the coast drawn on the globe. They are cut to the drawn land. Drawn land that OSM calls sea (the globe's coast is coarser than OSM's) goes to whatever is nearer within 5 km: the place, or other land in OSM's coastline data (a neighbouring town, unincorporated land). Land that OSM gives to someone else never joins a place, and a place always keeps its own OSM area, islands included.
-- **Points and lines** (landmarks, rivers): get a **buffer zone** whose size is set per place in the dataset.
+- **Points and lines** (landmarks, mountains, rivers): get a **buffer zone** whose size is set per place in the dataset.
 - **Fuzzy places** (Sahara, Alps, Mediterranean …): the Natural Earth outline counts as the truth. It is shown during the reveal.
 - **Disputed territories**: Natural Earth's de facto view.
 - **Overseas territories** with their own status (e.g. Greenland for Denmark) don't count toward the mother country.
@@ -166,11 +167,11 @@ Online, the host sets them in the lobby for the whole room (§1.1).
   - optional name suffix
   - category
   - events only: the year, or the first and last year
-  - landmarks and events only: a summary in every language (one factual sentence of at most 25 words on what the sight is and why it matters, or what happened and where; a place renamed since is given by today's name with the old one in brackets) and the Wikipedia article title per language (German may be missing, English is required)
+  - landmarks and events, and some landscapes and waters: a summary in every language (one factual sentence of at most 25 words on what the place is and why it matters, or what happened and where; a place renamed since is given by today's name with the old one in brackets) and the Wikipedia article title per language (German may be missing, English is required)
   - geometry (simplified, buffer already applied)
 - The curated list stores per place the source reference (Natural Earth feature, OSM relation, coordinate), the optional buffer size and excluded parts; the build script applies them.
 - A **build script** fetches the geometries from Natural Earth and OSM and generates the dataset.
-- A separate check script (`npm run check:wiki`, not part of the build) confirms that every landmark's and event's Wikipedia articles exist and are neither redirects nor disambiguation pages.
+- A separate check script (`npm run check:wiki`, not part of the build) confirms that all Wikipedia articles of the place infos exist and are neither redirects nor disambiguation pages.
 - The initial list is proposed by Claude and maintained manually afterwards.
 - Every place must be **visible on the globe**: the globe is drawn from the same Natural Earth 1:10m data and simplification as the places. A place on land must touch drawn land (events in the open sea, such as wrecks, are marked as such); a sea or strait must be one coherent shape, not slivers. Entries whose source data fails this are **left out**, not patched by hand.
 

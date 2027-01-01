@@ -1,4 +1,5 @@
 import type { BBox, Entry } from '../types.ts'
+import { at } from './point.ts'
 
 /** Waters: Natural Earth marine polygons, lakes and river centerlines, by their NE `name`. */
 const sea = (id: string, name: string, ...names: string[]): Entry => ({
@@ -111,4 +112,18 @@ export const waters: Entry[] = [
   river('mekong', 'Mekong', ['Mekong', 'Lancang'], [93, 8, 110, 34]),
   river('yellow-river', 'Gelber Fluss', ['Huang'], [94, 32, 120, 42]),
   river('panama-canal', 'Panamakanal', ['Panama Canal'], [-80.5, 8.5, -79, 9.6]),
+  // Reefs and bays
+  {
+    id: 'great-barrier-reef',
+    name: 'Great Barrier Reef',
+    source: { kind: 'marine', names: ['Great Barrier Reef'] },
+    info: {
+      summary: 'Größtes Korallenriffsystem der Erde vor der Küste von Queensland, über 2300 Kilometer lang und vom Weltall aus sichtbar.',
+      wiki: 'Great Barrier Reef',
+    },
+  },
+  at('ha-long-bay', 'Halong-Bucht', [107.08, 20.91], {
+    summary: 'Bucht in Nordvietnam mit fast 2000 Kalksteininseln, die steil aus dem smaragdgrünen Wasser ragen.',
+    wiki: 'Halong-Bucht',
+  }, 15),
 ]

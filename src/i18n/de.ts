@@ -94,7 +94,7 @@ export const de = {
     collapseSymbol: '▾',
     expand: 'Ergebnisse anzeigen',
     expandSymbol: '▴',
-    /** The ⓘ after a landmark's or event's name in the header: unfolds what it is. */
+    /** The ⓘ after a place's name in the header: unfolds what it is. */
     about: 'Was ist das?',
     aboutSymbol: 'i',
     /** The link below the summary; `lang` is the language of the article. */

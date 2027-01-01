@@ -19,7 +19,7 @@ const lists: Record<Category, Entry[]> = {
   event: events,
 }
 
-/** A landmark's or event's info in both languages; German Wikipedia only where it has an article. */
+/** A place's info in both languages; German Wikipedia only where it has an article. */
 function placeInfo(id: string, de: InfoEntry): PlaceSource['info'] {
   const en = englishInfo[id]
   return {
@@ -30,7 +30,7 @@ function placeInfo(id: string, de: InfoEntry): PlaceSource['info'] {
 
 /**
  * The curated place list (spec §4). Edit the per-category files and the English names and
- * landmark and event info in `en.ts`, then `npm run build:places`. Missing English text is left empty,
+ * place infos in `en.ts`, then `npm run build:places`. Missing English text is left empty,
  * which the validation reports.
  */
 export const placeSources: PlaceSource[] = Object.entries(lists).flatMap(([category, entries]) =>
