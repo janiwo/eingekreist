@@ -37,22 +37,28 @@ All of the following must pass before the PR is opened:
 
 ```sh
 npm test          # Vitest unit tests
-npm run e2e       # Playwright, desktop + mobile
+npm run e2e       # Playwright: the browser tests the branch's changes need
 npm run lint
 npm run build
 ```
 
+- **`npm run e2e` picks the tests itself**, from the files changed since `origin/main` (rules in `scripts/e2eScope.ts`): none for docs and scripts, one whole game for new places, the matching files for a feature, everything for shared code. Run it once, as the last step before the PR, and again only if app code changed after it. Don't run `npm run e2e -- --all` on top.
+- While working, run just the file you are changing: `npm run e2e -- e2e/online.e2e.ts --project=desktop`. Don't run heavy work beside it: the globe renders in software, and load makes tests time out.
+- **Keep the suite small.** An e2e test is for what only a browser shows: the globe, touch, focus, layout, reloads, two devices. Rules, data and texts belong in unit tests. Extend an existing flow before adding a test. Tests run on desktop only; tag `@mobile` where touch or the narrow layout matters. A new source file that isn't shared gets a rule in `scripts/e2eScope.ts`.
+- `npm run e2e` runs one suite at a time per machine (`scripts/e2e.ts`); a second run, also from another checkout, waits. Playwright retries a failed test once: a test that passes on retry is reported as flaky, which is load, not a bug. Only a test that fails twice needs fixing.
+
 - **Look at the result.** Run `npm run screenshot` (start screen; `-- --game / name` for the game screen, `-- --handover / name` for the handover screen, plus `lng,lat,zoom` for a camera view) and inspect the PNGs in `screenshots/`, for both desktop and mobile. After geometry changes, also check polar and antimeridian views.
-- The issue's "Done when" list is met. New logic gets unit tests. New user flows get at least one e2e test.
+- The issue's "Done when" list is met. New logic gets unit tests. New user flows are covered by an e2e test, new or extended.
 - No console errors in the browser (the e2e helper `openGlobe` checks this).
 
 ## Conventions
 
 - **Geometry**: GeoJSON `[lng, lat]` throughout. Distances in km on the sphere. Hit test lives in `src/geo/hitTest.ts`.
 - **MapLibre**: import from `src/map/maplibre.ts`, never from `maplibre-gl` directly, because of the worker setup. In dev, the map is exposed as `window.__eingekreist.map` for tests.
+- **Online rooms**: the rules live in `src/online/room.ts` as a pure state machine with unit tests; the Durable Object (`worker/room.ts`) only feeds it messages and the clock, stores the state and sends each member `roomView()`. Never put a secret (tokens, other players' circles before the reveal) into a view. Messages from devices are untrusted: parse them with `parseClientMessage`.
 - **Generated data**: don't edit it by hand. Change the script that generates it and re-run that.
   - `src/data/basemap/`: `npm run fetch:basemap`
-  - place data: its build script (see M2)
+  - place data (`src/data/places.json`): `npm run build:places`
   - app icons in `public/` (favicon, apple-touch-icon, manifest icons): `npm run build:icons`
   - share image `public/og-image.jpg` (link previews): `npm run build:og`. Re-run it after changing the tagline, the icon or the map style.
 - **External data sources**: Natural Earth (public domain) and OpenStreetMap (ODbL, attribution required in the UI). Respect the usage policies (rate limits, generic User-Agent without personal data).

@@ -47,39 +47,39 @@ export async function naturalEarth(layer: NeLayer): Promise<FeatureCollection> {
   return JSON.parse(text) as FeatureCollection
 }
 
-const osmFile = (id: number) => `${CACHE_DIR}/osm/R${id}.geojson`
+const osmFile = (ref: string) => `${CACHE_DIR}/osm/${ref}.geojson`
 
-/** OSM relation boundaries by ID. Missing ones are fetched from Nominatim in batches. */
-export async function osmBoundaries(ids: number[]): Promise<Map<number, Polygon | MultiPolygon>> {
+/** OSM areas by reference (`R<id>` for a relation, `W<id>` for a closed way). Missing ones are fetched from Nominatim in batches. */
+export async function osmBoundaries(refs: string[]): Promise<Map<string, Polygon | MultiPolygon>> {
   mkdirSync(`${CACHE_DIR}/osm`, { recursive: true })
-  const missing = ids.filter((id) => !existsSync(osmFile(id)))
+  const missing = refs.filter((ref) => !existsSync(osmFile(ref)))
   for (let i = 0; i < missing.length; i += NOMINATIM_BATCH) {
     if (i > 0) await sleep(1100)
     const batch = missing.slice(i, i + NOMINATIM_BATCH)
     const params = new URLSearchParams({
-      osm_ids: batch.map((id) => `R${id}`).join(','),
+      osm_ids: batch.join(','),
       format: 'geojson',
       polygon_geojson: '1',
       // Server-side simplification (degrees); far below our own tolerance, but saves bandwidth.
       polygon_threshold: '0.0005',
     })
-    console.log(`↓ Nominatim: ${batch.length} relations`)
+    console.log(`↓ Nominatim: ${batch.length} areas`)
     const fc = JSON.parse(await download(`${NOMINATIM}?${params}`)) as FeatureCollection
     for (const f of fc.features) {
-      const id = Number(f.properties?.osm_id)
-      writeFileSync(osmFile(id), JSON.stringify(f))
+      const type = f.properties?.osm_type === 'way' ? 'W' : 'R'
+      writeFileSync(osmFile(`${type}${f.properties?.osm_id}`), JSON.stringify(f))
     }
-    for (const id of batch) {
-      if (!existsSync(osmFile(id))) throw new Error(`OSM relation ${id} not returned by Nominatim`)
+    for (const ref of batch) {
+      if (!existsSync(osmFile(ref))) throw new Error(`OSM ${ref} not returned by Nominatim`)
     }
   }
-  const out = new Map<number, Polygon | MultiPolygon>()
-  for (const id of ids) {
-    const f = JSON.parse(readFileSync(osmFile(id), 'utf8')) as Feature<Geometry>
+  const out = new Map<string, Polygon | MultiPolygon>()
+  for (const ref of refs) {
+    const f = JSON.parse(readFileSync(osmFile(ref), 'utf8')) as Feature<Geometry>
     if (f.geometry.type !== 'Polygon' && f.geometry.type !== 'MultiPolygon') {
-      throw new Error(`OSM relation ${id}: expected an area, got ${f.geometry.type}`)
+      throw new Error(`OSM ${ref}: expected an area, got ${f.geometry.type}`)
     }
-    out.set(id, f.geometry)
+    out.set(ref, f.geometry)
   }
   return out
 }

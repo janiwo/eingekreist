@@ -27,6 +27,8 @@ export const PLAYER_COLORS = [
   '#212121',
 ] as const
 
+export const isPlayerColor = (color: string): boolean => (PLAYER_COLORS as readonly string[]).includes(color)
+
 export const MIN_TARGET_SCORE = 1
 export const MAX_TARGET_SCORE = 99
 
@@ -157,14 +159,18 @@ export function createSetup(): SetupState {
   return { phase: 'setup', players, settings: { ...DEFAULT_SETTINGS } }
 }
 
+/** The first player color nobody in `players` has yet (the first color once all are taken). */
+export function firstFreeColor(players: readonly Pick<Player, 'color'>[]): string {
+  const taken = new Set(players.map((p) => p.color))
+  return PLAYER_COLORS.find((c) => !taken.has(c)) ?? PLAYER_COLORS[0]
+}
+
 /** Adds an unnamed player with the lowest free ID `p<n>` and the first free color. */
 function withNewPlayer(players: PlayerDraft[]): PlayerDraft[] {
   const ids = new Set(players.map((p) => p.id))
   let n = 1
   while (ids.has(`p${n}`)) n++
-  const taken = new Set(players.map((p) => p.color))
-  const color = PLAYER_COLORS.find((c) => !taken.has(c)) ?? PLAYER_COLORS[0]
-  return [...players, { id: `p${n}`, name: '', color }]
+  return [...players, { id: `p${n}`, name: '', color: firstFreeColor(players) }]
 }
 
 /**
@@ -189,6 +195,24 @@ export function setupProblems(setup: SetupState, defaultName: DefaultName): Setu
 
 const clamp = (v: number, lo: number, hi: number) => Math.min(hi, Math.max(lo, v))
 
+/** `settings` with `changes` applied, kept within their limits. */
+export function withSettings(settings: Settings, changes: Partial<Omit<Settings, 'categories'>>): Settings {
+  const s = { ...settings, ...changes }
+  s.targetScore = clamp(Math.round(s.targetScore) || MIN_TARGET_SCORE, MIN_TARGET_SCORE, MAX_TARGET_SCORE)
+  if (s.turnSeconds !== null && !(s.turnSeconds > 0)) s.turnSeconds = DEFAULT_SETTINGS.turnSeconds
+  return s
+}
+
+/** `settings` with `category` switched on or off; the last active category stays on. */
+export function withCategoryToggled(settings: Settings, category: Category): Settings {
+  const active = settings.categories
+  const on = active.includes(category)
+  if (on && active.length === 1) return settings // at least one stays active
+  // Kept in canonical order.
+  const categories = CATEGORIES.filter((c) => (c === category ? !on : active.includes(c)))
+  return { ...settings, categories }
+}
+
 function reduceSetup(state: SetupState, action: GameAction, defaultName: DefaultName): GameState {
   switch (action.type) {
     case 'addPlayer':
@@ -207,7 +231,7 @@ function reduceSetup(state: SetupState, action: GameAction, defaultName: Default
 
     case 'setPlayerColor': {
       const me = state.players.find((p) => p.id === action.id)
-      if (!me || !(PLAYER_COLORS as readonly string[]).includes(action.color)) return state
+      if (!me || !isPlayerColor(action.color)) return state
       // Colors stay unique: whoever had the color gets the old one.
       return {
         ...state,
@@ -221,20 +245,12 @@ function reduceSetup(state: SetupState, action: GameAction, defaultName: Default
       }
     }
 
-    case 'updateSettings': {
-      const s = { ...state.settings, ...action.settings }
-      s.targetScore = clamp(Math.round(s.targetScore) || MIN_TARGET_SCORE, MIN_TARGET_SCORE, MAX_TARGET_SCORE)
-      if (s.turnSeconds !== null && !(s.turnSeconds > 0)) s.turnSeconds = DEFAULT_SETTINGS.turnSeconds
-      return { ...state, settings: s }
-    }
+    case 'updateSettings':
+      return { ...state, settings: withSettings(state.settings, action.settings) }
 
     case 'toggleCategory': {
-      const active = state.settings.categories
-      const on = active.includes(action.category)
-      if (on && active.length === 1) return state // at least one stays active
-      // Kept in canonical order.
-      const categories = CATEGORIES.filter((c) => (c === action.category ? !on : active.includes(c)))
-      return { ...state, settings: { ...state.settings, categories } }
+      const settings = withCategoryToggled(state.settings, action.category)
+      return settings === state.settings ? state : { ...state, settings }
     }
 
     case 'start': {
@@ -270,7 +286,7 @@ export function playerOnTurn(state: PlayingState): Player | null {
  * Who plays the next round. In sudden death only the players tied on top go on; everyone
  * behind them is out for good, since they don't play and so can't catch up.
  */
-function nextPlayerIds({ players, settings }: PlayingState): string[] {
+export function nextPlayerIds({ players, settings }: Pick<PlayingState, 'players' | 'settings'>): string[] {
   const contenders = isSuddenDeath(players, settings.targetScore) ? leaders(players) : players
   return contenders.map((p) => p.id)
 }
@@ -283,9 +299,17 @@ export function turnDeadline(state: PlayingState): number | null {
 }
 
 /** A circle that can be stored: finite coordinates on the globe, radius clamped and rounded like the editor's. */
-function validCircle({ center: [lng, lat], radiusKm }: Circle): Circle | null {
+export function validCircle({ center: [lng, lat], radiusKm }: Circle): Circle | null {
   if (![lng, lat, radiusKm].every(Number.isFinite) || Math.abs(lat) > 90) return null
   return { center: [lng, lat], radiusKm: roundRadiusKm(radiusKm) }
+}
+
+/** Who touched the place and who gets the point: the smallest hitting circle(s), nobody without a hit. */
+export function scoreTurns(turns: readonly Turn[], geometry: Polygon | MultiPolygon): Pick<RoundResult, 'hitIds' | 'winnerIds'> {
+  const hits = turns.flatMap(({ playerId, circle }) =>
+    circle && circleHits(circle, geometry) ? [{ playerId, radiusKm: circle.radiusKm }] : [],
+  )
+  return { hitIds: hits.map((h) => h.playerId), winnerIds: roundWinners(hits) }
 }
 
 function endTurn(state: PlayingState, player: Player, outcome: TurnOutcome, circle: Circle | null): PlayingState {
@@ -303,10 +327,7 @@ function reduceRoundOver(state: PlayingState, action: GameAction): GameState {
   switch (action.type) {
     case 'reveal': {
       if (round.result) return state
-      const hits = round.turns.flatMap(({ playerId, circle }) =>
-        circle && circleHits(circle, action.geometry) ? [{ playerId, radiusKm: circle.radiusKm }] : [],
-      )
-      const winnerIds = roundWinners(hits)
+      const { hitIds, winnerIds } = scoreTurns(round.turns, action.geometry)
       const players = state.players.map((p) => (winnerIds.includes(p.id) ? { ...p, score: p.score + 1 } : p))
       const gameOver =
         gameWinner(players, state.settings.targetScore) !== null ||
@@ -315,7 +336,7 @@ function reduceRoundOver(state: PlayingState, action: GameAction): GameState {
       return {
         ...state,
         players,
-        round: { ...round, result: { hitIds: hits.map((h) => h.playerId), winnerIds, gameOver } },
+        round: { ...round, result: { hitIds, winnerIds, gameOver } },
       }
     }
 

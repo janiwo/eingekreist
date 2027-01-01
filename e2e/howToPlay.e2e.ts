@@ -1,5 +1,5 @@
 import { expect, test, type Page } from '@playwright/test'
-import { openGlobe, setUpGame, startTurn } from './helpers'
+import { openGlobe } from './helpers'
 
 const helpButton = (page: Page) => page.getByRole('button', { name: 'So wird gespielt' })
 const dialog = (page: Page) => page.getByRole('dialog', { name: 'So wird gespielt' })
@@ -27,17 +27,3 @@ test('opens the instructions from the start screen', async ({ page }) => {
   expectNoErrors()
 })
 
-test('opens the instructions from the handover, but not during a turn', async ({ page }) => {
-  const { expectNoErrors } = await openGlobe(page)
-  await setUpGame(page, ['Anna', 'Ben'], { targetScore: 3 })
-
-  await expect(page.getByTestId('handover')).toBeVisible()
-  await helpButton(page).click()
-  await expect(dialog(page)).toContainText('Ihr spielt reihum auf einem Gerät.')
-  await dialog(page).getByRole('button', { name: 'Schließen' }).click()
-  await expect(dialog(page)).toBeHidden()
-
-  await startTurn(page, 'Anna')
-  await expect(helpButton(page)).toHaveCount(0)
-  expectNoErrors()
-})

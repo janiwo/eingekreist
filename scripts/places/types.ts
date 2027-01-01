@@ -1,4 +1,4 @@
-import type { Category, LngLat, PlaceInfo } from '../../src/game/types.ts'
+import type { Category, EventYears, LngLat, PlaceInfo } from '../../src/game/types.ts'
 import type { Localized } from '../../src/i18n/locale.ts'
 
 export type { LngLat }
@@ -25,8 +25,8 @@ export type Source =
   | { kind: 'land'; at: LngLat[] }
   /** All land and minor-island polygons lying completely inside the box. */
   | { kind: 'landIn'; bbox: BBox }
-  /** OpenStreetMap administrative boundaries, by relation ID. */
-  | { kind: 'osm'; relations: number[] }
+  /** OpenStreetMap areas (mostly administrative boundaries), by relation ID; closed ways by way ID. */
+  | { kind: 'osm'; relations: number[]; ways?: number[] }
   /**
    * The line ways of an OpenStreetMap relation (e.g. the Great Wall's collection), buffered by
    * `bufferKm`. Ways whose first vertex lies in one of the `drop` boxes are left out.
@@ -44,13 +44,17 @@ export interface PlaceSource {
   qualifier?: Localized
   category: Category
   source: Source
+  /** Events only: when it happened. */
+  years?: EventYears
+  /** Events only: the spot lies in the open sea (a wreck), so it needn't touch drawn land. */
+  atSea?: boolean
   /** Polygon parts lying completely inside one of these boxes are dropped. */
   exclude?: BBox[]
-  /** Landmarks only: summary and Wikipedia article in every UI language. */
+  /** Landscapes, waters, landmarks and events: summary and Wikipedia article in every UI language. */
   info?: PlaceInfo
 }
 
-/** A landmark's German summary and article; `wiki: null` where German Wikipedia has no article. */
+/** A place's German summary and article; `wiki: null` where German Wikipedia has no article. */
 export interface InfoEntry {
   summary: string
   wiki: string | null

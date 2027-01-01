@@ -1,4 +1,4 @@
-import { MAX_PLAYERS, MAX_RADIUS_KM, MIN_PLAYERS, MIN_RADIUS_KM } from '../game/types'
+import { MAX_PLAYERS, MAX_RADIUS_KM, MIN_PLAYERS, MIN_RADIUS_KM, type EventYears } from '../game/types'
 import type { Strings } from './de'
 
 const kmFormat = new Intl.NumberFormat('en', { maximumFractionDigits: 1 })
@@ -6,6 +6,13 @@ const listFormat = new Intl.ListFormat('en', { type: 'conjunction' })
 const ordinals = new Intl.PluralRules('en', { type: 'ordinal' })
 const ORDINAL_SUFFIX: Record<Intl.LDMLPluralRule, string> = { one: 'st', two: 'nd', few: 'rd', other: 'th', zero: 'th', many: 'th' }
 const points = (n: number) => `${n} ${n === 1 ? 'point' : 'points'}`
+/** "1968", "1941–1944", "44 BC", "AD 9" (a bare 9 wouldn't read as a year). */
+const formatYears = ({ from, to }: EventYears): string => {
+  const year = (y: number) => (y < 0 ? `${-y} BC` : y < 100 ? `AD ${y}` : `${y}`)
+  if (to === undefined) return year(from)
+  if (from < 0 && to < 0) return `${-from}–${year(to)}`
+  return `${year(from)}–${year(to)}`
+}
 const formatKm = (km: number) => `${kmFormat.format(km)} km`
 // Shared by the turn buttons and the instructions that name them.
 const submit = 'Submit'
@@ -43,8 +50,8 @@ export const en: Strings = {
   game: {
     round: (n: number) => `Round ${n}`,
     targetScore: (n: number) => `Goal: ${points(n)}`,
+    menu: 'Menu',
     newGame: 'New game',
-    newGameSymbol: '↺',
     confirmNewGame: 'This ends the current game.',
     confirm: 'Start new game',
     cancel: 'Keep playing',
@@ -104,6 +111,68 @@ export const en: Strings = {
     playAgainHint: 'Same players, same settings',
     newGame: 'New game',
   },
+  online: {
+    mode: 'Game mode',
+    modeLocal: 'One device',
+    modeOnline: 'Online',
+    intro: 'Everyone plays on their own device, and everyone draws at the same time.',
+    yourName: 'Your name',
+    chooseColor: 'Change your color',
+    create: 'Create room',
+    createFailed: "The room couldn't be created. Please try again.",
+    or: 'or',
+    joinTitle: 'Join a room',
+    code: 'Room code',
+    codePlaceholder: 'CODE',
+    join: 'Join',
+    next: 'Next',
+    joinHint: 'The host gives you the code. A shared link or QR code takes you straight into the room.',
+    invalidCode: (length: number) => `A room code has ${length} characters.`,
+    errors: {
+      notFound: "This room doesn't exist (any more).",
+      started: 'A game is already running in this room. You can only join before it starts.',
+      full: `The room is full (${MAX_PLAYERS} players).`,
+      nameTaken: 'Someone in the room already has this name. Choose another one.',
+      removed: 'You were offline for too long and are no longer in the room.',
+      replaced: 'You joined the room in another tab.',
+    },
+    connecting: 'Connecting to the room …',
+    reconnecting: 'Connection lost – reconnecting …',
+    backToStart: 'Back to the start',
+    roomCode: 'Room code',
+    share: 'Share link',
+    copied: 'Link copied',
+    shareText: (code: string) => `Play Eingekreist with me! Room code: ${code}`,
+    qr: 'QR code',
+    qrLabel: (code: string) => `QR code to join room ${code}`,
+    qrHint: 'Scan it with the camera, or enter the code under "Join a room".',
+    close: 'Close',
+    players: (n: number) => `Players (${n}/${MAX_PLAYERS})`,
+    host: 'Host',
+    you: 'You',
+    offline: 'Connection lost …',
+    hostOnly: 'Only the host can change the settings.',
+    on: 'On',
+    off: 'Off',
+    needMore: 'Waiting for at least one more person.',
+    waitingForHost: (name: string) => `Waiting for ${name} to start the game …`,
+    leave: 'Leave room',
+    confirmLeave: "You're leaving the room. You can't rejoin a game that is running.",
+    confirmLeaveButton: 'Leave',
+    stay: 'Stay',
+    waitingFor: (names: string[]) => `Waiting for ${listFormat.format(names)} …`,
+    submitted: 'Your circle is in.',
+    out: "You're out and watching.",
+    hasSubmitted: 'submitted',
+    drawing: 'still drawing',
+    ready: 'Ready',
+    isReady: 'ready',
+    waitingForOthers: 'Waiting for the others …',
+    watching: "You're watching",
+    backToLobby: 'New game',
+    backToLobbyHint: 'Back to the lobby to change the settings',
+    hostDecides: (name: string) => `${name} decides what's next.`,
+  },
   circle: {
     placeHint: 'Tap the globe to place your circle',
     radius: 'Radius',
@@ -118,7 +187,6 @@ export const en: Strings = {
   },
   howToPlay: {
     title: 'How to play',
-    openSymbol: '?',
     close: 'Close',
     closeSymbol: '✕',
     done: 'Got it',
@@ -144,6 +212,12 @@ export const en: Strings = {
       ],
     },
     tip: `Tip: Circles are between ${formatKm(MIN_RADIUS_KM)} and ${formatKm(MAX_RADIUS_KM)}. If you are sure, the target button shrinks your circle to the smallest size.`,
+    online: {
+      title: 'Online',
+      text: [
+        'Online, everyone plays on their own device. Whoever creates the room is the host: they choose the settings and start the game. Everyone draws at the same time. After the reveal, the next round starts once everyone has tapped "Ready".',
+      ],
+    },
     end: {
       title: 'End of the game',
       text: [
@@ -159,6 +233,7 @@ export const en: Strings = {
     },
   },
   formatKm,
+  formatYears,
   credits: {
     label: 'Map data:',
     naturalEarth: 'Natural Earth',
@@ -194,5 +269,6 @@ export const en: Strings = {
     landscape: { label: 'Landscape', plural: 'Landscapes' },
     water: { label: 'Water', plural: 'Waters' },
     landmark: { label: 'Landmark', plural: 'Landmarks' },
+    event: { label: 'Event', plural: 'Events' },
   },
 }

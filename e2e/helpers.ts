@@ -1,9 +1,11 @@
 import { expect, type Page } from '@playwright/test'
 import { readFileSync } from 'node:fs'
 import { decodePlaces, type PlaceFile } from '../src/data/placeCodec'
+import { drawPlace, poolOf } from '../src/game/draw'
 import { STORAGE_KEY } from '../src/game/persistence'
-import type { Circle } from '../src/game/types'
+import { CATEGORIES, type Category, type Circle } from '../src/game/types'
 import { polygonsOf } from '../src/geo/polygons'
+import { de } from '../src/i18n/de'
 
 export const nameInput = (page: Page, n: number) => page.getByLabel(`Name von Spieler ${n}`)
 /** The radius readout. */
@@ -58,6 +60,19 @@ export async function startTurn(page: Page, playerName?: string) {
 
 export const places = decodePlaces(JSON.parse(readFileSync('src/data/places.json', 'utf8')) as PlaceFile)
 
+/**
+ * Starts a game without a timer whose first place is `placeId`: with only its category active and a
+ * seed that draws it, whatever else is in the dataset.
+ */
+export async function startGameAt(page: Page, placeId: string) {
+  const { category } = places.find((p) => p.id === placeId)!
+  const pool = poolOf(places)
+  let seed = 1
+  while (drawPlace(pool, [category], [], seed)?.placeId !== placeId) seed++
+  await keepCategories(page, category)
+  await page.evaluate((s) => window.__eingekreist!.startGame!(s, { turnSeconds: null }), seed)
+}
+
 /** Stands for a circle that hits the current round's place (see `hitCircle`). */
 export const HIT = 'hit'
 
@@ -66,7 +81,11 @@ export const HIT = 'hit'
  * (a unit test in hitTest.test.ts checks this for every place).
  */
 export async function hitCircle(page: Page): Promise<Circle> {
-  const { placeId } = (await stored(page)).round
+  return hitCircleFor((await stored(page)).round.placeId)
+}
+
+/** A 100 km circle on the first point of the place's outline: it hits the place. */
+export function hitCircleFor(placeId: string): Circle {
   const place = places.find((p) => p.id === placeId)
   if (!place) throw new Error(`unknown place ${placeId}`)
   const [[[[lng, lat]]]] = polygonsOf(place.geometry)
@@ -99,4 +118,17 @@ export async function playTurn(page: Page, name: string, circle: Circle | typeof
   const c = circle === HIT ? await hitCircle(page) : circle
   await page.evaluate((c) => window.__eingekreist!.setCircle!(c), c)
   await page.getByRole('button', { name: 'Abgeben' }).click()
+}
+
+/** Opens the game bar's menu (how to play, language, new game or leave room). */
+export async function openMenu(page: Page) {
+  await page.getByRole('button', { name: 'Menü' }).click()
+  await expect(page.getByRole('dialog', { name: 'Menü' })).toBeVisible()
+}
+
+/** Switches every other category off on the start screen (German UI). */
+export async function keepCategories(page: Page, ...keep: Category[]) {
+  for (const c of CATEGORIES.filter((c) => !keep.includes(c))) {
+    await page.getByRole('button', { name: de.categories[c].plural }).click()
+  }
 }

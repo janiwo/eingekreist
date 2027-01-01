@@ -20,7 +20,8 @@ describe('place file', () => {
     {
       id: 'square',
       name: { de: 'Quadrat', en: 'Square' },
-      category: 'landscape',
+      category: 'event',
+      years: { from: 1941, to: 1944 },
       geometry: { type: 'Polygon', coordinates: [[[0, 0], [1, 0], [1, 1], [0, 0]]] },
     },
     {

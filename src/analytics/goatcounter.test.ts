@@ -1,6 +1,7 @@
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { createGameReducer, createSetup, type GameState } from '../game/state'
 import { gameEvent, initAnalytics, trackEvent } from './goatcounter'
+import { SITE_URL } from '../meta/site'
 
 const gameReducer = createGameReducer((n) => `Spieler ${n}`)
 const setup = createSetup()
@@ -61,7 +62,7 @@ describe('initAnalytics', () => {
 
   it('loads the script on the live site', () => {
     const append = fakeDocument()
-    initAnalytics(true, 'janiwo.github.io')
+    initAnalytics(true, new URL(SITE_URL).hostname)
     expect(append).toHaveBeenCalledWith({
       async: true,
       src: 'https://gc.zgo.at/count.js',
@@ -71,7 +72,7 @@ describe('initAnalytics', () => {
 
   it('loads nothing in dev or on other hosts', () => {
     const append = fakeDocument()
-    initAnalytics(false, 'janiwo.github.io')
+    initAnalytics(false, new URL(SITE_URL).hostname)
     initAnalytics(true, 'localhost')
     expect(append).not.toHaveBeenCalled()
   })

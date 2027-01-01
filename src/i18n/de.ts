@@ -1,9 +1,16 @@
-import { MAX_PLAYERS, MAX_RADIUS_KM, MIN_PLAYERS, MIN_RADIUS_KM, type Category } from '../game/types'
+import { MAX_PLAYERS, MAX_RADIUS_KM, MIN_PLAYERS, MIN_RADIUS_KM, type Category, type EventYears } from '../game/types'
 import type { Locale } from './locale'
 
 const kmFormat = new Intl.NumberFormat('de-DE', { maximumFractionDigits: 1 })
 const listFormat = new Intl.ListFormat('de', { type: 'conjunction' })
 const points = (n: number) => `${n} ${n === 1 ? 'Punkt' : 'Punkte'}`
+/** „1968“, „1941–1944“, „44 v. Chr.“, „9 n. Chr.“ (a bare 9 wouldn't read as a year). */
+const formatYears = ({ from, to }: EventYears): string => {
+  const year = (y: number) => (y < 0 ? `${-y} v. Chr.` : y < 100 ? `${y} n. Chr.` : `${y}`)
+  if (to === undefined) return year(from)
+  if (from < 0 && to < 0) return `${-from}–${year(to)}`
+  return `${year(from)}–${year(to)}`
+}
 const formatKm = (km: number) => `${kmFormat.format(km)} km`
 // Shared by the turn buttons and the instructions that name them.
 const submit = 'Abgeben'
@@ -43,9 +50,9 @@ export const de = {
   game: {
     round: (n: number) => `Runde ${n}`,
     targetScore: (n: number) => `Ziel: ${points(n)}`,
+    /** The game bar's menu: how to play, language and the way out. */
+    menu: 'Menü',
     newGame: 'Neues Spiel',
-    /** In place of the label on narrow screens. */
-    newGameSymbol: '↺',
     confirmNewGame: 'Das laufende Spiel wird beendet.',
     confirm: 'Neues Spiel starten',
     cancel: 'Weiterspielen',
@@ -87,10 +94,10 @@ export const de = {
     collapseSymbol: '▾',
     expand: 'Ergebnisse anzeigen',
     expandSymbol: '▴',
-    /** The ⓘ after a landmark's name in the header: unfolds what the sight is. */
+    /** The ⓘ after a place's name in the header: unfolds what it is. */
     about: 'Was ist das?',
     aboutSymbol: 'i',
-    /** The link below a landmark's summary; `lang` is the language of the article. */
+    /** The link below the summary; `lang` is the language of the article. */
     wikipedia: (lang: Locale): string => (lang === 'de' ? 'Mehr auf Wikipedia' : 'Mehr auf Wikipedia (englisch)'),
     externalSymbol: '↗',
     newTab: '(öffnet in neuem Tab)',
@@ -113,6 +120,74 @@ export const de = {
     playAgainHint: 'Gleiche Spieler, gleiche Einstellungen',
     newGame: 'Neues Spiel',
   },
+  online: {
+    /** The switch between the two modes on the start screen. */
+    mode: 'Spielmodus',
+    modeLocal: 'Ein Gerät',
+    modeOnline: 'Online',
+    intro: 'Jede Person spielt auf ihrem eigenen Gerät. Alle zeichnen gleichzeitig.',
+    yourName: 'Dein Name',
+    chooseColor: 'Deine Farbe ändern',
+    create: 'Raum erstellen',
+    createFailed: 'Der Raum konnte nicht erstellt werden. Bitte versuche es noch einmal.',
+    or: 'oder',
+    joinTitle: 'Raum beitreten',
+    code: 'Raumcode',
+    codePlaceholder: 'CODE',
+    join: 'Beitreten',
+    /** The name step before the room: on to creating or joining it. */
+    next: 'Weiter',
+    joinHint: 'Den Code bekommst du vom Host. Über einen geteilten Link oder QR-Code kommst du direkt in den Raum.',
+    invalidCode: (length: number) => `Ein Raumcode hat ${length} Zeichen.`,
+    /** Why this device isn't (or is no longer) in the room. */
+    errors: {
+      notFound: 'Diesen Raum gibt es nicht (mehr).',
+      started: 'In diesem Raum läuft schon ein Spiel. Beitreten geht nur vor dem Start.',
+      full: `Der Raum ist voll (${MAX_PLAYERS} Spieler).`,
+      nameTaken: 'Diesen Namen gibt es im Raum schon. Wähle einen anderen.',
+      removed: 'Du warst zu lange offline und bist nicht mehr im Raum.',
+      replaced: 'Du bist dem Raum in einem anderen Tab beigetreten.',
+    },
+    connecting: 'Verbinde mit dem Raum …',
+    reconnecting: 'Verbindung unterbrochen – verbinde neu …',
+    backToStart: 'Zurück zum Start',
+    // Lobby
+    roomCode: 'Raumcode',
+    share: 'Link teilen',
+    copied: 'Link kopiert',
+    shareText: (code: string) => `Spiel mit mir Eingekreist! Raumcode: ${code}`,
+    qr: 'QR-Code',
+    qrLabel: (code: string) => `QR-Code zum Beitreten in Raum ${code}`,
+    qrHint: 'Mit der Kamera scannen oder den Code unter „Raum beitreten“ eingeben.',
+    close: 'Schließen',
+    players: (n: number) => `Spieler (${n}/${MAX_PLAYERS})`,
+    host: 'Host',
+    you: 'Du',
+    offline: 'Verbindung weg …',
+    hostOnly: 'Nur der Host kann die Einstellungen ändern.',
+    on: 'An',
+    off: 'Aus',
+    needMore: 'Warte auf mindestens eine weitere Person.',
+    waitingForHost: (name: string) => `Warte, bis ${name} das Spiel startet …`,
+    leave: 'Raum verlassen',
+    confirmLeave: 'Du verlässt den Raum. Einem laufenden Spiel kannst du danach nicht wieder beitreten.',
+    confirmLeaveButton: 'Verlassen',
+    stay: 'Bleiben',
+    // Round
+    waitingFor: (names: string[]) => `Warte auf ${listFormat.format(names)} …`,
+    submitted: 'Dein Kreis ist abgegeben.',
+    out: 'Du bist ausgeschieden und schaust zu.',
+    hasSubmitted: 'abgegeben',
+    drawing: 'zeichnet noch',
+    // Reveal and end
+    ready: 'Bereit',
+    isReady: 'bereit',
+    waitingForOthers: 'Warte auf die anderen …',
+    watching: 'Du schaust zu',
+    backToLobby: 'Neues Spiel',
+    backToLobbyHint: 'Zurück in die Lobby, um die Einstellungen zu ändern',
+    hostDecides: (name: string) => `${name} entscheidet, wie es weitergeht.`,
+  },
   circle: {
     placeHint: 'Tippe auf den Globus, um deinen Kreis zu setzen',
     radius: 'Radius',
@@ -132,8 +207,6 @@ export const de = {
   },
   howToPlay: {
     title: 'So wird gespielt',
-    /** Label of the compact button in the game bar. */
-    openSymbol: '?',
     close: 'Schließen',
     closeSymbol: '✕',
     done: 'Verstanden',
@@ -159,6 +232,12 @@ export const de = {
       ],
     },
     tip: `Tipp: Kreise sind zwischen ${formatKm(MIN_RADIUS_KM)} und ${formatKm(MAX_RADIUS_KM)} groß. Bist du dir sicher, schrumpft das Zielscheiben-Symbol deinen Kreis auf die kleinste Größe.`,
+    online: {
+      title: 'Online',
+      text: [
+        'Online spielt jede Person auf ihrem eigenen Gerät. Wer den Raum erstellt, ist Host: legt die Einstellungen fest und startet das Spiel. Alle zeichnen gleichzeitig. Nach der Auflösung geht es weiter, sobald alle auf „Bereit“ getippt haben.',
+      ],
+    },
     end: {
       title: 'Spielende',
       text: [
@@ -175,6 +254,7 @@ export const de = {
     },
   },
   formatKm,
+  formatYears,
   /** Map data credits (src/map/dataSources.ts): on the map and, as the map's collapses on phones, the start screen. */
   credits: {
     label: 'Kartendaten:',
@@ -219,6 +299,7 @@ export const de = {
     landscape: { label: 'Landschaft', plural: 'Landschaften' },
     water: { label: 'Gewässer', plural: 'Gewässer' },
     landmark: { label: 'Sehenswürdigkeit', plural: 'Sehenswürdigkeiten' },
+    event: { label: 'Ereignis', plural: 'Ereignisse' },
   } satisfies Record<Category, { label: string; plural: string }>,
 }
 

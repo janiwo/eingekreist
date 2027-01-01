@@ -10,7 +10,7 @@ import { polygonsOf, toGeometry } from '../geo/polygons.ts'
  * [lng0, lat0, Δlng1, Δlat1, …]: the first point absolute, every further point as the
  * difference to the previous one. Rings stay closed (last point = first point).
  * About half the gzip size of plain GeoJSON. Version 2: names in every UI language; landmarks
- * also carry their info (summary and Wikipedia articles).
+ * and events also carry their info (summary and Wikipedia articles), events their years.
  */
 export interface PlaceFile {
   format: 'eingekreist-places'
@@ -24,6 +24,7 @@ export interface EncodedPlace {
   name: Place['name']
   qualifier?: Place['qualifier']
   category: Place['category']
+  years?: Place['years']
   info?: Place['info']
   /** Polygons → rings → delta-encoded coordinates. */
   polygons: number[][][]

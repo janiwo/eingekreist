@@ -1,5 +1,5 @@
 import { expect, test, type Page } from '@playwright/test'
-import { nameInput, openGlobe, startGame, stored } from './helpers'
+import { keepCategories, nameInput, openGlobe, openMenu, startGame, stored } from './helpers'
 
 const prompt = (page: Page) => page.getByTestId('prompt')
 
@@ -18,9 +18,7 @@ test('creates a game that survives a reload', async ({ page }) => {
   await page.getByRole('button', { name: 'Weniger' }).click()
   await expect(page.getByTestId('target-score')).toHaveText('4')
   await page.getByLabel('Zeit pro Zug').selectOption({ label: 'Ohne Zeitlimit' })
-  for (const c of ['Länder', 'Städte', 'Inseln', 'Landschaften']) {
-    await page.getByRole('button', { name: c }).click()
-  }
+  await keepCategories(page, 'water', 'landmark')
   await expect(page.getByRole('button', { name: 'Gewässer' })).toHaveAttribute('aria-pressed', 'true')
 
   // Duplicate names block the start.
@@ -48,9 +46,13 @@ test('creates a game that survives a reload', async ({ page }) => {
   expect(await stored(page)).toEqual(before)
 
   // "New game" (after confirming) returns to the setup with the same players and settings.
+  await openMenu(page)
   await page.getByRole('button', { name: 'Neues Spiel' }).click()
+  // Keep playing: the focus returns to the menu button.
   await page.getByRole('button', { name: 'Weiterspielen' }).click()
+  await expect(page.getByRole('button', { name: 'Menü' })).toBeFocused()
   await expect(prompt(page)).toBeVisible()
+  await openMenu(page)
   await page.getByRole('button', { name: 'Neues Spiel' }).click()
   await page.getByRole('button', { name: 'Neues Spiel starten' }).click()
   await expect(nameInput(page, 1)).toHaveValue('Anna')
@@ -61,29 +63,17 @@ test('creates a game that survives a reload', async ({ page }) => {
   expectNoErrors()
 })
 
-test('unnamed players play under their row\'s default name', async ({ page }) => {
+test('unnamed players play under their row\'s default name, and the setup survives a reload', async ({ page }) => {
   const { expectNoErrors } = await openGlobe(page)
   // The default name is only a placeholder: typing doesn't need to clear it first.
   await expect(nameInput(page, 1)).toHaveValue('')
   await expect(nameInput(page, 1)).toHaveAttribute('placeholder', 'Player 1')
   await nameInput(page, 1).pressSequentially('Dora')
+  await openGlobe(page)
   await expect(nameInput(page, 1)).toHaveValue('Dora')
-  await expect(nameInput(page, 2)).toHaveAttribute('placeholder', 'Player 2')
+  await expect(nameInput(page, 2)).toHaveValue('')
 
   await startGame(page)
   expect((await stored(page)).players.map((p: { name: string }) => p.name)).toEqual(['Dora', 'Player 2'])
-
-  // Back in the setup, the default name is a placeholder again.
-  await page.getByRole('button', { name: 'Neues Spiel' }).click()
-  await page.getByRole('button', { name: 'Neues Spiel starten' }).click()
-  await expect(nameInput(page, 1)).toHaveValue('Dora')
-  await expect(nameInput(page, 2)).toHaveValue('')
   expectNoErrors()
-})
-
-test('keeps the setup draft across a reload', async ({ page }) => {
-  await openGlobe(page)
-  await nameInput(page, 1).fill('Dora')
-  await openGlobe(page)
-  await expect(nameInput(page, 1)).toHaveValue('Dora')
 })

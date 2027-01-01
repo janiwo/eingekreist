@@ -26,7 +26,8 @@ test.describe('in an English browser', () => {
     const { round } = await stored(page)
     const name = englishName(round.placeId)
     expect(name).toBeTruthy()
-    await expect(prompt.locator('.prompt__place')).toHaveText(name!)
+    // The name alone: an event's year follows it.
+    await expect(prompt.locator('.prompt__place strong')).toHaveText(name!)
     await expect(prompt).toContainText('Player 1’s turn')
 
     await page.evaluate((c) => window.__eingekreist!.setCircle!(c), await hitCircle(page))
@@ -36,7 +37,7 @@ test.describe('in an English browser', () => {
   })
 })
 
-test('switches the language on the start screen and in the instructions, and remembers it', async ({ page }) => {
+test('switches the language on the start screen and remembers it', async ({ page }) => {
   const app = await openGlobe(page)
   await expect(page.locator('html')).toHaveAttribute('lang', 'de')
   await expect(page.getByRole('button', { name: 'Spiel starten' })).toBeVisible()
@@ -45,7 +46,9 @@ test('switches the language on the start screen and in the instructions, and rem
   await expect(page.getByRole('button', { name: 'Start game' })).toBeVisible()
   await expect(page.locator('html')).toHaveAttribute('lang', 'en')
   // The map's own credits follow too.
-  await expect(page.locator('.maplibregl-ctrl-attrib')).toContainText('© OpenStreetMap contributors')
+  const credits = page.locator('.maplibregl-ctrl-attrib')
+  await expect(credits).toContainText('© OpenStreetMap contributors')
+  await expect(credits).toContainText('Natural Earth')
   expect(await page.evaluate((key) => localStorage.getItem(key), LOCALE_STORAGE_KEY)).toBe('en')
 
   await page.reload()
@@ -53,11 +56,12 @@ test('switches the language on the start screen and in the instructions, and rem
 
   await page.getByRole('button', { name: 'How to play' }).click()
   const dialog = page.getByRole('dialog')
-  // Not the language switch: Enter right away must close, not switch.
+  // Enter right away closes it.
   await expect(dialog.getByRole('button', { name: 'Close' })).toBeFocused()
-  await dialog.getByRole('button', { name: 'Deutsch' }).click()
-  await expect(dialog.getByRole('heading', { name: 'So wird gespielt' })).toBeVisible()
-  await dialog.getByRole('button', { name: 'Verstanden' }).click()
+  await page.keyboard.press('Enter')
+  await expect(dialog).toBeHidden()
+
+  await page.getByRole('button', { name: 'Deutsch' }).click()
   await expect(page.getByRole('button', { name: 'Spiel starten' })).toBeVisible()
   await expect(page.locator('.maplibregl-ctrl-attrib')).toContainText('© OpenStreetMap-Mitwirkende')
   app.expectNoErrors()
