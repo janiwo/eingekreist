@@ -1,6 +1,6 @@
 /**
  * Checks the places' Wikipedia articles (see `PlaceInfo`) against Wikipedia itself: every title exists, is no
- * redirect and no disambiguation page, and a landmark's German article is the one English Wikipedia links
+ * redirect and no disambiguation page, and a place's German article (events aside) is the one English Wikipedia links
  * to (or, where a place has none, English links to no German article). Needs the network; run
  * it after adding or renaming places with an info. Not part of the build.
  *
@@ -76,9 +76,9 @@ async function pages(lang: Locale, titles: string[]): Promise<Map<string, { page
 }
 
 const withInfo = placeSources.filter((p) => p.info)
-// Only a landmark's German article must be the one English Wikipedia links to: for an event, one
+// A place's German article must be the one English Wikipedia links to. Not an event's: one
 // language often covers it in the article on the person.
-const compared = withInfo.filter((p) => p.category === 'landmark')
+const compared = withInfo.filter((p) => p.category !== 'event')
 const problems: string[] = []
 
 // English first: its language links name the German articles to compare with.

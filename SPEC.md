@@ -75,8 +75,8 @@ The round flow of a hotseat game. Online, everyone draws at once instead (§1.1)
    - These flights take as long as the zoom of the minimum-radius button (1 s) and interrupt any running flight.
    - A chevron button (▾) collapses the card into a slim bar, so the whole map shows. It is in the card's top right corner, or next to the „📍“ button on short landscape screens. The bar shows the winner line, the „📍 <place>“ button (when the globe has left the place's view), "Next round" and a ▴ button. Tapping anywhere on the bar except its buttons expands the card again. This works on every screen size, and every reveal starts expanded.
    - Collapsing and expanding never move the globe. Flights always keep clear of the expanded card, whether it is open or not, so they land on the same view either way.
-   - **Sight info**: for a landmark, an event, and those landscapes and waters that have one, an ⓘ button follows the name in the prompt card. Tapping it unfolds, inside the card, one sentence on what the place is and why it matters, or on what happened and where, plus a link „Mehr auf Wikipedia ↗“ / "More on Wikipedia ↗". The link goes to the article in the UI language and opens in a new tab. Where German Wikipedia has no article, it links to the English one, labelled „Mehr auf Wikipedia (englisch) ↗“.
-     - Only in the reveal and only for places with an info: never during a turn, on the handover screen or on the end screen. Every landmark and event has one, landscapes and waters only some so far. Countries, cities and islands have no ⓘ.
+   - **Sight info**: for a landscape, a water, a landmark or an event, an ⓘ button follows the name in the prompt card. Tapping it unfolds, inside the card, one sentence on what the place is and why it matters, or on what happened and where, plus a link „Mehr auf Wikipedia ↗“ / "More on Wikipedia ↗". The link goes to the article in the UI language and opens in a new tab. Where German Wikipedia has no article, it links to the English one, labelled „Mehr auf Wikipedia (englisch) ↗“.
+     - Only in the reveal and only for these categories: never during a turn, on the handover screen or on the end screen. Countries, cities and islands have no ⓘ.
      - Every reveal starts folded. Tapping ⓘ again or pressing Escape folds it. Tapping the globe doesn't.
      - The unfolded text lies over the globe and moves nothing: the globe, the result card and later flights ignore it. The prompt card keeps clear of the menu button beside it, and on wide screens the text wraps at about 40 characters.
 
@@ -167,7 +167,7 @@ Online, the host sets them in the lobby for the whole room (§1.1).
   - optional name suffix
   - category
   - events only: the year, or the first and last year
-  - landmarks and events, and some landscapes and waters: a summary in every language (one factual sentence of at most 25 words on what the place is and why it matters, or what happened and where; a place renamed since is given by today's name with the old one in brackets) and the Wikipedia article title per language (German may be missing, English is required)
+  - landscapes, waters, landmarks and events only: a summary in every language (one factual sentence of at most 25 words on what the place is and why it matters, or what happened and where; a place renamed since is given by today's name with the old one in brackets) and the Wikipedia article title per language (German may be missing, English is required)
   - geometry (simplified, buffer already applied)
 - The curated list stores per place the source reference (Natural Earth feature, OSM relation, coordinate), the optional buffer size and excluded parts; the build script applies them.
 - A **build script** fetches the geometries from Natural Earth and OSM and generates the dataset.
