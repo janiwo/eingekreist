@@ -1516,6 +1516,278 @@ export const englishInfo: Record<string, EnglishInfo> = {
   },
 
   // Landscapes
+  sahara: {
+    summary: 'Largest hot desert on Earth, stretching across North Africa over some nine million square kilometres.',
+    wiki: 'Sahara',
+  },
+  gobi: {
+    summary: 'Cold desert in Mongolia and northern China where researchers discovered nests of dinosaur eggs in the 1920s.',
+    wiki: 'Gobi Desert',
+  },
+  kalahari: {
+    summary: 'Reddish, sandy savanna in Botswana, Namibia and South Africa where the San people have lived for millennia.',
+    wiki: 'Kalahari Desert',
+  },
+  namib: {
+    summary: 'Coastal desert on the Atlantic in south-western Africa, considered the world’s oldest desert and known for its towering sand dunes.',
+    wiki: 'Namib',
+  },
+  atacama: {
+    summary: 'Driest desert on Earth outside the polar regions, in northern Chile, where clear skies have attracted many large telescopes.',
+    wiki: 'Atacama Desert',
+  },
+  'rub-al-khali': {
+    summary: 'Largest continuous sand desert on Earth, in the south of the Arabian Peninsula, whose name means “Empty Quarter”.',
+    wiki: "Rub' al Khali",
+  },
+  taklamakan: {
+    summary: 'Sand desert in Xinjiang in western China, with the routes of the Silk Road running along its northern and southern edges.',
+    wiki: 'Taklamakan Desert',
+  },
+  'great-victoria-desert': {
+    summary: 'Largest desert in Australia, with sand dunes, grassland and salt lakes across Western Australia and South Australia.',
+    wiki: 'Great Victoria Desert',
+  },
+  'sonoran-desert': {
+    summary: 'Hot desert in the south-western United States and north-western Mexico, home of the giant saguaro cactus.',
+    wiki: 'Sonoran Desert',
+  },
+  thar: {
+    summary: 'Desert on the border of India and Pakistan, mostly in Rajasthan and one of the most densely populated in the world.',
+    wiki: 'Thar Desert',
+  },
+  karakum: {
+    summary: 'Sand desert covering most of Turkmenistan, where the Darvaza gas crater has been burning for decades.',
+    wiki: 'Karakum Desert',
+  },
+  alps: {
+    summary: 'Highest mountain range lying entirely in Europe, stretching about 1,200 kilometres through eight countries from France to Slovenia.',
+    wiki: 'Alps',
+  },
+  pyrenees: {
+    summary: 'Mountain range between the Atlantic and the Mediterranean that separates France from Spain and contains the small state of Andorra.',
+    wiki: 'Pyrenees',
+  },
+  carpathians: {
+    summary: 'Mountain arc in Central and Eastern Europe that reaches into Romania and shelters many brown bears, wolves and lynxes.',
+    wiki: 'Carpathian Mountains',
+  },
+  apennines: {
+    summary: 'Mountain range running the length of Italy and reaching 2,912 metres at Corno Grande.',
+    wiki: 'Apennine Mountains',
+  },
+  caucasus: {
+    summary: 'High mountains between the Black Sea and the Caspian Sea, where dozens of languages are spoken in a small area.',
+    wiki: 'Caucasus Mountains',
+  },
+  ural: {
+    summary: 'Mountain range over 2,000 kilometres long, mostly in Russia, regarded as the border between Europe and Asia and rich in minerals.',
+    wiki: 'Ural Mountains',
+  },
+  'scandinavian-mountains': {
+    summary: 'Mountains along the border of Norway and Sweden whose western side drops steeply into the Norwegian fjords.',
+    wiki: 'Scandinavian Mountains',
+  },
+  harz: {
+    summary: 'Highest mountain range in northern Germany, topped by the 1,141-metre Brocken, where legend has witches gather on Walpurgis Night.',
+    wiki: 'Harz',
+  },
+  'ore-mountains': {
+    summary: 'Mountain range on the border of Saxony and the Czech Republic, made rich by silver mining and known for its wooden crafts.',
+    wiki: 'Ore Mountains',
+  },
+  vosges: {
+    summary: 'Mountain range in eastern France, facing the Black Forest across the Rhine, with the vineyards of Alsace at its foot.',
+    wiki: 'Vosges',
+  },
+  ardennes: {
+    summary: 'Wooded uplands in Belgium, Luxembourg and France, scene of the last major German offensive in the west in the winter of 1944–45.',
+    wiki: 'Ardennes',
+  },
+  tatra: {
+    summary: 'Highest part of the Carpathians, on the border of Poland and Slovakia, topped by the 2,655-metre Gerlachovský štít.',
+    wiki: 'Tatra Mountains',
+  },
+  himalayas: {
+    summary: 'Highest mountain range on Earth, between India and the Tibetan Plateau, with ten of the fourteen peaks above 8,000 metres.',
+    wiki: 'Himalayas',
+  },
+  'hindu-kush': {
+    summary: 'High mountain range in Afghanistan and Pakistan whose highest peak, Tirich Mir, rises to 7,708 metres.',
+    wiki: 'Hindu Kush',
+  },
+  karakoram: {
+    summary: 'High mountain range in Pakistan, India and China with four peaks above 8,000 metres, including K2, and some of the longest non-polar glaciers.',
+    wiki: 'Karakoram',
+  },
+  pamir: {
+    summary: 'High mountain range in Central Asia, mostly in Tajikistan, often called the “Roof of the World”.',
+    wiki: 'Pamir Mountains',
+  },
+  'tian-shan': {
+    summary: 'High mountain range in Central Asia between Kyrgyzstan, Kazakhstan and China, whose Chinese name means “Heavenly Mountains”.',
+    wiki: 'Tian Shan',
+  },
+  altai: {
+    summary: 'Mountain range where Russia, Kazakhstan, China and Mongolia meet, and where the rivers Ob and Irtysh rise.',
+    wiki: 'Altai Mountains',
+  },
+  andes: {
+    summary: 'Longest mountain range on Earth above sea level, running through seven countries along the west coast of South America.',
+    wiki: 'Andes',
+  },
+  'rocky-mountains': {
+    summary: 'Mountain range in western North America, stretching from British Columbia in Canada to New Mexico in the United States.',
+    wiki: 'Rocky Mountains',
+  },
+  appalachians: {
+    summary: 'Old, forested mountain range in eastern North America, crossed by the roughly 3,500-kilometre Appalachian Trail.',
+    wiki: 'Appalachian Mountains',
+  },
+  atlas: {
+    summary: 'Mountain range in Morocco, Algeria and Tunisia that separates the Mediterranean coast from the Sahara.',
+    wiki: 'Atlas Mountains',
+  },
+  drakensberg: {
+    summary: 'Highest mountains in southern Africa, on the border of South Africa and Lesotho, with thousands of rock paintings by the San.',
+    wiki: 'Drakensberg',
+  },
+  'great-dividing-range': {
+    summary: 'Mountain range about 3,500 kilometres long on Australia’s east coast, separating the wet coast from the dry interior.',
+    wiki: 'Great Dividing Range',
+  },
+  'southern-alps': {
+    summary: 'Mountain range running along New Zealand’s South Island, with the 3,724-metre Aoraki / Mount Cook as its highest peak.',
+    wiki: 'Southern Alps',
+  },
+  'tibetan-plateau': {
+    summary: 'Largest and highest plateau on Earth, over 4,500 metres high on average and the source of many of Asia’s great rivers.',
+    wiki: 'Tibetan Plateau',
+  },
+  deccan: {
+    summary: 'Plateau covering most of southern India, its north-west formed by vast lava flows from the end of the Cretaceous.',
+    wiki: 'Deccan Plateau',
+  },
+  'amazon-basin': {
+    summary: 'Drainage basin of the Amazon in northern South America, mostly covered by the largest tropical rainforest on Earth.',
+    wiki: 'Amazon basin',
+  },
+  'congo-basin': {
+    summary: 'Drainage basin of the Congo in Central Africa with the world’s second-largest tropical rainforest, home to gorillas and bonobos.',
+    wiki: 'Congo Basin',
+  },
+  'great-plains': {
+    summary: 'Vast grassland east of the Rocky Mountains in the United States and Canada, once roamed by millions of bison.',
+    wiki: 'Great Plains',
+  },
+  pampas: {
+    summary: 'Fertile grassy plain in Argentina, Uruguay and southern Brazil, known for cattle ranching and the gauchos.',
+    wiki: 'Pampas',
+  },
+  'gran-chaco': {
+    summary: 'Hot, sparsely populated plain of dry forests and thorny savanna in Argentina, Paraguay and Bolivia.',
+    wiki: 'Gran Chaco',
+  },
+  pantanal: {
+    summary: 'One of the largest wetlands on Earth, mostly in Brazil, with many jaguars, caimans and hyacinth macaws.',
+    wiki: 'Pantanal',
+  },
+  'torres-del-paine': {
+    summary: 'National park in Chilean Patagonia, named after three sheer granite towers, with glaciers, lakes and guanacos.',
+    wiki: 'Torres del Paine National Park',
+  },
+  sahel: {
+    summary: 'Semi-arid transition zone between the Sahara and the savannas to the south, stretching from the Atlantic to the Red Sea.',
+    wiki: 'Sahel',
+  },
+  serengeti: {
+    summary: 'Savanna in Tanzania and Kenya through which over a million wildebeest migrate every year in search of fresh grass.',
+    wiki: 'Serengeti',
+  },
+  'great-rift-valley': {
+    summary: 'System of rift valleys running thousands of kilometres from Western Asia to Mozambique, where the African plate is slowly splitting.',
+    wiki: 'Great Rift Valley',
+  },
+  'grand-canyon': {
+    summary: 'Gorge in Arizona up to about 1,800 metres deep, cut into the rock by the Colorado River over millions of years.',
+    wiki: 'Grand Canyon',
+  },
+  siberia: {
+    summary: 'Vast, sparsely populated region of Russia between the Urals and the Pacific, known for taiga, permafrost and extreme winter cold.',
+    wiki: 'Siberia',
+  },
+  patagonia: {
+    summary: 'Southern end of South America in Argentina and Chile, with windswept steppes, glaciers and the peaks of the southern Andes.',
+    wiki: 'Patagonia',
+  },
+  lapland: {
+    summary: 'Region in the north of Norway, Sweden, Finland and Russia, home of the Sámi, who traditionally herd reindeer.',
+    wiki: 'Sápmi',
+  },
+  anatolia: {
+    summary: 'Peninsula between the Black Sea and the Mediterranean that makes up most of Turkey and was once the heartland of the Hittites.',
+    wiki: 'Anatolia',
+  },
+  mesopotamia: {
+    summary: 'Land between the Euphrates and the Tigris, mostly in modern Iraq, where some of the first cities and cuneiform writing emerged.',
+    wiki: 'Mesopotamia',
+  },
+  scandinavia: {
+    summary: 'Region in Northern Europe around Norway, Sweden and Denmark, from which the Vikings reached much of Europe in the Middle Ages.',
+    wiki: 'Scandinavia',
+  },
+  'iberian-peninsula': {
+    summary: 'Peninsula in south-western Europe with Spain and Portugal, separated from the rest of the continent by the Pyrenees.',
+    wiki: 'Iberian Peninsula',
+  },
+  'balkan-peninsula': {
+    summary: 'Peninsula in south-eastern Europe between the Adriatic, the Aegean and the Black Sea, shaped by centuries of Ottoman rule.',
+    wiki: 'Balkans',
+  },
+  'arabian-peninsula': {
+    summary: 'Largest peninsula on Earth, between the Red Sea and the Persian Gulf, birthplace of Islam and rich in oil.',
+    wiki: 'Arabian Peninsula',
+  },
+  jutland: {
+    summary: 'Peninsula between the North Sea and the Baltic that comprises mainland Denmark and the northernmost part of Germany.',
+    wiki: 'Jutland',
+  },
+  crimea: {
+    summary: 'Peninsula in the Black Sea that Russia annexed in 2014 and that belongs to Ukraine under international law.',
+    wiki: 'Crimea',
+  },
+  kamchatka: {
+    summary: 'Volcanic peninsula in the far east of Russia with about 30 active volcanoes, geysers and many brown bears.',
+    wiki: 'Kamchatka Peninsula',
+  },
+  yucatan: {
+    summary: 'Peninsula between the Gulf of Mexico and the Caribbean with many Maya ruins and water-filled sinkholes called cenotes.',
+    wiki: 'Yucatán Peninsula',
+  },
+  'baja-california': {
+    summary: 'Long, narrow peninsula in north-western Mexico where grey whales give birth in winter along the Pacific coast.',
+    wiki: 'Baja California peninsula',
+  },
+  brittany: {
+    summary: 'Peninsula and region in north-western France with its own Celtic language and the standing stones of Carnac.',
+    wiki: 'Brittany (administrative region)',
+  },
+  'massif-central': {
+    summary: 'Highlands in south-central France with the volcanic chain of the Puys, where the Loire rises.',
+    wiki: 'Massif Central',
+  },
+  'nile-delta': {
+    summary: 'Fertile river mouth in northern Egypt, a granary since antiquity and now one of the most densely populated areas in Africa.',
+    wiki: 'Nile Delta',
+  },
+  'danube-delta': {
+    summary: 'Mouth of the Danube on the Black Sea in Romania and Ukraine, with vast reed beds and over 300 species of birds.',
+    wiki: 'Danube Delta',
+  },
+  'mekong-delta': {
+    summary: 'Branching river mouth in southern Vietnam, regarded as the country’s rice bowl and known for its floating markets.',
+    wiki: 'Mekong Delta',
+  },
   zugspitze: {
     summary: 'At 2,962 metres the highest mountain in Germany, on the Austrian border in the Wetterstein range.',
     wiki: 'Zugspitze',
@@ -1633,6 +1905,286 @@ export const englishInfo: Record<string, EnglishInfo> = {
     wiki: 'Monument Valley',
   },
   // Waters
+  'mediterranean-sea': {
+    summary: 'Sea between Europe, Africa and Asia on whose shores the cultures of the Egyptians, Greeks and Romans flourished.',
+    wiki: 'Mediterranean Sea',
+  },
+  'north-sea': {
+    summary: 'Shallow sea of the Atlantic between Great Britain and mainland Europe, with busy shipping lanes, oil fields and wind farms.',
+    wiki: 'North Sea',
+  },
+  'baltic-sea': {
+    summary: 'Almost landlocked sea in Northern Europe and one of the largest bodies of brackish water on Earth.',
+    wiki: 'Baltic Sea',
+  },
+  oresund: {
+    summary: 'Strait between Denmark and Sweden, spanned since 2000 by a bridge that links Copenhagen and Malmö.',
+    wiki: 'Øresund',
+  },
+  'black-sea': {
+    summary: 'Inland sea between south-eastern Europe and Asia Minor whose oxygen-free depths have preserved ancient shipwrecks exceptionally well.',
+    wiki: 'Black Sea',
+  },
+  'caspian-sea': {
+    summary: 'Largest lake on Earth, salty and with no outlet to the ocean, between Russia, Iran and Central Asia.',
+    wiki: 'Caspian Sea',
+  },
+  'red-sea': {
+    summary: 'Narrow sea between north-eastern Africa and the Arabian Peninsula, known for coral reefs and as the shipping route to the Suez Canal.',
+    wiki: 'Red Sea',
+  },
+  'adriatic-sea': {
+    summary: 'Arm of the Mediterranean between Italy and the Balkan Peninsula, with Venice at its northern end.',
+    wiki: 'Adriatic Sea',
+  },
+  'aegean-sea': {
+    summary: 'Part of the Mediterranean between Greece and Turkey with hundreds of islands, including Santorini, Lesbos and Rhodes.',
+    wiki: 'Aegean Sea',
+  },
+  'tyrrhenian-sea': {
+    summary: 'Part of the Mediterranean between Italy’s west coast, Sardinia, Corsica and Sicily, named after the Etruscans.',
+    wiki: 'Tyrrhenian Sea',
+  },
+  'english-channel': {
+    summary: 'Arm of the sea between England and France, just over 30 kilometres wide at its narrowest and crossed by a tunnel since 1994.',
+    wiki: 'English Channel',
+  },
+  'bay-of-biscay': {
+    summary: 'Bay of the Atlantic between the west coast of France and the north coast of Spain, feared by sailors for its storms.',
+    wiki: 'Bay of Biscay',
+  },
+  'irish-sea': {
+    summary: 'Sea between Great Britain and Ireland, with the Isle of Man at its centre.',
+    wiki: 'Irish Sea',
+  },
+  bosphorus: {
+    summary: 'Strait between Europe and Asia in the middle of Istanbul, connecting the Black Sea with the Sea of Marmara.',
+    wiki: 'Bosporus',
+  },
+  'sea-of-azov': {
+    summary: 'Shallowest sea on Earth, at most about 15 metres deep, connected to the Black Sea by the Kerch Strait.',
+    wiki: 'Sea of Azov',
+  },
+  'white-sea': {
+    summary: 'Inlet of the Barents Sea in north-western Russia, mostly frozen in winter, with the monastery on the Solovetsky Islands.',
+    wiki: 'White Sea',
+  },
+  'barents-sea': {
+    summary: 'Sea of the Arctic Ocean north of Norway and Russia, named after the Dutch navigator Willem Barentsz.',
+    wiki: 'Barents Sea',
+  },
+  'caribbean-sea': {
+    summary: 'Tropical sea between the Antilles, Central America and South America, a hunting ground of famous pirates in the 17th century.',
+    wiki: 'Caribbean Sea',
+  },
+  'gulf-of-mexico': {
+    summary: 'Ocean basin between the United States, Mexico and Cuba, rich in oil and scene of the 2010 Deepwater Horizon oil spill.',
+    wiki: 'Gulf of Mexico',
+  },
+  'hudson-bay': {
+    summary: 'Large bay in north-eastern Canada, covered in ice for much of the year, where polar bears gather on the western shore in autumn.',
+    wiki: 'Hudson Bay',
+  },
+  'gulf-of-california': {
+    summary: 'Arm of the Pacific between Baja California and mainland Mexico, the only home of the vaquita, a nearly extinct porpoise.',
+    wiki: 'Gulf of California',
+  },
+  'persian-gulf': {
+    summary: 'Shallow inland sea between Iran and the Arabian Peninsula, surrounded by huge oil and gas reserves.',
+    wiki: 'Persian Gulf',
+  },
+  'gulf-of-aden': {
+    summary: 'Gulf between Yemen and Somalia on the route to the Suez Canal, a hotspot of piracy around 2010.',
+    wiki: 'Gulf of Aden',
+  },
+  'arabian-sea': {
+    summary: 'Part of the Indian Ocean between the Arabian Peninsula and India, a trade route sailed with the monsoon since antiquity.',
+    wiki: 'Arabian Sea',
+  },
+  'bay-of-bengal': {
+    summary: 'Largest bay on Earth, in the north-eastern Indian Ocean, where devastating cyclones often form.',
+    wiki: 'Bay of Bengal',
+  },
+  'strait-of-malacca': {
+    summary: 'Strait between the Malay Peninsula and Sumatra and one of the busiest shipping lanes in the world.',
+    wiki: 'Strait of Malacca',
+  },
+  'south-china-sea': {
+    summary: 'Major trading sea between China, Vietnam, Borneo and the Philippines whose islands are disputed by several countries.',
+    wiki: 'South China Sea',
+  },
+  'east-china-sea': {
+    summary: 'Sea of the Pacific between China, South Korea, Japan’s Ryukyu Islands and Taiwan, into which the Yangtze flows.',
+    wiki: 'East China Sea',
+  },
+  'yellow-sea': {
+    summary: 'Shallow sea between China and Korea, named after the yellowish sediment washed in by the Yellow River.',
+    wiki: 'Yellow Sea',
+  },
+  'sea-of-japan': {
+    summary: 'Sea between Japan, Korea and Russia whose name is disputed: in Korea it is called the East Sea.',
+    wiki: 'Sea of Japan',
+  },
+  'sea-of-okhotsk': {
+    summary: 'Sea of the Pacific between Kamchatka, the Kuril Islands and Siberia, rich in fish and largely frozen in winter.',
+    wiki: 'Sea of Okhotsk',
+  },
+  'bering-sea': {
+    summary: 'Sea between Alaska and Siberia, named after Vitus Bering, who explored it for Russia in the 18th century.',
+    wiki: 'Bering Sea',
+  },
+  'tasman-sea': {
+    summary: 'Part of the Pacific between Australia and New Zealand, named after the Dutch navigator Abel Tasman.',
+    wiki: 'Tasman Sea',
+  },
+  'coral-sea': {
+    summary: 'Sea north-east of Australia with the Great Barrier Reef, scene of the first battle between aircraft carriers in 1942.',
+    wiki: 'Coral Sea',
+  },
+  'strait-of-magellan': {
+    summary: 'Passage between mainland South America and Tierra del Fuego, first navigated by a European when Ferdinand Magellan sailed it in 1520.',
+    wiki: 'Strait of Magellan',
+  },
+  'rio-de-la-plata': {
+    summary: 'Funnel-shaped estuary of the Paraná and Uruguay rivers, with Buenos Aires and Montevideo on its shores.',
+    wiki: 'Río de la Plata',
+  },
+  'lake-constance': {
+    summary: 'Lake on the Rhine at the northern foot of the Alps, shared by Germany, Austria and Switzerland.',
+    wiki: 'Lake Constance',
+  },
+  'lake-geneva': {
+    summary: 'Lake on the Rhône between Switzerland and France, with Geneva, Lausanne and Montreux on its shores.',
+    wiki: 'Lake Geneva',
+  },
+  'lake-garda': {
+    summary: 'Largest lake in Italy, on the southern edge of the Alps, popular with holidaymakers and windsurfers.',
+    wiki: 'Lake Garda',
+  },
+  'lake-balaton': {
+    summary: 'Shallow lake in western Hungary, the largest in Central Europe and a popular resort where divided German families met during the Cold War.',
+    wiki: 'Lake Balaton',
+  },
+  'loch-ness': {
+    summary: 'Long, deep lake in the Scottish Highlands, world-famous for its supposed monster, Nessie.',
+    wiki: 'Loch Ness',
+  },
+  'lake-ladoga': {
+    summary: 'Largest lake in Europe, near Saint Petersburg, across whose ice besieged Leningrad was supplied in the Second World War.',
+    wiki: 'Lake Ladoga',
+  },
+  'lake-baikal': {
+    summary: 'Deepest and oldest lake on Earth, in Siberia, holding about a fifth of the world’s unfrozen fresh surface water.',
+    wiki: 'Lake Baikal',
+  },
+  'dead-sea': {
+    summary: 'Extremely salty lake between Jordan, Israel and the West Bank, whose shore is the lowest point on land.',
+    wiki: 'Dead Sea',
+  },
+  'aral-sea': {
+    summary: 'Once one of the largest lakes on Earth, in Kazakhstan and Uzbekistan, almost dried up by irrigation since the 1960s.',
+    wiki: 'Aral Sea',
+  },
+  'lake-victoria': {
+    summary: 'Largest lake in Africa, between Tanzania, Uganda and Kenya, and the source of the White Nile.',
+    wiki: 'Lake Victoria',
+  },
+  'lake-tanganyika': {
+    summary: 'Longest freshwater lake on Earth, in the East African Rift, and the second deepest after Lake Baikal.',
+    wiki: 'Lake Tanganyika',
+  },
+  'lake-malawi': {
+    summary: 'Lake between Malawi, Mozambique and Tanzania that is home to more species of fish than any other lake on Earth.',
+    wiki: 'Lake Malawi',
+  },
+  'lake-chad': {
+    summary: 'Shallow lake in the Sahel between Chad, Cameroon, Niger and Nigeria that has shrunk drastically since the 1960s.',
+    wiki: 'Lake Chad',
+  },
+  'lake-nasser': {
+    summary: 'Reservoir on the Nile in Egypt and Sudan, created by the Aswan High Dam, for which the Abu Simbel temples were moved.',
+    wiki: 'Lake Nasser',
+  },
+  'lake-titicaca': {
+    summary: 'Largest lake in South America by volume, about 3,800 metres up between Peru and Bolivia, with the floating reed islands of the Uros.',
+    wiki: 'Lake Titicaca',
+  },
+  'lake-superior': {
+    summary: 'Largest freshwater lake on Earth by area and the northernmost of the Great Lakes between Canada and the United States.',
+    wiki: 'Lake Superior',
+  },
+  'lake-michigan': {
+    summary: 'The only one of the Great Lakes entirely within the United States, with Chicago and Milwaukee on its shores.',
+    wiki: 'Lake Michigan',
+  },
+  'lake-ontario': {
+    summary: 'Smallest of the Great Lakes by area, fed by Niagara Falls, with the city of Toronto on its northern shore.',
+    wiki: 'Lake Ontario',
+  },
+  'great-salt-lake': {
+    summary: 'Largest saltwater lake in the Western Hemisphere, in Utah, a remnant of a much larger Ice Age lake.',
+    wiki: 'Great Salt Lake',
+  },
+  rhine: {
+    summary: 'River from the Swiss Alps to the North Sea and one of the busiest waterways in the world.',
+    wiki: 'Rhine',
+  },
+  danube: {
+    summary: 'Second-longest river in Europe, flowing from the Black Forest through ten countries to the Black Sea.',
+    wiki: 'Danube',
+  },
+  elbe: {
+    summary: 'River from the Giant Mountains in the Czech Republic via Dresden and Hamburg to the North Sea, once part of the inner German border.',
+    wiki: 'Elbe',
+  },
+  thames: {
+    summary: 'Longest river entirely in England and the lifeline of London before it flows into the North Sea.',
+    wiki: 'River Thames',
+  },
+  seine: {
+    summary: 'River in northern France that flows through Paris and enters the English Channel at Le Havre.',
+    wiki: 'Seine',
+  },
+  volga: {
+    summary: 'Longest river in Europe, flowing through western Russia to the Caspian Sea and known to Russians as “Mother Volga”.',
+    wiki: 'Volga',
+  },
+  nile: {
+    summary: 'River through north-eastern Africa, usually regarded as the longest on Earth and the lifeblood of ancient Egypt.',
+    wiki: 'Nile',
+  },
+  congo: {
+    summary: 'River with the greatest flow in Africa and, at over 200 metres, the deepest on Earth, which crosses the equator twice.',
+    wiki: 'Congo River',
+  },
+  amazon: {
+    summary: 'River with the greatest flow on Earth, running from the Andes through Peru and Brazil to the Atlantic.',
+    wiki: 'Amazon River',
+  },
+  mississippi: {
+    summary: 'River crossing the United States from Minnesota to the Gulf of Mexico, famed for its paddle steamers and Mark Twain’s novels.',
+    wiki: 'Mississippi River',
+  },
+  yangtze: {
+    summary: 'Longest river in Asia, which reaches the sea near Shanghai and powers the world’s largest hydroelectric plant at the Three Gorges Dam.',
+    wiki: 'Yangtze',
+  },
+  ganges: {
+    summary: 'Sacred river of the Hindus, flowing from the Himalayas through northern India to Bangladesh, in which pilgrims bathe ritually.',
+    wiki: 'Ganges',
+  },
+  mekong: {
+    summary: 'River in Southeast Asia that flows from the Tibetan Plateau through six countries and feeds millions of people with its fish.',
+    wiki: 'Mekong',
+  },
+  'yellow-river': {
+    summary: 'Second-longest river in China, coloured yellow by loess, on whose banks early Chinese civilisation arose.',
+    wiki: 'Yellow River',
+  },
+  'panama-canal': {
+    summary: 'Waterway about 80 kilometres long between the Atlantic and the Pacific, opened in 1914, that spares ships the route around Cape Horn.',
+    wiki: 'Panama Canal',
+  },
   'great-barrier-reef': {
     summary: 'The world’s largest coral reef system, off the coast of Queensland, more than 2,300 kilometres long and visible from space.',
     wiki: 'Great Barrier Reef',

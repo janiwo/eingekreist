@@ -1,7 +1,7 @@
 /**
  * Checks the generated place dataset: valid geometries, no empty places, counts per category,
  * unique IDs and names (in every UI language), plausible city sizes, file size, that every place is visible on the
- * globe (spec §4.5), that every landmark and event has its info (spec §2, reveal), and that every
+ * globe (spec §4.5), that every landscape, water, landmark and event has its info (spec §2, reveal), and that every
  * event has its years.
  *
  *   npm run validate:places
@@ -14,7 +14,7 @@ import { booleanPointInPolygon } from '@turf/boolean-point-in-polygon'
 import type { Position } from 'geojson'
 import { decodePolygons, type PolygonFile } from '../../src/data/basemapCodec.ts'
 import { decodePlaces, type PlaceFile } from '../../src/data/placeCodec.ts'
-import { CATEGORIES, INFO_CATEGORIES, MAX_SUMMARY_WORDS, OPTIONAL_INFO_CATEGORIES, type Category, type Place } from '../../src/game/types.ts'
+import { CATEGORIES, INFO_CATEGORIES, MAX_SUMMARY_WORDS, type Category, type Place } from '../../src/game/types.ts'
 import { distanceKm } from '../../src/geo/sphere.ts'
 import { LOCALES } from '../../src/i18n/locale.ts'
 import { crossings, polygonsOf, type Polys } from './geometry.ts'
@@ -148,13 +148,10 @@ function ringErrors(ring: Position[]): string | undefined {
 /** A second sentence: a full stop (or ! ?) and a capital, except after a number („15. Jahrhundert“) or „St.“. */
 const SENTENCE_BREAK = /(?<![0-9]|\bSt)[.!?]\s+\p{Lu}/u
 
-/**
- * Every landmark and event has one short sentence per language and an English article; so have those
- * landscapes and waters that carry an info. Nothing else has one.
- */
+/** Every place of the `INFO_CATEGORIES`, and nothing else, has one short sentence per language and an English article. */
 export function infoErrors(p: Place): string[] {
-  if (!p.info) return INFO_CATEGORIES.includes(p.category) ? [`${p.category} without info`] : []
-  if (![...INFO_CATEGORIES, ...OPTIONAL_INFO_CATEGORIES].includes(p.category)) return [`info on a ${p.category}`]
+  if (!INFO_CATEGORIES.includes(p.category)) return p.info ? [`info on a ${p.category}`] : []
+  if (!p.info) return [`${p.category} without info`]
   const errors: string[] = []
   for (const locale of LOCALES) {
     const summary = p.info.summary[locale]?.trim()

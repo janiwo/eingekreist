@@ -83,15 +83,9 @@ describe('place dataset', () => {
       geometry,
     })
 
-    it('is optional for landscapes and waters, but checked the same', () => {
-      for (const category of ['landscape', 'water'] as const) {
-        expect(infoErrors(place('a', category))).toEqual([])
-        expect(infoErrors(place('a', category, info('Ein Satz.')))).toEqual([])
-        expect(infoErrors(place('a', category, info('Ohne Punkt')))).toEqual(['de summary is not one sentence'])
-      }
-    })
-
-    it('belongs to every landmark and event, and never to a country, city or island', () => {
+    it('belongs to every landscape, water, landmark and event, and never to a country, city or island', () => {
+      expect(infoErrors(place('alps', 'landscape'))).toEqual(['landscape without info'])
+      expect(infoErrors(place('rhine', 'water'))).toEqual(['water without info'])
       expect(infoErrors(place('tower', 'landmark'))).toEqual(['landmark without info'])
       expect(infoErrors(place('paris', 'city', info('Ein Satz.')))).toEqual(['info on a city'])
       expect(infoErrors(place('moon-landing', 'event'))).toEqual(['event without info'])

@@ -287,6 +287,24 @@ test('shows an event with its year during the turn, and explains it in the revea
   expectNoErrors()
 })
 
+for (const category of ['landscape', 'water'] as const) {
+  test(`explains a ${category} in the reveal`, async ({ page }) => {
+    const { expectNoErrors } = await openGlobe(page)
+    await keepCategories(page, category)
+    await setUpGame(page, ['Anna', 'Ben'], { noTimer: true })
+    await playTurn(page, 'Anna', MISS)
+    await playTurn(page, 'Ben', MISS)
+    await expect(reveal(page)).toHaveAttribute('data-ready', 'true', { timeout: 15_000 })
+    const { placeId } = (await stored(page)).round
+    const placeInfo = places.find((p) => p.id === placeId)!.info!
+    await page.getByRole('button', { name: 'Was ist das?' }).click()
+    const info = page.getByTestId('place-info')
+    await expect(info).toContainText(placeInfo.summary.de)
+    await expect(info.getByRole('link', { name: /^Mehr auf Wikipedia/ })).toHaveAttribute('href', wikipediaLink(placeInfo, 'de').url)
+    expectNoErrors()
+  })
+}
+
 test('has no place info for countries', async ({ page }) => {
   const { expectNoErrors } = await openGlobe(page)
   await keepCategories(page, 'country')
