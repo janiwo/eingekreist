@@ -1,6 +1,7 @@
 import { expect, type Page } from '@playwright/test'
 import { readFileSync } from 'node:fs'
 import { decodePlaces, type PlaceFile } from '../src/data/placeCodec'
+import { drawPlace, poolOf } from '../src/game/draw'
 import { STORAGE_KEY } from '../src/game/persistence'
 import { CATEGORIES, type Category, type Circle } from '../src/game/types'
 import { polygonsOf } from '../src/geo/polygons'
@@ -58,6 +59,19 @@ export async function startTurn(page: Page, playerName?: string) {
 }
 
 export const places = decodePlaces(JSON.parse(readFileSync('src/data/places.json', 'utf8')) as PlaceFile)
+
+/**
+ * Starts a game without a timer whose first place is `placeId`: with only its category active and a
+ * seed that draws it, whatever else is in the dataset.
+ */
+export async function startGameAt(page: Page, placeId: string) {
+  const { category } = places.find((p) => p.id === placeId)!
+  const pool = poolOf(places)
+  let seed = 1
+  while (drawPlace(pool, [category], [], seed)?.placeId !== placeId) seed++
+  await keepCategories(page, category)
+  await page.evaluate((s) => window.__eingekreist!.startGame!(s, { turnSeconds: null }), seed)
+}
 
 /** Stands for a circle that hits the current round's place (see `hitCircle`). */
 export const HIT = 'hit'

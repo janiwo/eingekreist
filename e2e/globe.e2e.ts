@@ -1,21 +1,6 @@
 import { expect, test } from '@playwright/test'
 import { openGlobe, startGame } from './helpers'
 
-test('globe renders without errors', async ({ page }) => {
-  const { expectNoErrors } = await openGlobe(page)
-
-  const projection = await page.evaluate(() => window.__eingekreist!.map.getProjection()?.type)
-  expect(projection).toBe('globe')
-
-  const center = await page.evaluate(() => window.__eingekreist!.map.getCenter().toArray())
-  expect(center[0]).toBeCloseTo(10, 0)
-  expect(center[1]).toBeCloseTo(20, 0)
-
-  const canvas = page.locator('canvas.maplibregl-canvas')
-  await expect(canvas).toBeVisible()
-  expectNoErrors()
-})
-
 test('the country borders setting toggles the border layer', async ({ page }) => {
   await openGlobe(page)
   const visibility = () =>

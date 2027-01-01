@@ -6,6 +6,12 @@ const PORT = Number(process.env.E2E_PORT ?? 5199)
 /** Chromium flags so WebGL (MapLibre) works headless via software rendering. */
 export const webglArgs = ['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist']
 
+/**
+ * Drawing the globe in software takes most of a test's time. Half a device pixel per CSS pixel leaves
+ * the layout as it is and gives the renderer a quarter of the pixels (on a Pixel 7: 1/27).
+ */
+const deviceScaleFactor = 0.5
+
 export default defineConfig({
   testDir: 'e2e',
   testMatch: '**/*.e2e.ts',
@@ -20,14 +26,17 @@ export default defineConfig({
   use: {
     baseURL: `http://localhost:${PORT}`,
     screenshot: 'only-on-failure',
-    trace: 'retain-on-failure',
+    // Recording every run costs time; the retry has the trace.
+    trace: 'on-first-retry',
     launchOptions: { args: webglArgs },
     // The tests click German labels; English has its own test (e2e/language.e2e.ts).
     locale: 'de-DE',
   },
   projects: [
-    { name: 'desktop', use: { ...devices['Desktop Chrome'] } },
-    { name: 'mobile', use: { ...devices['Pixel 7'] } },
+    // Every test runs on desktop. Those where touch or the narrow layout matters also run on mobile
+    // (`@mobile`), a few only there (`@mobile-only`).
+    { name: 'desktop', use: { ...devices['Desktop Chrome'], deviceScaleFactor }, grepInvert: /@mobile-only/ },
+    { name: 'mobile', use: { ...devices['Pixel 7'], deviceScaleFactor }, grep: /@mobile/ },
   ],
   webServer: {
     command: `npx vite --port ${PORT} --strictPort`,
