@@ -24,8 +24,11 @@ export const CATEGORIES: readonly Category[] = [
   'event',
 ]
 
-/** The categories whose places carry a `PlaceInfo` (the ⓘ in the reveal, spec §2). */
+/** The categories whose places all carry a `PlaceInfo` (the ⓘ in the reveal, spec §2). */
 export const INFO_CATEGORIES: readonly Category[] = ['landmark', 'event']
+
+/** The categories where only some places have a `PlaceInfo` so far (#61). */
+export const OPTIONAL_INFO_CATEGORIES: readonly Category[] = ['landscape', 'water']
 
 /** When an event happened: years BC are negative (44 BC is -44). `to` only for a range. */
 export interface EventYears {
@@ -42,13 +45,13 @@ export interface Place {
   category: Category
   /** Events only, and every one of them: always shown after the name in the prompt. */
   years?: EventYears
-  /** Background shown on request during the reveal; exactly the `INFO_CATEGORIES` have it. */
+  /** Background shown on request during the reveal; all `INFO_CATEGORIES` and some `OPTIONAL_INFO_CATEGORIES` have it. */
   info?: PlaceInfo
   /** Already buffered, simplified area of the place. */
   geometry: Polygon | MultiPolygon
 }
 
-/** What a landmark is or what happened at an event, and why it matters, plus where to read more (spec §2, reveal). */
+/** What a place is or what happened at an event, and why it matters, plus where to read more (spec §2, reveal). */
 export interface PlaceInfo {
   /** One sentence of at most `MAX_SUMMARY_WORDS` words. */
   summary: Localized

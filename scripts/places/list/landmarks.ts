@@ -1,20 +1,14 @@
-import type { Entry, InfoEntry, LngLat } from '../types.ts'
+import type { Entry } from '../types.ts'
+import { at } from './point.ts'
 
 /**
- * Landmarks: a coordinate plus a buffer whose size fits the object
- * (1 km for buildings, a few km for mountains, more for large natural sites).
+ * Landmarks: buildings and single spots, as a coordinate plus a buffer whose size fits the
+ * object (1 km for buildings, more for large sites). Mountains and natural areas are landscapes.
  *
  * Each has a German summary for the reveal: one factual sentence of at most 25 words on what
  * the sight is and why it matters, plus the German Wikipedia article (`null` if there is none;
  * the link then goes to the English one). The English ones live in `en.ts`.
  */
-const at = (id: string, name: string, point: LngLat, info: InfoEntry, bufferKm = 1): Entry => ({
-  id,
-  name,
-  source: { kind: 'point', at: point, bufferKm },
-  info,
-})
-
 export const landmarks: Entry[] = [
   // Germany, Austria, Switzerland
   at('brandenburg-gate', 'Brandenburger Tor', [13.3777, 52.5163], {
@@ -41,10 +35,6 @@ export const landmarks: Entry[] = [
     summary: 'Märchenschloss des bayerischen Königs Ludwig II. im Allgäu, ab 1869 erbaut und Inspiration für das Disney-Schloss.',
     wiki: 'Schloss Neuschwanstein',
   }),
-  at('zugspitze', 'Zugspitze', [10.9863, 47.4211], {
-    summary: 'Mit 2962 Metern der höchste Berg Deutschlands, an der Grenze zu Österreich im Wettersteingebirge.',
-    wiki: 'Zugspitze',
-  }, 2),
   at('elbphilharmonie', 'Elbphilharmonie', [9.9841, 53.5413], {
     summary: 'Konzerthaus in der Hamburger HafenCity, 2017 eröffnet, mit einem gläsernen Wellenaufbau auf einem alten Kaispeicher.',
     wiki: 'Elbphilharmonie',
@@ -77,10 +67,6 @@ export const landmarks: Entry[] = [
     summary: 'Gotischer Dom im Herzen Wiens mit buntem Ziegeldach und 136 Meter hohem Südturm, Wahrzeichen der Stadt.',
     wiki: 'Stephansdom',
   }),
-  at('matterhorn', 'Matterhorn', [7.6586, 45.9763], {
-    summary: 'Fast pyramidenförmiger, 4478 Meter hoher Gipfel an der Grenze zwischen der Schweiz und Italien, 1865 erstmals bestiegen.',
-    wiki: 'Matterhorn',
-  }, 2),
   // Western Europe
   at('eiffel-tower', 'Eiffelturm', [2.2945, 48.8584], {
     summary: 'Eiserner Turm in Paris, für die Weltausstellung 1889 gebaut und mit rund 330 Metern Wahrzeichen Frankreichs.',
@@ -110,10 +96,6 @@ export const landmarks: Entry[] = [
     summary: 'Felseninsel mit Benediktinerabtei vor der Küste der Normandie, die bei Flut vom Meer umschlossen wird.',
     wiki: 'Le Mont-Saint-Michel',
   }),
-  at('mont-blanc', 'Mont Blanc', [6.8652, 45.8326], {
-    summary: 'Mit rund 4800 Metern der höchste Berg der Alpen, an der Grenze zwischen Frankreich und Italien.',
-    wiki: 'Mont Blanc',
-  }, 2),
   at('pont-du-gard', 'Pont du Gard', [4.5354, 43.9475], {
     summary: 'Dreistöckige römische Aquäduktbrücke in Südfrankreich aus dem 1. Jahrhundert, die Wasser nach Nîmes leitete.',
     wiki: 'Pont du Gard',
@@ -207,14 +189,6 @@ export const landmarks: Entry[] = [
     summary: 'Römische Stadt, die beim Ausbruch des Vesuvs im Jahr 79 unter Asche begraben und so erhalten wurde.',
     wiki: 'Pompeji',
   }),
-  at('vesuvius', 'Vesuv', [14.426, 40.821], {
-    summary: 'Aktiver Vulkan über dem Golf von Neapel, dessen Ausbruch im Jahr 79 Pompeji und Herculaneum verschüttete.',
-    wiki: 'Vesuv',
-  }, 2),
-  at('etna', 'Ätna', [14.9934, 37.751], {
-    summary: 'Größter aktiver Vulkan Europas auf Sizilien, rund 3300 Meter hoch und einer der aktivsten Vulkane der Welt.',
-    wiki: 'Ätna',
-  }, 3),
   at('sagrada-familia', 'Sagrada Família', [2.1744, 41.4036], {
     summary: 'Basilika von Antoni Gaudí in Barcelona, seit 1882 im Bau und bis heute nicht vollendet.',
     wiki: 'Sagrada Família',
@@ -227,10 +201,6 @@ export const landmarks: Entry[] = [
     summary: 'Kunstmuseum von Frank Gehry, 1997 eröffnet, dessen geschwungene Titanfassade Bilbaos Wandel zur Kulturstadt einleitete.',
     wiki: 'Guggenheim-Museum Bilbao',
   }),
-  at('rock-of-gibraltar', 'Felsen von Gibraltar', [-5.3415, 36.144], {
-    summary: 'Kalksteinfelsen an der Südspitze der Iberischen Halbinsel, britisches Überseegebiet und Heimat freilebender Berberaffen.',
-    wiki: 'Felsen von Gibraltar',
-  }),
   at('acropolis', 'Akropolis', [23.7257, 37.9715], {
     summary: 'Burgberg über Athen mit dem Parthenon und weiteren Tempeln aus dem 5. Jahrhundert vor Christus, Sinnbild der klassischen Antike.',
     wiki: 'Akropolis (Athen)',
@@ -239,10 +209,6 @@ export const landmarks: Entry[] = [
     summary: 'Orthodoxe Klöster in Thessalien, die seit dem 14. Jahrhundert auf hohen Sandsteinfelsen thronen.',
     wiki: 'Meteora',
   }, 2),
-  at('mount-olympus', 'Olymp', [22.3583, 40.0856], {
-    summary: 'Mit 2918 Metern der höchste Berg Griechenlands, in der Mythologie Sitz der Götter um Zeus.',
-    wiki: 'Olymp',
-  }, 3),
   // Eastern Europe, Turkey
   at('prague-castle', 'Prager Burg', [14.4005, 50.0911], {
     summary: 'Burganlage über der Moldau mit dem Veitsdom, einst Sitz böhmischer Könige und heute des tschechischen Präsidenten.',
@@ -268,10 +234,6 @@ export const landmarks: Entry[] = [
     summary: 'Zentraler Platz Moskaus an der Kremlmauer mit der bunten Basilius-Kathedrale und dem Lenin-Mausoleum.',
     wiki: 'Roter Platz',
   }),
-  at('elbrus', 'Elbrus', [42.4396, 43.3499], {
-    summary: 'Erloschener Vulkan im Kaukasus und mit 5642 Metern der höchste Berg Europas.',
-    wiki: 'Elbrus',
-  }, 3),
   at('hagia-sophia', 'Hagia Sophia', [28.9802, 41.0086], {
     summary: 'Im Jahr 537 vollendete Kirche in Istanbul mit gewaltiger Kuppel, später Moschee, Museum und heute wieder Moschee.',
     wiki: 'Hagia Sophia',
@@ -284,14 +246,6 @@ export const landmarks: Entry[] = [
     summary: 'Antike Großstadt an der türkischen Ägäisküste mit der Celsus-Bibliothek und dem Großen Theater.',
     wiki: 'Ephesos',
   }),
-  at('cappadocia', 'Kappadokien', [34.8289, 38.6431], {
-    summary: 'Landschaft in Zentralanatolien mit Feenkaminen aus Tuffstein, Höhlenkirchen und Heißluftballons.',
-    wiki: 'Kappadokien',
-  }, 10),
-  at('mount-ararat', 'Ararat', [44.2983, 39.7016], {
-    summary: 'Schneebedeckter Vulkan im Osten der Türkei, 5137 Meter hoch, nach der Bibel Landeplatz der Arche Noah.',
-    wiki: 'Ararat',
-  }, 5),
   at('gobekli-tepe', 'Göbekli Tepe', [38.9221, 37.2239], {
     summary: 'Rund 11.000 Jahre alte Kultanlage in Südostanatolien mit verzierten Steinpfeilern, eines der ältesten bekannten Monumentalbauwerke.',
     wiki: 'Göbekli Tepe',
@@ -337,14 +291,6 @@ export const landmarks: Entry[] = [
     summary: 'Goldener Tempel in Amritsar inmitten eines heiligen Wasserbeckens, wichtigstes Heiligtum der Sikhs.',
     wiki: 'Harmandir Sahib',
   }),
-  at('mount-everest', 'Mount Everest', [86.925, 27.9881], {
-    summary: 'Mit 8849 Metern der höchste Berg der Erde, im Himalaya an der Grenze zwischen Nepal und China, 1953 erstbestiegen.',
-    wiki: 'Mount Everest',
-  }, 3),
-  at('k2', 'K2', [76.5133, 35.8808], {
-    summary: 'Mit 8611 Metern der zweithöchste Berg der Erde, im Karakorum zwischen Pakistan und China und gefürchtet schwer zu besteigen.',
-    wiki: 'K2',
-  }, 3),
   at('potala-palace', 'Potala-Palast', [91.1172, 29.6578], {
     summary: 'Palastburg in Lhasa auf über 3600 Metern Höhe, bis 1959 Winterresidenz der Dalai Lamas.',
     wiki: 'Potala-Palast',
@@ -361,10 +307,6 @@ export const landmarks: Entry[] = [
     summary: 'Tausende lebensgroße Tonkrieger, die das Grab des ersten chinesischen Kaisers bei Xi’an bewachen, 1974 entdeckt.',
     wiki: 'Mausoleum Qin Shihuangdis',
   }),
-  at('mount-fuji', 'Fuji', [138.7274, 35.3606], {
-    summary: 'Ebenmäßiger Vulkankegel und mit 3776 Metern höchster Berg Japans, heiliger Berg und Motiv unzähliger Kunstwerke.',
-    wiki: 'Fuji (Vulkan)',
-  }, 3),
   at('tokyo-skytree', 'Tokyo Skytree', [139.8107, 35.7101], {
     summary: 'Fernsehturm in Tokio, 2012 eröffnet und mit 634 Metern der höchste Turm der Welt.',
     wiki: 'Tokyo Skytree',
@@ -381,10 +323,6 @@ export const landmarks: Entry[] = [
     summary: 'Tempelanlage der Khmer in Kambodscha aus dem 12. Jahrhundert, das größte religiöse Bauwerk der Welt.',
     wiki: 'Angkor Wat',
   }),
-  at('ha-long-bay', 'Halong-Bucht', [107.08, 20.91], {
-    summary: 'Bucht in Nordvietnam mit fast 2000 Kalksteininseln, die steil aus dem smaragdgrünen Wasser ragen.',
-    wiki: 'Halong-Bucht',
-  }, 15),
   at('petronas-towers', 'Petronas Towers', [101.7117, 3.1579], {
     summary: 'Zwillingstürme in Kuala Lumpur, mit 452 Metern von 1998 bis 2004 die höchsten Gebäude der Welt.',
     wiki: 'Petronas Towers',
@@ -409,10 +347,6 @@ export const landmarks: Entry[] = [
     summary: 'Tempel der Morgenröte am Ufer des Chao Phraya in Bangkok, dessen Hauptturm mit Porzellanscherben verziert ist.',
     wiki: 'Wat Arun',
   }),
-  at('puncak-jaya', 'Puncak Jaya', [137.1583, -4.0789], {
-    summary: 'Mit 4884 Metern höchster Berg Ozeaniens und der höchste Inselberg der Erde, auf Neuguinea in Indonesien.',
-    wiki: 'Puncak Jaya',
-  }, 3),
   // Africa
   at('pyramids-of-giza', 'Pyramiden von Gizeh', [31.1342, 29.9792], {
     summary: 'Rund 4500 Jahre alte Königsgräber bei Kairo, deren Cheops-Pyramide als einziges der sieben antiken Weltwunder erhalten ist.',
@@ -434,14 +368,6 @@ export const landmarks: Entry[] = [
     summary: 'Wüstental bei Luxor mit den Felsgräbern der Pharaonen des Neuen Reichs, darunter das Grab Tutanchamuns.',
     wiki: 'Tal der Könige',
   }),
-  at('kilimanjaro', 'Kilimandscharo', [37.3556, -3.0674], {
-    summary: 'Freistehendes Vulkanmassiv in Tansania mit Gletschern nahe dem Äquator, mit 5895 Metern der höchste Berg Afrikas.',
-    wiki: 'Kilimandscharo',
-  }, 8),
-  at('ngorongoro', 'Ngorongoro-Krater', [35.588, -3.1618], {
-    summary: 'Riesiger Einbruchkrater eines Vulkans in Tansania, in dessen Grund Löwen, Elefanten und Nashörner leben.',
-    wiki: 'Ngorongoro',
-  }, 10),
   at('lalibela', 'Felsenkirchen von Lalibela', [39.0431, 12.0316], {
     summary: 'Elf mittelalterliche Kirchen in Äthiopien, die aus dem gewachsenen Fels gehauen wurden und bis heute genutzt werden.',
     wiki: 'Felsenkirchen von Lalibela',
@@ -454,10 +380,6 @@ export const landmarks: Entry[] = [
     summary: 'Wasserfall des Sambesi an der Grenze von Sambia und Simbabwe, fast 1700 Meter breit und über 100 Meter hoch.',
     wiki: 'Victoriafälle',
   }),
-  at('table-mountain', 'Tafelberg', [18.4039, -33.9628], {
-    summary: 'Flacher Tafelberg über Kapstadt, über den oft eine Wolkendecke als Tischtuch fließt.',
-    wiki: 'Tafelberg (Südafrika)',
-  }, 2),
   at('cape-of-good-hope', 'Kap der Guten Hoffnung', [18.4735, -34.3568], {
     summary: 'Felsiges Kap an der Südwestspitze Afrikas, das Seefahrer seit dem 15. Jahrhundert auf dem Weg nach Indien umrundeten.',
     wiki: 'Kap der Guten Hoffnung',
@@ -523,10 +445,6 @@ export const landmarks: Entry[] = [
     summary: 'Geysir im Yellowstone-Nationalpark, der etwa alle eineinhalb Stunden verlässlich ausbricht.',
     wiki: 'Old Faithful',
   }),
-  at('half-dome', 'Half Dome', [-119.5332, 37.746], {
-    summary: 'Granitkuppel im Yosemite-Nationalpark, deren eine Seite als fast senkrechte Wand abbricht, Ziel für Kletterer.',
-    wiki: 'Half Dome',
-  }, 2),
   at('gateway-arch', 'Gateway Arch', [-90.185, 38.6246], {
     summary: 'Edelstahlbogen in St. Louis, 192 Meter hoch, Symbol der Westausdehnung der USA.',
     wiki: 'Gateway Arch National Park',
@@ -535,14 +453,6 @@ export const landmarks: Entry[] = [
     summary: 'Prachtstraße von Las Vegas mit riesigen Casinohotels und Nachbauten von Eiffelturm, Venedig und Pyramiden.',
     wiki: 'Las Vegas Strip',
   }, 4),
-  at('monument-valley', 'Monument Valley', [-110.1098, 36.998], {
-    summary: 'Tal im Navajo-Gebiet an der Grenze von Utah und Arizona mit roten Tafelbergen, bekannt aus Westernfilmen.',
-    wiki: 'Monument Valley',
-  }, 10),
-  at('denali', 'Denali', [-151.0074, 63.0692], {
-    summary: 'Mit 6190 Metern der höchste Berg Nordamerikas, in Alaska.',
-    wiki: 'Denali',
-  }, 5),
   at('chichen-itza', 'Chichén Itzá', [-88.5686, 20.6843], {
     summary: 'Ruinenstadt der Maya auf Yucatán mit der Stufenpyramide El Castillo, an der zur Tagundnachtgleiche eine Schattenschlange erscheint.',
     wiki: 'Chichén Itzá',
@@ -551,10 +461,6 @@ export const landmarks: Entry[] = [
     summary: 'Ruinen einer der größten Städte des alten Amerika bei Mexiko-Stadt, mit Sonnen- und Mondpyramide.',
     wiki: 'Teotihuacán',
   }, 2),
-  at('popocatepetl', 'Popocatépetl', [-98.6234, 19.0234], {
-    summary: 'Aktiver Vulkan rund 70 Kilometer südöstlich von Mexiko-Stadt, mit 5426 Metern der zweithöchste Berg Mexikos.',
-    wiki: 'Popocatépetl',
-  }, 3),
   at('tikal', 'Tikal', [-89.6236, 17.222], {
     summary: 'Große Maya-Stadt im Regenwald Guatemalas, deren Tempelpyramiden über das Blätterdach hinausragen.',
     wiki: 'Tikal',
@@ -572,10 +478,6 @@ export const landmarks: Entry[] = [
   at('christ-the-redeemer', 'Cristo Redentor', [-43.2105, -22.9519], {
     summary: 'Rund 30 Meter hohe Christusstatue mit ausgebreiteten Armen auf dem Corcovado über Rio de Janeiro, 1931 eingeweiht.',
     wiki: 'Cristo Redentor (Rio de Janeiro)',
-  }),
-  at('sugarloaf-mountain', 'Zuckerhut', [-43.1566, -22.9486], {
-    summary: 'Granitkegel an der Einfahrt der Guanabara-Bucht in Rio de Janeiro, per Seilbahn erreichbar.',
-    wiki: 'Zuckerhut (Felsen)',
   }),
   // The neighbourhood: the crescent between the beach and the hills
   {
@@ -595,22 +497,6 @@ export const landmarks: Entry[] = [
     summary: 'Mit 979 Metern der höchste Wasserfall der Erde, der von einem Tafelberg in Venezuela stürzt.',
     wiki: 'Salto Ángel',
   }, 2),
-  at('salar-de-uyuni', 'Salar de Uyuni', [-67.4891, -20.1338], {
-    summary: 'Größte Salzpfanne der Erde im Hochland Boliviens, die nach Regen zum riesigen Spiegel wird.',
-    wiki: 'Salar de Uyuni',
-  }, 40),
-  at('aconcagua', 'Aconcagua', [-70.0109, -32.6532], {
-    summary: 'Mit 6961 Metern der höchste Berg Amerikas, in den argentinischen Anden.',
-    wiki: 'Aconcagua',
-  }, 3),
-  at('perito-moreno', 'Perito-Moreno-Gletscher', [-73.0486, -50.4967], {
-    summary: 'Gletscher in Patagonien, dessen bis zu 70 Meter hohe Abbruchkante regelmäßig Eisberge in den Lago Argentino kalbt.',
-    wiki: 'Perito-Moreno-Gletscher',
-  }, 3),
-  at('vinicunca', 'Vinicunca', [-71.3033, -13.8697], {
-    summary: 'Regenbogenberg in den Anden Perus, dessen Hänge durch Mineralien in Streifen von Rot bis Türkis gefärbt sind.',
-    wiki: 'Vinicunca',
-  }, 2),
   at('ahu-tongariki', 'Moai von Ahu Tongariki', [-109.2769, -27.1257], {
     summary: 'Größte Zeremonialplattform der Osterinsel mit 15 aufgerichteten Moai-Statuen, die dem Land zugewandt sind.',
     wiki: null,
@@ -624,30 +510,8 @@ export const landmarks: Entry[] = [
     summary: 'Stählerne Bogenbrücke über den Hafen von Sydney, 1932 eröffnet und von Einheimischen Kleiderbügel genannt.',
     wiki: 'Sydney Harbour Bridge',
   }),
-  at('uluru', 'Uluru', [131.0369, -25.3444], {
-    summary: 'Gewaltiger Sandsteinmonolith im Herzen Australiens, heiliger Ort der Anangu, der bei Sonnenuntergang rot leuchtet.',
-    wiki: 'Uluru',
-  }, 3),
-  at('kosciuszko', 'Mount Kosciuszko', [148.2636, -36.4559], {
-    summary: 'Mit 2228 Metern der höchste Berg des australischen Festlands, in den Snowy Mountains.',
-    wiki: 'Mount Kosciuszko',
-  }, 3),
   at('hobbiton', 'Hobbiton-Filmset', [175.6809, -37.8579], {
     summary: 'Filmkulisse des Auenlands aus den Herr-der-Ringe- und Hobbit-Filmen auf einer Schaffarm in Neuseeland.',
     wiki: null,
   }),
-  {
-    id: 'great-barrier-reef',
-    name: 'Great Barrier Reef',
-    source: { kind: 'marine', names: ['Great Barrier Reef'] },
-    info: {
-      summary: 'Größtes Korallenriffsystem der Erde vor der Küste von Queensland, über 2300 Kilometer lang und vom Weltall aus sichtbar.',
-      wiki: 'Great Barrier Reef',
-    },
-  },
-  // Antarctica
-  at('mount-vinson', 'Mount Vinson', [-85.6172, -78.5254], {
-    summary: 'Mit 4892 Metern der höchste Berg der Antarktis, im Ellsworthgebirge, erst 1966 erstbestiegen.',
-    wiki: 'Vinson-Massiv',
-  }, 3),
 ]

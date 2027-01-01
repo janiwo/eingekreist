@@ -35,7 +35,10 @@ import { CACHE_DIR, naturalEarth, osmBoundaries, osmLandFile, osmLandPolygons, o
 import type { BBox, PlaceSource, Source } from './types.ts'
 import { formatReport, loadGlobe, validatePlaces, type Globe } from './validate.ts'
 
-type OsmAreas = Map<number, Polygon | MultiPolygon>
+type OsmAreas = Map<string, Polygon | MultiPolygon>
+/** The OSM areas a place is made of, as `osmBoundaries` keys them. */
+const osmRefs = ({ source }: PlaceSource): string[] =>
+  source.kind === 'osm' ? [...source.relations.map((id) => `R${id}`), ...(source.ways ?? []).map((id) => `W${id}`)] : []
 type AreaSource = Exclude<Source, { kind: 'point' | 'river' | 'osmLines' | 'osm' }>
 
 const layers = new Map<NeLayer, Feature<Geometry>[]>()
@@ -153,9 +156,9 @@ async function osmArea(src: PlaceSource, osm: OsmAreas): Promise<Polys> {
   const key = fitKey(src, osm)
   const cached = fitted.read(src.id, key)
   if (cached) return cached
-  const polys = src.source.relations.flatMap((id) => {
-    const g = osm.get(id)
-    if (!g) throw new Error(`OSM relation ${id} missing`)
+  const polys = osmRefs(src).flatMap((ref) => {
+    const g = osm.get(ref)
+    if (!g) throw new Error(`OSM ${ref} missing`)
     return polygonsOf(g)
   })
   const raw = fine(union(excludeParts(union(polys), src.exclude)))
@@ -194,8 +197,7 @@ const FIT_INPUTS = hashOf([
 ])
 
 function fitKey(src: PlaceSource, osm: OsmAreas): string {
-  const relations = src.source.kind === 'osm' ? src.source.relations : []
-  return hashOf([FIT_INPUTS, JSON.stringify([src.source, src.exclude ?? null]), ...relations.map((id) => JSON.stringify(osm.get(id) ?? null))])
+  return hashOf([FIT_INPUTS, JSON.stringify([src.source, src.exclude ?? null]), ...osmRefs(src).map((ref) => JSON.stringify(osm.get(ref) ?? null))])
 }
 
 /** OSM's land, loaded only when a place has to be fitted (a few seconds). */
@@ -237,8 +239,7 @@ async function buildPlace(src: PlaceSource, osm: OsmAreas): Promise<Place> {
   }
 }
 
-const relations = placeSources.flatMap((p) => (p.source.kind === 'osm' ? p.source.relations : []))
-const osm = await osmBoundaries(relations)
+const osm = await osmBoundaries(placeSources.flatMap(osmRefs))
 
 const places: Place[] = []
 const failures: string[] = []

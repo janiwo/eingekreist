@@ -14,7 +14,7 @@ import { booleanPointInPolygon } from '@turf/boolean-point-in-polygon'
 import type { Position } from 'geojson'
 import { decodePolygons, type PolygonFile } from '../../src/data/basemapCodec.ts'
 import { decodePlaces, type PlaceFile } from '../../src/data/placeCodec.ts'
-import { CATEGORIES, INFO_CATEGORIES, MAX_SUMMARY_WORDS, type Category, type Place } from '../../src/game/types.ts'
+import { CATEGORIES, INFO_CATEGORIES, MAX_SUMMARY_WORDS, OPTIONAL_INFO_CATEGORIES, type Category, type Place } from '../../src/game/types.ts'
 import { distanceKm } from '../../src/geo/sphere.ts'
 import { LOCALES } from '../../src/i18n/locale.ts'
 import { crossings, polygonsOf, type Polys } from './geometry.ts'
@@ -27,7 +27,7 @@ export const COUNT_RANGES: Record<Category, [number, number]> = {
   country: [190, 200],
   city: [130, 320],
   island: [40, 70],
-  landscape: [40, 75],
+  landscape: [40, 120],
   water: [50, 75],
   landmark: [100, 200],
   event: [100, 160],
@@ -148,10 +148,13 @@ function ringErrors(ring: Position[]): string | undefined {
 /** A second sentence: a full stop (or ! ?) and a capital, except after a number („15. Jahrhundert“) or „St.“. */
 const SENTENCE_BREAK = /(?<![0-9]|\bSt)[.!?]\s+\p{Lu}/u
 
-/** Every landmark and event, and nothing else, has one short sentence per language and an English article. */
+/**
+ * Every landmark and event has one short sentence per language and an English article; so have those
+ * landscapes and waters that carry an info. Nothing else has one.
+ */
 export function infoErrors(p: Place): string[] {
-  if (!INFO_CATEGORIES.includes(p.category)) return p.info ? [`info on a ${p.category}`] : []
-  if (!p.info) return [`${p.category} without info`]
+  if (!p.info) return INFO_CATEGORIES.includes(p.category) ? [`${p.category} without info`] : []
+  if (![...INFO_CATEGORIES, ...OPTIONAL_INFO_CATEGORIES].includes(p.category)) return [`info on a ${p.category}`]
   const errors: string[] = []
   for (const locale of LOCALES) {
     const summary = p.info.summary[locale]?.trim()

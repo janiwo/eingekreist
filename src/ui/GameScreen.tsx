@@ -149,7 +149,7 @@ interface PromptProps {
   targetScore: number
   /** The player on turn, shown in the meta line; `null` when nobody is (reveal, online play). */
   player: Player | null
-  /** During the reveal: the ⓘ of a landmark or event shows. */
+  /** During the reveal: the place's ⓘ shows, if it has an info. */
   revealed: boolean
   place: Place | undefined
   loadError: ReactNode
@@ -160,7 +160,7 @@ export function Prompt({ round, targetScore, player, revealed, place, loadError 
   const { t, locale } = useI18n()
   const category = t.categories[round.category]
   const theme = CATEGORY_THEME[round.category]
-  // A landmark's or event's info, only during the reveal, only on request. The prompt remounts every round
+  // The place's info, only during the reveal, only on request. The prompt remounts every round
   // (the screens are keyed by round), so every reveal starts folded.
   const info = revealed ? place?.info : undefined
   const [infoOpen, setInfoOpen] = useState(false)

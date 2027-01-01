@@ -287,7 +287,7 @@ test('shows an event with its year during the turn, and explains it in the revea
   expectNoErrors()
 })
 
-test('has no sight info for places other than landmarks and events', async ({ page }) => {
+test('has no place info for countries', async ({ page }) => {
   const { expectNoErrors } = await openGlobe(page)
   await keepCategories(page, 'country')
   await setUpGame(page, ['Anna', 'Ben'], { noTimer: true })

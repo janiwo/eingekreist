@@ -1,8 +1,8 @@
 /**
- * Checks the landmarks' and events' Wikipedia articles against Wikipedia itself: every title exists, is no
+ * Checks the places' Wikipedia articles (see `PlaceInfo`) against Wikipedia itself: every title exists, is no
  * redirect and no disambiguation page, and a landmark's German article is the one English Wikipedia links
  * to (or, where a place has none, English links to no German article). Needs the network; run
- * it after adding or renaming landmarks or events. Not part of the build.
+ * it after adding or renaming places with an info. Not part of the build.
  *
  *   npm run check:wiki
  *
@@ -112,7 +112,7 @@ for (const p of compared) {
   }
 }
 
-console.log(`${withInfo.length} landmarks and events checked`)
+console.log(`${withInfo.length} places checked`)
 if (problems.length > 0) {
   console.log(`✗ ${problems.length} problems:\n  ${problems.join('\n  ')}`)
   process.exit(1)

@@ -641,6 +641,35 @@ export const english: Record<string, Translation> = {
   'danube-delta': 'Danube Delta',
   'mekong-delta': 'Mekong Delta',
 
+  zugspitze: 'Zugspitze',
+  matterhorn: 'Matterhorn',
+  'mont-blanc': 'Mont Blanc',
+  vesuvius: 'Mount Vesuvius',
+  etna: 'Mount Etna',
+  'mount-olympus': 'Mount Olympus',
+  elbrus: 'Mount Elbrus',
+  'rock-of-gibraltar': 'Rock of Gibraltar',
+  'mount-ararat': 'Mount Ararat',
+  'mount-everest': 'Mount Everest',
+  k2: 'K2',
+  'mount-fuji': 'Mount Fuji',
+  'puncak-jaya': 'Puncak Jaya',
+  kilimanjaro: 'Mount Kilimanjaro',
+  'table-mountain': 'Table Mountain',
+  denali: 'Denali',
+  'half-dome': 'Half Dome',
+  popocatepetl: 'Popocatépetl',
+  aconcagua: 'Aconcagua',
+  'sugarloaf-mountain': 'Sugarloaf Mountain',
+  vinicunca: 'Vinicunca',
+  uluru: 'Uluru',
+  kosciuszko: 'Mount Kosciuszko',
+  'mount-vinson': 'Mount Vinson',
+  'salar-de-uyuni': 'Salar de Uyuni',
+  'perito-moreno': 'Perito Moreno Glacier',
+  ngorongoro: 'Ngorongoro Crater',
+  cappadocia: 'Cappadocia',
+  'monument-valley': 'Monument Valley',
   // Waters
   'mediterranean-sea': 'Mediterranean Sea',
   'north-sea': 'North Sea',
@@ -713,6 +742,8 @@ export const english: Record<string, Translation> = {
   'yellow-river': 'Yellow River',
   'panama-canal': 'Panama Canal',
 
+  'great-barrier-reef': 'Great Barrier Reef',
+  'ha-long-bay': 'Ha Long Bay',
   // Landmarks
   'brandenburg-gate': 'Brandenburg Gate',
   reichstag: 'Reichstag Building',
@@ -720,7 +751,6 @@ export const english: Record<string, Translation> = {
   'berlin-tv-tower': 'Berlin TV Tower',
   'cologne-cathedral': 'Cologne Cathedral',
   neuschwanstein: 'Neuschwanstein Castle',
-  zugspitze: 'Zugspitze',
   elbphilharmonie: 'Elbphilharmonie',
   'dresden-frauenkirche': 'Frauenkirche Dresden',
   sanssouci: 'Sanssouci Palace',
@@ -729,7 +759,6 @@ export const english: Record<string, Translation> = {
   holstentor: 'Holstentor',
   schoenbrunn: 'Schönbrunn Palace',
   'st-stephens-cathedral': 'St. Stephen’s Cathedral',
-  matterhorn: 'Matterhorn',
   'eiffel-tower': 'Eiffel Tower',
   louvre: 'Louvre',
   'arc-de-triomphe': 'Arc de Triomphe',
@@ -737,7 +766,6 @@ export const english: Record<string, Translation> = {
   'notre-dame': 'Notre-Dame de Paris',
   versailles: 'Palace of Versailles',
   'mont-saint-michel': 'Mont-Saint-Michel',
-  'mont-blanc': 'Mont Blanc',
   'pont-du-gard': 'Pont du Gard',
   'big-ben': 'Big Ben',
   'tower-bridge': 'Tower Bridge',
@@ -761,27 +789,20 @@ export const english: Record<string, Translation> = {
   'st-marks-square': 'St. Mark’s Square',
   'rialto-bridge': 'Rialto Bridge',
   pompeii: 'Pompeii',
-  vesuvius: 'Mount Vesuvius',
-  etna: 'Mount Etna',
   'sagrada-familia': 'Sagrada Família',
   alhambra: 'Alhambra',
   'guggenheim-bilbao': 'Guggenheim Museum Bilbao',
-  'rock-of-gibraltar': 'Rock of Gibraltar',
   acropolis: 'Acropolis of Athens',
   meteora: 'Meteora',
-  'mount-olympus': 'Mount Olympus',
   'prague-castle': 'Prague Castle',
   kremlin: 'Kremlin',
   chernobyl: 'Chernobyl Nuclear Power Plant',
   baikonur: 'Baikonur Cosmodrome',
   'bran-castle': 'Bran Castle',
   'red-square': 'Red Square',
-  elbrus: 'Mount Elbrus',
   'hagia-sophia': 'Hagia Sophia',
   'blue-mosque': 'Blue Mosque',
   ephesus: 'Ephesus',
-  cappadocia: 'Cappadocia',
-  'mount-ararat': 'Mount Ararat',
   'gobekli-tepe': 'Göbekli Tepe',
   petra: 'Petra',
   'dome-of-the-rock': 'Dome of the Rock',
@@ -793,36 +814,28 @@ export const english: Record<string, Translation> = {
   sigiriya: 'Sigiriya',
   'gateway-of-india': 'Gateway of India',
   'harmandir-sahib': 'Golden Temple',
-  'mount-everest': 'Mount Everest',
-  k2: 'K2',
   'potala-palace': 'Potala Palace',
   'forbidden-city': 'Forbidden City',
   'tiananmen-square': 'Tiananmen Square',
   'terracotta-army': 'Terracotta Army',
-  'mount-fuji': 'Mount Fuji',
   'tokyo-skytree': 'Tokyo Skytree',
   'hiroshima-peace-memorial': 'Hiroshima Peace Memorial',
   'fushimi-inari': 'Fushimi Inari Shrine',
   'angkor-wat': 'Angkor Wat',
-  'ha-long-bay': 'Ha Long Bay',
   'petronas-towers': 'Petronas Towers',
   'marina-bay-sands': 'Marina Bay Sands',
   borobudur: 'Borobudur',
   bagan: 'Bagan',
   'shwedagon-pagoda': 'Shwedagon Pagoda',
   'wat-arun': 'Wat Arun',
-  'puncak-jaya': 'Puncak Jaya',
   'pyramids-of-giza': 'Pyramids of Giza',
   sphinx: 'Great Sphinx of Giza',
   'abu-simbel': 'Abu Simbel',
   karnak: 'Karnak Temple',
   'valley-of-the-kings': 'Valley of the Kings',
-  kilimanjaro: 'Mount Kilimanjaro',
-  ngorongoro: 'Ngorongoro Crater',
   lalibela: 'Rock-Hewn Churches of Lalibela',
   'great-mosque-of-djenne': 'Great Mosque of Djenné',
   'victoria-falls': 'Victoria Falls',
-  'table-mountain': 'Table Mountain',
   'cape-of-good-hope': 'Cape of Good Hope',
   'empire-state-building': 'Empire State Building',
   'times-square': 'Times Square',
@@ -839,34 +852,21 @@ export const english: Record<string, Translation> = {
   'area-51': 'Area 51',
   'kennedy-space-center': 'Kennedy Space Center',
   'old-faithful': 'Old Faithful',
-  'half-dome': 'Half Dome',
   'gateway-arch': 'Gateway Arch',
   'las-vegas-strip': 'Las Vegas Strip',
-  'monument-valley': 'Monument Valley',
-  denali: 'Denali',
   'chichen-itza': 'Chichén Itzá',
   teotihuacan: 'Teotihuacan',
-  popocatepetl: 'Popocatépetl',
   tikal: 'Tikal',
   'machu-picchu': 'Machu Picchu',
   'nazca-lines': 'Nazca Lines',
   'christ-the-redeemer': 'Christ the Redeemer',
-  'sugarloaf-mountain': 'Sugarloaf Mountain',
   copacabana: 'Copacabana',
   'iguazu-falls': 'Iguazu Falls',
   'angel-falls': 'Angel Falls',
-  'salar-de-uyuni': 'Salar de Uyuni',
-  aconcagua: 'Aconcagua',
-  'perito-moreno': 'Perito Moreno Glacier',
-  vinicunca: 'Vinicunca',
   'ahu-tongariki': 'Moai of Ahu Tongariki',
   'sydney-opera-house': 'Sydney Opera House',
   'sydney-harbour-bridge': 'Sydney Harbour Bridge',
-  uluru: 'Uluru',
-  kosciuszko: 'Mount Kosciuszko',
   hobbiton: 'Hobbiton Movie Set',
-  'great-barrier-reef': 'Great Barrier Reef',
-  'mount-vinson': 'Mount Vinson',
 
   // Events
   'leonidas-last-stand': 'Last stand of Leonidas',
@@ -1024,7 +1024,7 @@ export const english: Record<string, Translation> = {
   'shinzo-abe-assassination': 'Assassination of Shinzo Abe',
 }
 
-/** English summaries and Wikipedia articles of the landmarks and events, by place ID (see `landmarks.ts`, `events.ts`). */
+/** English summaries and Wikipedia articles, by place ID: one for every place whose German entry has an info. */
 export const englishInfo: Record<string, EnglishInfo> = {
   'brandenburg-gate': {
     summary: 'Neoclassical city gate from 1791, long a symbol of Germany’s division and, since the fall of the Berlin Wall, of its reunification.',
@@ -1049,10 +1049,6 @@ export const englishInfo: Record<string, EnglishInfo> = {
   neuschwanstein: {
     summary: 'Fairy-tale castle of the Bavarian king Ludwig II in the Alps, begun in 1869 and an inspiration for Disney’s castle.',
     wiki: 'Neuschwanstein Castle',
-  },
-  zugspitze: {
-    summary: 'At 2,962 metres the highest mountain in Germany, on the Austrian border in the Wetterstein range.',
-    wiki: 'Zugspitze',
   },
   elbphilharmonie: {
     summary: 'Concert hall in Hamburg’s harbour, opened in 2017, with a wave-shaped glass structure on top of an old warehouse.',
@@ -1086,10 +1082,6 @@ export const englishInfo: Record<string, EnglishInfo> = {
     summary: 'Gothic cathedral in the heart of Vienna with a colourful tiled roof and a 136-metre south tower, the city’s emblem.',
     wiki: 'St. Stephen\'s Cathedral, Vienna',
   },
-  matterhorn: {
-    summary: 'Almost pyramid-shaped peak, 4,478 metres high, on the border between Switzerland and Italy, first climbed in 1865.',
-    wiki: 'Matterhorn',
-  },
   'eiffel-tower': {
     summary: 'Wrought-iron tower in Paris, built for the 1889 World’s Fair, about 330 metres tall and the symbol of France.',
     wiki: 'Eiffel Tower',
@@ -1117,10 +1109,6 @@ export const englishInfo: Record<string, EnglishInfo> = {
   'mont-saint-michel': {
     summary: 'Rocky tidal island off the coast of Normandy, crowned by a Benedictine abbey and surrounded by the sea at high tide.',
     wiki: 'Mont-Saint-Michel',
-  },
-  'mont-blanc': {
-    summary: 'At about 4,800 metres the highest mountain in the Alps, on the border between France and Italy.',
-    wiki: 'Mont Blanc',
   },
   'pont-du-gard': {
     summary: 'Three-tiered Roman aqueduct bridge in southern France from the 1st century, which carried water to Nîmes.',
@@ -1214,14 +1202,6 @@ export const englishInfo: Record<string, EnglishInfo> = {
     summary: 'Roman town buried and thereby preserved under ash when Mount Vesuvius erupted in AD 79.',
     wiki: 'Pompeii',
   },
-  vesuvius: {
-    summary: 'Active volcano above the Bay of Naples whose eruption in AD 79 buried Pompeii and Herculaneum.',
-    wiki: 'Mount Vesuvius',
-  },
-  etna: {
-    summary: 'Europe’s largest active volcano, on Sicily, about 3,300 metres high and one of the most active volcanoes in the world.',
-    wiki: 'Mount Etna',
-  },
   'sagrada-familia': {
     summary: 'Basilica by Antoni Gaudí in Barcelona, under construction since 1882 and still unfinished.',
     wiki: 'Sagrada Família',
@@ -1234,10 +1214,6 @@ export const englishInfo: Record<string, EnglishInfo> = {
     summary: 'Art museum by Frank Gehry, opened in 1997, whose curving titanium shell helped turn Bilbao into a cultural destination.',
     wiki: 'Guggenheim Museum Bilbao',
   },
-  'rock-of-gibraltar': {
-    summary: 'Limestone rock at the southern tip of the Iberian Peninsula, a British overseas territory and home to wild Barbary macaques.',
-    wiki: 'Rock of Gibraltar',
-  },
   acropolis: {
     summary: 'Citadel hill above Athens with the Parthenon and other temples from the 5th century BC, the emblem of classical antiquity.',
     wiki: 'Acropolis of Athens',
@@ -1245,10 +1221,6 @@ export const englishInfo: Record<string, EnglishInfo> = {
   meteora: {
     summary: 'Orthodox monasteries in Thessaly perched on towering sandstone pillars since the 14th century.',
     wiki: 'Meteora',
-  },
-  'mount-olympus': {
-    summary: 'At 2,918 metres the highest mountain in Greece, home of Zeus and the gods in Greek mythology.',
-    wiki: 'Mount Olympus',
   },
   'prague-castle': {
     summary: 'Castle complex above the Vltava with St. Vitus Cathedral, once the seat of Bohemian kings and now of the Czech president.',
@@ -1274,10 +1246,6 @@ export const englishInfo: Record<string, EnglishInfo> = {
     summary: 'Central square of Moscow along the Kremlin wall, with colourful St. Basil’s Cathedral and Lenin’s Mausoleum.',
     wiki: 'Red Square',
   },
-  elbrus: {
-    summary: 'Dormant volcano in the Caucasus and, at 5,642 metres, the highest mountain in Europe.',
-    wiki: 'Mount Elbrus',
-  },
   'hagia-sophia': {
     summary: 'Church completed in 537 in Istanbul with a vast dome, later a mosque, then a museum and now a mosque again.',
     wiki: 'Hagia Sophia',
@@ -1289,14 +1257,6 @@ export const englishInfo: Record<string, EnglishInfo> = {
   ephesus: {
     summary: 'Ancient city on Turkey’s Aegean coast with the Library of Celsus and the Great Theatre.',
     wiki: 'Ephesus',
-  },
-  cappadocia: {
-    summary: 'Region in central Anatolia with tuff rock “fairy chimneys”, cave churches and hot-air balloons.',
-    wiki: 'Cappadocia',
-  },
-  'mount-ararat': {
-    summary: 'Snow-capped volcano in eastern Turkey, 5,137 metres high, where Noah’s Ark came to rest according to the Bible.',
-    wiki: 'Mount Ararat',
   },
   'gobekli-tepe': {
     summary: 'Hilltop sanctuary in south-eastern Turkey, about 11,000 years old, with carved stone pillars, among the oldest known monuments.',
@@ -1342,14 +1302,6 @@ export const englishInfo: Record<string, EnglishInfo> = {
     summary: 'The Golden Temple in Amritsar, set in a sacred pool, the holiest shrine of the Sikh faith.',
     wiki: 'Golden Temple',
   },
-  'mount-everest': {
-    summary: 'At 8,849 metres the highest mountain on Earth, in the Himalayas on the border of Nepal and China, first climbed in 1953.',
-    wiki: 'Mount Everest',
-  },
-  k2: {
-    summary: 'At 8,611 metres the second-highest mountain on Earth, in the Karakoram between Pakistan and China and notoriously hard to climb.',
-    wiki: 'K2',
-  },
   'potala-palace': {
     summary: 'Palace fortress in Lhasa, more than 3,600 metres above sea level, the winter home of the Dalai Lamas until 1959.',
     wiki: 'Potala Palace',
@@ -1366,10 +1318,6 @@ export const englishInfo: Record<string, EnglishInfo> = {
     summary: 'Thousands of life-size clay soldiers guarding the tomb of China’s first emperor near Xi’an, discovered in 1974.',
     wiki: 'Terracotta Army',
   },
-  'mount-fuji': {
-    summary: 'Symmetrical volcanic cone and, at 3,776 metres, Japan’s highest mountain, a sacred peak depicted in countless artworks.',
-    wiki: 'Mount Fuji',
-  },
   'tokyo-skytree': {
     summary: 'Broadcasting tower in Tokyo, opened in 2012 and, at 634 metres, the tallest tower in the world.',
     wiki: 'Tokyo Skytree',
@@ -1385,10 +1333,6 @@ export const englishInfo: Record<string, EnglishInfo> = {
   'angkor-wat': {
     summary: 'Khmer temple complex in Cambodia from the 12th century, the largest religious monument in the world.',
     wiki: 'Angkor Wat',
-  },
-  'ha-long-bay': {
-    summary: 'Bay in northern Vietnam with nearly 2,000 limestone islands rising steeply from emerald water.',
-    wiki: 'Hạ Long Bay',
   },
   'petronas-towers': {
     summary: 'Twin skyscrapers in Kuala Lumpur, at 452 metres the tallest buildings in the world from 1998 to 2004.',
@@ -1414,10 +1358,6 @@ export const englishInfo: Record<string, EnglishInfo> = {
     summary: 'Temple of Dawn on the bank of the Chao Phraya in Bangkok, its central tower decorated with pieces of porcelain.',
     wiki: 'Wat Arun',
   },
-  'puncak-jaya': {
-    summary: 'At 4,884 metres the highest mountain in Oceania and on any island, on New Guinea in Indonesia.',
-    wiki: 'Puncak Jaya',
-  },
   'pyramids-of-giza': {
     summary: 'Royal tombs near Cairo, about 4,500 years old, whose Great Pyramid is the only one of the Seven Wonders still standing.',
     wiki: 'Giza pyramid complex',
@@ -1438,14 +1378,6 @@ export const englishInfo: Record<string, EnglishInfo> = {
     summary: 'Desert valley near Luxor with the rock-cut tombs of New Kingdom pharaohs, including that of Tutankhamun.',
     wiki: 'Valley of the Kings',
   },
-  kilimanjaro: {
-    summary: 'Free-standing volcanic massif in Tanzania with glaciers near the equator and, at 5,895 metres, Africa’s highest mountain.',
-    wiki: 'Mount Kilimanjaro',
-  },
-  ngorongoro: {
-    summary: 'Huge collapsed volcanic crater in Tanzania, its floor home to lions, elephants and rhinos.',
-    wiki: 'Ngorongoro Conservation Area',
-  },
   lalibela: {
     summary: 'Eleven medieval churches in Ethiopia carved down into the living rock and still in use today.',
     wiki: 'Rock-Hewn Churches, Lalibela',
@@ -1457,10 +1389,6 @@ export const englishInfo: Record<string, EnglishInfo> = {
   'victoria-falls': {
     summary: 'Waterfall of the Zambezi on the border of Zambia and Zimbabwe, nearly 1,700 metres wide and more than 100 metres high.',
     wiki: 'Victoria Falls',
-  },
-  'table-mountain': {
-    summary: 'Flat-topped mountain above Cape Town, often draped in a layer of cloud known as the tablecloth.',
-    wiki: 'Table Mountain',
   },
   'cape-of-good-hope': {
     summary: 'Rocky headland at the south-western tip of Africa, rounded by sailors on the sea route to India since the 15th century.',
@@ -1526,10 +1454,6 @@ export const englishInfo: Record<string, EnglishInfo> = {
     summary: 'Geyser in Yellowstone National Park that erupts reliably about every hour and a half.',
     wiki: 'Old Faithful',
   },
-  'half-dome': {
-    summary: 'Granite dome in Yosemite National Park, one side sheared off into a sheer face, a famous climbing goal.',
-    wiki: 'Half Dome',
-  },
   'gateway-arch': {
     summary: 'Stainless steel arch in St. Louis, 192 metres high, a monument to the westward expansion of the United States.',
     wiki: 'Gateway Arch',
@@ -1538,14 +1462,6 @@ export const englishInfo: Record<string, EnglishInfo> = {
     summary: 'Boulevard in Las Vegas lined with huge casino resorts, including replicas of the Eiffel Tower, Venice and a pyramid.',
     wiki: 'Las Vegas Strip',
   },
-  'monument-valley': {
-    summary: 'Valley in the Navajo Nation on the Utah–Arizona border with red sandstone buttes, famous from Western films.',
-    wiki: 'Monument Valley',
-  },
-  denali: {
-    summary: 'At 6,190 metres the highest mountain in North America, in Alaska.',
-    wiki: 'Denali',
-  },
   'chichen-itza': {
     summary: 'Maya city on the Yucatán with the stepped pyramid El Castillo, where a shadow serpent appears at the equinoxes.',
     wiki: 'Chichen Itza',
@@ -1553,10 +1469,6 @@ export const englishInfo: Record<string, EnglishInfo> = {
   teotihuacan: {
     summary: 'Ruins of one of the largest cities of the ancient Americas near Mexico City, with the Pyramids of the Sun and Moon.',
     wiki: 'Teotihuacan',
-  },
-  popocatepetl: {
-    summary: 'Active volcano about 70 kilometres south-east of Mexico City and, at 5,426 metres, Mexico’s second-highest peak.',
-    wiki: 'Popocatépetl',
   },
   tikal: {
     summary: 'Major Maya city in the rainforest of Guatemala whose temple pyramids rise above the forest canopy.',
@@ -1574,10 +1486,6 @@ export const englishInfo: Record<string, EnglishInfo> = {
     summary: 'Statue of Christ with outstretched arms, about 30 metres tall, on Corcovado mountain above Rio de Janeiro, unveiled in 1931.',
     wiki: 'Christ the Redeemer (statue)',
   },
-  'sugarloaf-mountain': {
-    summary: 'Granite peak at the mouth of Guanabara Bay in Rio de Janeiro, reached by cable car.',
-    wiki: 'Sugarloaf Mountain',
-  },
   copacabana: {
     summary: 'Beach about four kilometres long in Rio de Janeiro, with a promenade paved in a wave-patterned mosaic.',
     wiki: 'Copacabana, Rio de Janeiro',
@@ -1589,22 +1497,6 @@ export const englishInfo: Record<string, EnglishInfo> = {
   'angel-falls': {
     summary: 'At 979 metres the highest waterfall on Earth, plunging from a table mountain in Venezuela.',
     wiki: 'Angel Falls',
-  },
-  'salar-de-uyuni': {
-    summary: 'The world’s largest salt flat, in the highlands of Bolivia, which turns into a vast mirror after rain.',
-    wiki: 'Salar de Uyuni',
-  },
-  aconcagua: {
-    summary: 'At 6,961 metres the highest mountain in the Americas, in the Argentine Andes.',
-    wiki: 'Aconcagua',
-  },
-  'perito-moreno': {
-    summary: 'Glacier in Patagonia whose ice front, up to 70 metres high, regularly calves icebergs into Lago Argentino.',
-    wiki: 'Perito Moreno Glacier',
-  },
-  vinicunca: {
-    summary: 'Rainbow Mountain in the Peruvian Andes, its slopes striped from red to turquoise by minerals.',
-    wiki: 'Vinicunca',
   },
   'ahu-tongariki': {
     summary: 'The largest ceremonial platform on Easter Island, with 15 re-erected moai statues facing inland.',
@@ -1618,6 +1510,96 @@ export const englishInfo: Record<string, EnglishInfo> = {
     summary: 'Steel arch bridge across Sydney Harbour, opened in 1932 and nicknamed the Coathanger by locals.',
     wiki: 'Sydney Harbour Bridge',
   },
+  hobbiton: {
+    summary: 'The Shire film set from The Lord of the Rings and The Hobbit films, on a sheep farm in New Zealand.',
+    wiki: 'Hobbiton Movie Set',
+  },
+
+  // Landscapes
+  zugspitze: {
+    summary: 'At 2,962 metres the highest mountain in Germany, on the Austrian border in the Wetterstein range.',
+    wiki: 'Zugspitze',
+  },
+  matterhorn: {
+    summary: 'Almost pyramid-shaped peak, 4,478 metres high, on the border between Switzerland and Italy, first climbed in 1865.',
+    wiki: 'Matterhorn',
+  },
+  'mont-blanc': {
+    summary: 'At about 4,800 metres the highest mountain in the Alps, on the border between France and Italy.',
+    wiki: 'Mont Blanc',
+  },
+  vesuvius: {
+    summary: 'Active volcano above the Bay of Naples whose eruption in AD 79 buried Pompeii and Herculaneum.',
+    wiki: 'Mount Vesuvius',
+  },
+  etna: {
+    summary: 'Europe’s largest active volcano, on Sicily, about 3,300 metres high and one of the most active volcanoes in the world.',
+    wiki: 'Mount Etna',
+  },
+  'mount-olympus': {
+    summary: 'At 2,918 metres the highest mountain in Greece, home of Zeus and the gods in Greek mythology.',
+    wiki: 'Mount Olympus',
+  },
+  elbrus: {
+    summary: 'Dormant volcano in the Caucasus and, at 5,642 metres, the highest mountain in Europe.',
+    wiki: 'Mount Elbrus',
+  },
+  'rock-of-gibraltar': {
+    summary: 'Limestone rock at the southern tip of the Iberian Peninsula, a British overseas territory and home to wild Barbary macaques.',
+    wiki: 'Rock of Gibraltar',
+  },
+  'mount-ararat': {
+    summary: 'Snow-capped volcano in eastern Turkey, 5,137 metres high, where Noah’s Ark came to rest according to the Bible.',
+    wiki: 'Mount Ararat',
+  },
+  'mount-everest': {
+    summary: 'At 8,849 metres the highest mountain on Earth, in the Himalayas on the border of Nepal and China, first climbed in 1953.',
+    wiki: 'Mount Everest',
+  },
+  k2: {
+    summary: 'At 8,611 metres the second-highest mountain on Earth, in the Karakoram between Pakistan and China and notoriously hard to climb.',
+    wiki: 'K2',
+  },
+  'mount-fuji': {
+    summary: 'Symmetrical volcanic cone and, at 3,776 metres, Japan’s highest mountain, a sacred peak depicted in countless artworks.',
+    wiki: 'Mount Fuji',
+  },
+  'puncak-jaya': {
+    summary: 'At 4,884 metres the highest mountain in Oceania and on any island, on New Guinea in Indonesia.',
+    wiki: 'Puncak Jaya',
+  },
+  kilimanjaro: {
+    summary: 'Free-standing volcanic massif in Tanzania with glaciers near the equator and, at 5,895 metres, Africa’s highest mountain.',
+    wiki: 'Mount Kilimanjaro',
+  },
+  'table-mountain': {
+    summary: 'Flat-topped mountain above Cape Town, often draped in a layer of cloud known as the tablecloth.',
+    wiki: 'Table Mountain',
+  },
+  denali: {
+    summary: 'At 6,190 metres the highest mountain in North America, in Alaska.',
+    wiki: 'Denali',
+  },
+  'half-dome': {
+    summary: 'Granite dome in Yosemite National Park, one side sheared off into a sheer face, a famous climbing goal.',
+    wiki: 'Half Dome',
+  },
+  popocatepetl: {
+    summary: 'Active volcano about 70 kilometres south-east of Mexico City and, at 5,426 metres, Mexico’s second-highest peak.',
+    wiki: 'Popocatépetl',
+  },
+  aconcagua: {
+    summary: 'At 6,961 metres the highest mountain in the Americas, in the Argentine Andes.',
+    wiki: 'Aconcagua',
+  },
+  'sugarloaf-mountain': {
+    summary: 'Granite peak at the mouth of Guanabara Bay in Rio de Janeiro, reached by cable car.',
+    wiki: 'Sugarloaf Mountain',
+  },
+  vinicunca: {
+    summary: 'Rainbow Mountain in the Peruvian Andes, its slopes striped from red to turquoise by minerals.',
+    wiki: 'Vinicunca',
+  },
   uluru: {
     summary: 'Massive sandstone monolith in the heart of Australia, sacred to the Anangu people, glowing red at sunset.',
     wiki: 'Uluru',
@@ -1626,19 +1608,39 @@ export const englishInfo: Record<string, EnglishInfo> = {
     summary: 'At 2,228 metres the highest mountain on mainland Australia, in the Snowy Mountains.',
     wiki: 'Mount Kosciuszko',
   },
-  hobbiton: {
-    summary: 'The Shire film set from The Lord of the Rings and The Hobbit films, on a sheep farm in New Zealand.',
-    wiki: 'Hobbiton Movie Set',
-  },
-  'great-barrier-reef': {
-    summary: 'The world’s largest coral reef system, off the coast of Queensland, more than 2,300 kilometres long and visible from space.',
-    wiki: 'Great Barrier Reef',
-  },
   'mount-vinson': {
     summary: 'At 4,892 metres the highest mountain in Antarctica, in the Ellsworth Mountains, first climbed in 1966.',
     wiki: 'Vinson Massif',
   },
-
+  'salar-de-uyuni': {
+    summary: 'The world’s largest salt flat, in the highlands of Bolivia, which turns into a vast mirror after rain.',
+    wiki: 'Salar de Uyuni',
+  },
+  'perito-moreno': {
+    summary: 'Glacier in Patagonia whose ice front, up to 70 metres high, regularly calves icebergs into Lago Argentino.',
+    wiki: 'Perito Moreno Glacier',
+  },
+  ngorongoro: {
+    summary: 'Huge collapsed volcanic crater in Tanzania, its floor home to lions, elephants and rhinos.',
+    wiki: 'Ngorongoro Conservation Area',
+  },
+  cappadocia: {
+    summary: 'Region in central Anatolia with tuff rock “fairy chimneys”, cave churches and hot-air balloons.',
+    wiki: 'Cappadocia',
+  },
+  'monument-valley': {
+    summary: 'Valley in the Navajo Nation on the Utah–Arizona border with red sandstone buttes, famous from Western films.',
+    wiki: 'Monument Valley',
+  },
+  // Waters
+  'great-barrier-reef': {
+    summary: 'The world’s largest coral reef system, off the coast of Queensland, more than 2,300 kilometres long and visible from space.',
+    wiki: 'Great Barrier Reef',
+  },
+  'ha-long-bay': {
+    summary: 'Bay in northern Vietnam with nearly 2,000 limestone islands rising steeply from emerald water.',
+    wiki: 'Hạ Long Bay',
+  },
   // Events
   'leonidas-last-stand': {
     summary: 'At Thermopylae in Greece, King Leonidas of Sparta and his men fell while holding off the Persian army of Xerxes.',
