@@ -1,26 +1,24 @@
 ---
 name: milestone
-description: Implement one milestone from MILESTONES.md end to end — branch, build, verify (tests, e2e, screenshots), self-review, and open a PR. Use when the user says "continue with M<N>", "next milestone", "/milestone", or similar.
+description: Implement one feature issue (GitHub issue of type Feature) end to end — branch, build, verify (tests, e2e, screenshots), self-review, and open a PR. Use when the user says "continue with #<N>", "next feature", "next milestone", "/milestone", or similar.
 ---
 
-# Implement a milestone
+# Implement a feature
 
 Run every step in order. Don't skip one because it "seems fine". The working agreement is in AGENTS.md, and this skill is the checklist for following it.
 
-Argument: a milestone number (`M1`, `1`, …). If none is given, take the first unchecked milestone in MILESTONES.md.
+Argument: a feature issue number (`#50`, `50`). If none is given, list the open Feature issues (`gh issue list --search "type:Feature" --state open`) and ask the user which one.
 
 ## 1. Orient
 
-1. Read the milestone section in MILESTONES.md, the SPEC.md sections it relies on, and AGENTS.md.
+1. Read the issue with its comments (`gh issue view <N> --comments`), the SPEC.md sections it relies on, and AGENTS.md.
 2. Run `git fetch origin` and `git status`. The working tree must be clean. If it isn't, stop and tell the user.
-3. Check whether the previous milestone's PR is merged: `gh pr list --state all --search "M<N-1>"`.
-   - Merged, or this is M1: run `git switch main && git pull`.
-   - Still open: stack on its branch (`git switch m<N-1>-…`) and note it for the PR base.
-4. Create a branch: `git switch -c m<N>-<short-name>`. Use English and kebab-case.
+3. If the feature builds on another feature whose PR is still open, stack on that branch and note it for the PR base. Otherwise run `git switch main && git pull`.
+4. Create a branch: `git switch -c <N>-<short-name>`. Use English and kebab-case.
 
 ## 2. Plan
 
-- Turn the milestone's bullets and "Done when" criteria into a task list. Every criterion must map to a task.
+- Turn the issue's bullets and "Done when" criteria into a task list. Every criterion must map to a task.
 - Identify **product decisions** the spec doesn't answer.
   - If a sensible default exists, pick it and log it for the PR's "Decisions" section.
   - Ask only for real product decisions (rules, content, look and feel). Batch them into one AskUserQuestion call, and keep working on independent tasks while waiting.
@@ -53,8 +51,8 @@ The e2e tests for the whole branch run once, in step 5.
 
 Then look at the result:
 - Run `npm run screenshot` and Read `screenshots/desktop.png` and `screenshots/mobile.png`.
-- Add camera views relevant to the milestone, e.g. `npm run screenshot -- --game / pole 0,85,3` or the antimeridian `180,0,3`. Check polar and antimeridian views whenever geometry changed.
-- Walk through the "Done when" list item by item and confirm each one with evidence: a test name, a screenshot, or a command output.
+- Add camera views relevant to the feature, e.g. `npm run screenshot -- --game / pole 0,85,3` or the antimeridian `180,0,3`. Check polar and antimeridian views whenever geometry changed.
+- Walk through the issue's "Done when" list item by item and confirm each one with evidence: a test name, a screenshot, or a command output.
 
 ## 5. Self-review
 
@@ -65,14 +63,15 @@ Then look at the result:
 
 ## 6. Open the PR
 
-1. Mark the milestone `[x]` in MILESTONES.md. If the spec changed, update SPEC.md too. Commit and push.
-2. Create the PR with `gh pr create --base <main or previous milestone branch> --title "M<N>: <Title>"`, with these body sections:
+1. If the spec changed, update SPEC.md. Commit and push.
+2. Create the PR with `gh pr create --base <main or the branch it stacks on> --title "<issue title>"`, with these body sections:
    - **What**: what was built, in short bullets.
    - **Decisions**: defaults chosen where the spec was silent, each with a one-line reason.
    - **How to test**: `npm run dev`, then concrete clicks or steps.
    - **Screenshots**: what you checked and what you saw. They aren't committed.
    - **Open points**: anything deferred or uncertain. Say "None" if nothing.
    - If stacked: "Based on #<prev PR>. Merge that first."
+   - `Closes #<N>`, so merging closes the issue.
    - End with the PR attribution line from the system reminder.
 3. Never merge the PR yourself.
 
@@ -84,4 +83,4 @@ Tell the user, briefly:
 - the decisions taken
 - anything they should look at
 
-Don't start the next milestone.
+Don't start the next feature.
