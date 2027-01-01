@@ -50,7 +50,7 @@ export interface PlaceSource {
   atSea?: boolean
   /** Polygon parts lying completely inside one of these boxes are dropped. */
   exclude?: BBox[]
-  /** Landmarks and events, optionally landscapes and waters: summary and Wikipedia article in every UI language. */
+  /** Landscapes, waters, landmarks and events: summary and Wikipedia article in every UI language. */
   info?: PlaceInfo
 }
 
